@@ -5,7 +5,7 @@ Tags: calendar, events, widget, shortcode, schedule
 Requires at least: 6.7
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 0.6.2β
+Stable tag: 0.6.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -75,7 +75,7 @@ When you delete the plugin from the Plugins screen in the browser, WordPress ask
 
 == Changelog ==
 
-= 0.6.2β =
+= 0.6.2 =
 
 * Events are saved as posts. The event list is sent as JSON when settings are saved.
 * View Settings can show or hide common events. This setting applies to Multi Calendar displays. The main `[rsc]` calendar still shows common events.
@@ -85,6 +85,6 @@ When you delete the plugin from the Plugins screen in the browser, WordPress ask
 
 == Upgrade Notice ==
 
-= 0.6.2β =
+= 0.6.2 =
 
 This version stores events as posts and adds optional Multi Calendar, Custom Label, and Visual Editor extensions.
