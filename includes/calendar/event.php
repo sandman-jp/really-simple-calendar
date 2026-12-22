@@ -2,6 +2,8 @@
 
 namespace sandmanjp\ReallySimpleCalendar\calendar;
 
+use sandmanjp\ReallySimpleCalendar\Domain\event as domain_event;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly
 }
@@ -14,6 +16,7 @@ class event extends setting{
 	
 	private $_nums;
 	private $_labels;
+	private $_visibles;
 	private $_classes;
 	private $_dates;
 	private $_lasts;
@@ -24,6 +27,7 @@ class event extends setting{
 	
 	private $_days = array();
 	private $_weeks = array();
+	private $_event_filters = array();
 	
 	function get_option($key){
 		$opt = get_option($key);
@@ -48,10 +52,13 @@ class event extends setting{
 	}
 	
 	function set_events($args){
+		$this->clear_event_filters();
+		
 		$this->options = array();
 		
 		$this->_nums = array();
 		$this->_labels = array();
+		$this->_visibles = array();
 		$this->_classes = array();
 		$this->_dates = array();
 		$this->_lasts = array();
@@ -89,13 +96,30 @@ class event extends setting{
 		}
 		
 		
+		if(!is_array($this->_nums)){
+			return;
+		}
+		foreach(array('_dates', '_lasts', '_repeats', '_excludes') as $prop){
+			if(!is_array($this->$prop)){
+				$this->$prop = array();
+			}
+		}
+		
+		$this->_exclude_common_events_if_disabled();
+		
+		if(empty($this->_nums)){
+			return;
+		}
+		
 		foreach($this->_nums as $k=>$n){
 			
-			$current = wp_date('Y-m-d', $k);
+			if($this->_is_hidden($k)){
+				continue;
+			}
 			
-			$date = $this->_dates[$k];
-			$last = $this->_lasts[$k];
-			$repeat = $this->_repeats[$k];
+			$date = isset($this->_dates[$k]) ? $this->_dates[$k] : '';
+			$last = isset($this->_lasts[$k]) ? $this->_lasts[$k] : '';
+			$repeat = isset($this->_repeats[$k]) ? $this->_repeats[$k] : array();
 			
 			//最初の値はほぼ必ず空なので、後々用に削っとく
 			if(isset($repeat[0]) && $repeat[0] === ''){
@@ -110,14 +134,17 @@ class event extends setting{
 					for($i=0; $i<7; $i++){
 						$dw_name = strtolower(jddayofweek($i-1, 2)); //ジュリアン日は月曜日から始まるので
 						$this->_weeks[$i][] = $k;
-						add_filter('smjp_rsc_get_td_value_'.$dw_name, array($this, 'add_event'), 10, 2);
+						$this->_register_event_filter('smjp_rsc_get_td_value_'.$dw_name);
 					}
 				}else{
 					//single event
-					$dt = new \DateTime($date, wp_timezone());
+					$dt = \DateTime::createFromFormat('!Y-m-d', $date, wp_timezone());
+					if(!$dt || $dt->format('Y-m-d') !== $date){
+						continue;
+					}
 					$time_id = $dt->format('U');
 					$this->_days[$time_id][] = $k;
-					add_filter('smjp_rsc_get_td_value_'.(int)$time_id, array($this, 'add_event'), 10, 2);
+					$this->_register_event_filter('smjp_rsc_get_td_value_'.(int)$time_id);
 				}
 			}
 			
@@ -130,41 +157,95 @@ class event extends setting{
 					$dw_name = strtolower(jddayofweek($i-1, 2)); //ジュリアン日は月曜日から始まるので
 					
 					$this->_weeks[$i][] = $k;
-					add_filter('smjp_rsc_get_td_value_'.$dw_name, array($this, 'add_event'), 10, 2);
+					$this->_register_event_filter('smjp_rsc_get_td_value_'.$dw_name);
 				}
 			}
 			
 		};
 	}
 	
+	function clear_event_filters(){
+		foreach($this->_event_filters as $hook){
+			remove_filter($hook, array($this, 'add_event'), 10);
+		}
+		$this->_event_filters = array();
+	}
+	
+	private function _register_event_filter($hook){
+		if(in_array($hook, $this->_event_filters, true)){
+			return;
+		}
+		
+		add_filter($hook, array($this, 'add_event'), 10, 2);
+		$this->_event_filters[] = $hook;
+	}
+	
 	function add_event($html, $time_id){
 		return $this->_add_single_event($html, (int)$time_id);
+	}
+	
+	/*
+	 * Drop common (global) events from a Multi Calendar render when that calendar hides them.
+	 * The main calendar always shows the common events.
+	 */
+	private function _exclude_common_events_if_disabled(){
+		$calendar_id = \sandmanjp\ReallySimpleCalendar\Persistence\Event\event_store::current_calendar_id();
+		if(!$calendar_id){
+			return;
+		}
+		
+		if(smjp_rsc_view_common_events_enabled($this->get_option(SMJP_RS_CALENDAR.'_view_common_events'))){
+			return;
+		}
+		
+		$global_nums = \sandmanjp\ReallySimpleCalendar\Persistence\Event\event_store::global_store()->get_field(SMJP_RS_CALENDAR.'_event_number');
+		if(!is_array($global_nums) || empty($global_nums)){
+			return;
+		}
+		
+		$calendar_nums = \sandmanjp\ReallySimpleCalendar\Persistence\Event\event_store::calendar_store($calendar_id)->get_field(SMJP_RS_CALENDAR.'_event_number');
+		if(!is_array($calendar_nums)){
+			$calendar_nums = array();
+		}
+		
+		foreach($this->_nums as $k=>$n){
+			if(isset($global_nums[$k]) && !isset($calendar_nums[$k])){
+				unset($this->_nums[$k], $this->_dates[$k], $this->_lasts[$k], $this->_repeats[$k], $this->_excludes[$k]);
+			}
+		}
+	}
+	
+	private function _is_hidden($key){
+		if(empty($this->_visibles)){
+			$this->_visibles = $this->get_option(SMJP_RS_CALENDAR.'_event_visible');
+		}
+		if(!is_array($this->_visibles)){
+			$this->_visibles = array();
+		}
+		
+		return isset($this->_visibles[$key]) && (string)$this->_visibles[$key] === '0';
 	}
 	
 	private function _create_event($events, $time_id){
 		$html = '';
 		
 		foreach($events as $k):
-			//リピート設定チェック
-			if(!empty($this->_dates[$k]) && $this->_dates[$k] > wp_date('Y-m-d', (int)$time_id)){
-				//繰り返しの開始日
+			if($this->_is_hidden($k)){
 				continue;
-			};
-			
-			if(!empty($this->_lasts[$k]) && $this->_lasts[$k] < wp_date('Y-m-d', (int)$time_id)){
-				//繰り返しの終了日
+			}
+			$domain = new domain_event();
+			$domain->key = $k;
+			$domain->date = !empty($this->_dates[$k]) ? $this->_dates[$k] : '';
+			$domain->last = !empty($this->_lasts[$k]) ? $this->_lasts[$k] : '';
+			$domain->excludes = !empty($this->_excludes[$k]) ? $this->_excludes[$k] : array();
+			if(!$domain->occurs_on_time($time_id)){
 				continue;
-			};
-			
-			if(!empty($this->_excludes[$k]) && in_array(wp_date('Y-m-d', (int)$time_id), $this->_excludes[$k])){
-				//繰り返しの除外終了日
-				continue;
-			};
+			}
 			
 			if(empty($this->_labels)){
 				$this->_labels = $this->get_option(SMJP_RS_CALENDAR.'_event_label');
 			}
-			$label = $this->_labels[$k];
+			$label = isset($this->_labels[$k]) ? (string)$this->_labels[$k] : '';
 			
 			if(empty($this->_classes)){
 				$this->_classes = $this->get_option(SMJP_RS_CALENDAR.'_event_class');
@@ -174,24 +255,50 @@ class event extends setting{
 			$style = '';
 			$class = '';
 			if(empty($this->_classes[$k])){
-				if(empty($_text_colors)){
+				if(empty($this->_text_colors)){
 					$this->_text_colors = $this->get_option(SMJP_RS_CALENDAR.'_event_text_color');
 				}
-				$text_color = sanitize_hex_color($this->_text_colors[$k]);
+				$text_color = !empty($this->_text_colors[$k]) ? sanitize_hex_color($this->_text_colors[$k]) : '';
 				
-				if(empty($_bg_colors)){
+				if(empty($this->_bg_colors)){
 					$this->_bg_colors = $this->get_option(SMJP_RS_CALENDAR.'_event_bg_color');
 				}
-				$bg_color = sanitize_hex_color($this->_bg_colors[$k]);
+				$bg_color = !empty($this->_bg_colors[$k]) ? sanitize_hex_color($this->_bg_colors[$k]) : '';
 				
-				$style = 'style="color:'.$text_color.';background-color:'.$bg_color.';"';
+				$styles = array();
+				if($text_color){
+					$styles[] = 'color:'.$text_color;
+				}
+				if($bg_color){
+					$styles[] = 'background-color:'.$bg_color;
+				}
+				if($styles){
+					$style = implode(';', $styles).';';
+				}
 			}else{
 				$class = $this->_classes[$k];
 			}
 			
+			$value = nl2br($label);
+			$value = apply_filters('smjp_rsc_render_event_label', $value, $k);
+			$title = apply_filters('smjp_rsc_event_label_title', $label, $k);
+			
+			$allowed = wp_kses_allowed_html('post');
+			$allowed = array_merge($allowed, array(
+				'img' => array(
+					'src' => true,
+					'alt' => true,
+					'title' => true,
+					'id' => true,
+					'class' => true,
+				),
+			));
+			
+			$event_attrs = apply_filters('smjp_rsc_calendar_event_attrs', '', $k);
+			
 			ob_start();
 		?>
-		<span class="rsc-calendar-event-wrapper rsc-calendar-event-<?php echo esc_attr($k); ?>"><span class="rsc-calendar-event <?php echo esc_attr($class); ?>" title="<?php echo esc_attr($label); ?>" <?php echo esc_attr($style); ?>><?php echo esc_attr($label); ?><span class="rsc-triangle"></span></span></span>
+		<span class="rsc-calendar-event-wrapper rsc-calendar-event-<?php echo esc_attr($k); ?>"<?php echo $event_attrs; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Filter must return escaped attributes. ?>><span class="rsc-calendar-event <?php echo esc_attr($class); ?>" title="<?php echo esc_attr($title); ?>"<?php echo $style !== '' ? ' style="'.esc_attr($style).'"' : ''; ?>><span class="rsc-calendar-event-title"><?php echo wp_kses($value, $allowed); ?></span><span class="rsc-triangle"></span></span></span>
 		<?php
 			$html .= ob_get_clean();
 			
@@ -216,7 +323,7 @@ class event extends setting{
 		$html .= $this->_create_event($days, (int)$time_id);
 			
 		
-		$html = apply_filters('smjp_rsc_add_evet', $html);
+		$html = apply_filters('smjp_rsc_add_event', $html);
 		
 		return $html;
 		

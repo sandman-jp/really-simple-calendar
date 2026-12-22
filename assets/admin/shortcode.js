@@ -83,7 +83,7 @@ jQuery(function($){
 	$('#rsc-add-attr-button').click(function(e){
 		e.preventDefault();
 		
-		//varidate
+		//validate
 		let $inputs = $('[type="number"], [type="date"]', $('#rsc-shortcode-panel')).filter(':visible');
 		
 		let error = false;

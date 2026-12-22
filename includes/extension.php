@@ -11,7 +11,7 @@ if ( ! defined('ABSPATH') ) {
 if(!class_exists('sandmanjp\ReallySimpleCalendar\extension')):
 	
 	
-class extension {
+abstract class extension {
 	
 }
 

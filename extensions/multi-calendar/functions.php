@@ -1,4 +1,7 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) {
+	exit; // Exit if accessed directly
+}
 
 function smjp_rsc_merge_params($params, $lock_fields=array()){
 	$metas = array();
@@ -7,9 +10,9 @@ function smjp_rsc_merge_params($params, $lock_fields=array()){
 	if($post_id){
 		
 		foreach($params as $k=>$v){
-			$meta = get_post_meta($post_id, $k, true);
+			$meta = smjp_rsc_get_post_option($post_id, $k);
 			
-			if($meta != ''){
+			if($meta != '' && $meta !== array()){
 				if(is_array($v)){
 					$params[$k] = $v + $meta;
 				}else{

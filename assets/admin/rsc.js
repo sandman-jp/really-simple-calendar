@@ -44,7 +44,8 @@ function reloadCalendar(old_form, action='smjp_rsc_get_calendar'){
 				url: ajaxurl,
 				data: {
 					action: action,
-					smjp_rsc_data: new_form,
+					// One JSON field keeps event lists under max_input_vars.
+					smjp_rsc_data: JSON.stringify(new_form),
 					_nonce_name: _nonce_name,
 					_panel_name: _panel_name,
 				},
@@ -63,7 +64,6 @@ function reloadCalendar(old_form, action='smjp_rsc_get_calendar'){
 				$style.remove();
 				
 				$('#rsc-calendar-wrap').css('opacity', 1);
-				$('.rsc-calendar-event').click(expandEvent);
 			}, function(error){
 				$('#rsc-calendar-message').html('<div class="error"><p>'+SMJP_RSC.CALENDAR_LOAD_FAILED+'</p></div>');
 			});
@@ -82,7 +82,7 @@ function toggleReadonly(e){
 	}
 	
 	let error = 0;
-	$('input, select, textarea', $td).find('[reqired]').each(function(e){
+	$('input, select, textarea', $td).find('[required]').each(function(e){
 		if($(this).val() == ''){
 			this.reportValidity();
 			error = 1;
@@ -96,6 +96,11 @@ function toggleReadonly(e){
 	}
 	
 	var $target = $('input, button, select, textarea, .rsc-event-exclude-list', $td);
+	
+	// On a calendar post, the general stylesheet stays read-only.
+	if($('.rsc-calendar-style-post', $td).length){
+		$target = $target.not('.rsc-calendar-style-main');
+	}
 	
 	if($(this).prop('checked')){
 		$target.attr('readonly', true);
@@ -139,13 +144,33 @@ jQuery(function($){
 	
 	//view settings
 	$('.rsc-calendar-form').submit(function(e){
-		$('input:hidden:not(type="hidden")').each(function(i){
+		let $form = $(this);
+		
+		// Keep large event lists under max_input_vars by posting one JSON field.
+		if($form.find('[name^="smjp_rs_calendar_event_number"]').length){
+			try{
+				let payload = [];
+				$form.serializeArray().forEach(function(item){
+					if(item.name.indexOf('smjp_rs_calendar_') === 0){
+						payload.push(item);
+					}
+				});
+				$form.find('[name="smjp_rsc_event_payload"]').remove();
+				$('<input type="hidden" name="smjp_rsc_event_payload">').val(JSON.stringify(payload)).appendTo($form);
+				$form.find('[name^="smjp_rs_calendar_"]').prop('disabled', true);
+			}catch(err){
+				e.preventDefault();
+				return false;
+			}
+		}
+		
+		$form.find('input:hidden').not('[type="hidden"]').not('.rsc-lock-inputs input').each(function(i){
 			$(this).val('');
 			$(this).prop('disabled', true);
 		});
 	});
 	
-	//buld settings
+	//build settings
 	$('#rsc-calendar-type').change(function(){
 		$('.rsc-period-unit').hide();
 		let val = $(this).val();
@@ -153,5 +178,142 @@ jQuery(function($){
 	});
 	$('#rsc-calendar-type').change();
 	
+	$(document).on('input', '#calendar_period_last, input[name*="period_last"]', function(){
+		let val = String($(this).val());
+		if(val !== '' && !/^\d+$/.test(val)){
+			$(this).val(val.replace(/[^\d]/g, ''));
+		}
+	});
+	
+	function syncFeatureCapabilityRows(){
+		$('input[type="checkbox"][data-rsc-capability-section]').each(function(){
+			let section = $(this).attr('data-rsc-capability-section');
+			let $row = $('tr[data-rsc-capability-section="'+section+'"]');
+			if(!section || !$row.length){
+				return;
+			}
+			if($(this).prop('checked')){
+				$row.removeAttr('hidden');
+			}else{
+				$row.attr('hidden', 'hidden');
+			}
+		});
+	}
+	
+	$(document).on('change', 'input[type="checkbox"][data-rsc-capability-section]', syncFeatureCapabilityRows);
+	syncFeatureCapabilityRows();
+
+	function isTooltipFocusable(el){
+		let tag = el.tagName;
+		return tag === 'A' || tag === 'BUTTON' || tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || el.hasAttribute('tabindex');
+	}
+
+	function adoptTooltip(el){
+		if(!el || el.nodeType !== 1 || !el.closest('.rsc-table')){
+			return;
+		}
+
+		let title = el.getAttribute('title');
+		if(title === null || title === ''){
+			return;
+		}
+
+		el.setAttribute('data-tooltip', title);
+		el.removeAttribute('title');
+
+		if(!el.getAttribute('aria-label') && !String(el.textContent || '').trim()){
+			el.setAttribute('aria-label', title);
+		}
+
+		if(!isTooltipFocusable(el)){
+			el.setAttribute('tabindex', '0');
+		}
+	}
+
+	function adoptTooltips(root){
+		if(!root || root.nodeType !== 1){
+			return;
+		}
+		if(root.matches('.rsc-table [title]')){
+			adoptTooltip(root);
+		}
+		root.querySelectorAll('.rsc-table [title]').forEach(adoptTooltip);
+	}
+
+	adoptTooltips(document.body);
+
+	new MutationObserver(function(mutations){
+		mutations.forEach(function(mutation){
+			if(mutation.type === 'attributes'){
+				adoptTooltip(mutation.target);
+				return;
+			}
+			mutation.addedNodes.forEach(function(node){
+				adoptTooltips(node);
+			});
+		});
+	}).observe(document.body, {
+		childList: true,
+		subtree: true,
+		attributes: true,
+		attributeFilter: ['title']
+	});
+
+	function closeOpenTooltips(except){
+		$('.rsc-table .rsc-tooltip-open').each(function(){
+			if(this !== except){
+				this.classList.remove('rsc-tooltip-open');
+			}
+		});
+	}
+
+	function placeTooltip(el){
+		let text = el.getAttribute('data-tooltip') || '';
+		if(!text){
+			return;
+		}
+
+		let probe = document.createElement('span');
+		probe.textContent = text;
+		probe.style.cssText = 'position:absolute;left:-9999px;top:0;visibility:hidden;box-sizing:border-box;padding:4px 8px;font-size:12px;line-height:1.4;white-space:normal;width:max-content;max-width:min(240px,70vw);';
+		document.body.appendChild(probe);
+		let width = probe.getBoundingClientRect().width;
+		probe.remove();
+
+		let rect = el.getBoundingClientRect();
+		let left = rect.left + rect.width / 2 - width / 2;
+		let shift = 0;
+		let pad = 8;
+		if(left < pad){
+			shift = pad - left;
+		}else if(left + width > window.innerWidth - pad){
+			shift = window.innerWidth - pad - (left + width);
+		}
+		el.style.setProperty('--rsc-tooltip-shift', shift + 'px');
+	}
+
+	$(document).on('mouseenter focusin', '.rsc-table [data-tooltip]', function(){
+		placeTooltip(this);
+	});
+
+	$(document).on('click', '.rsc-table [data-tooltip]', function(){
+		if(!window.matchMedia('(hover: none), (pointer: coarse)').matches){
+			return;
+		}
+		let open = this.classList.contains('rsc-tooltip-open');
+		closeOpenTooltips(this);
+		this.classList.toggle('rsc-tooltip-open', !open);
+		if(open){
+			this.blur();
+		}else{
+			placeTooltip(this);
+		}
+	});
+
+	$(document).on('click', function(e){
+		if(!$(e.target).closest('.rsc-table [data-tooltip]').length){
+			closeOpenTooltips();
+		}
+	});
 	
 });

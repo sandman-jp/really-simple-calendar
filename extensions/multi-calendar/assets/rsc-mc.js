@@ -1,16 +1,23 @@
 jQuery(function($){
 	
+	// The Publish box is no longer in the side column. Drop the reserved sidebar margin when that column has no boxes.
+	function syncSideColumn(){
+		$('#post-body').toggleClass('smjp-rsc-mc-no-side', $('#postbox-container-1 .postbox').length === 0);
+	}
+	syncSideColumn();
+	$('.meta-box-sortables').on('sortstop', syncSideColumn);
+	
 	//tabs
 	$('.rsc-general-setting .nav-tab[href^="#"]').click(function(e){
 		e.preventDefault();
 		$('.nav-tab-active').removeClass('nav-tab-active');
 		$(this).addClass('nav-tab-active');
-		$('.rsc-setting-panel').hide();
+		$('.rsc-setting-panel').hide().removeClass('rsc-panel-open');
 		let id = $(this).attr('href');
-		$(id).show();
+		$(id).show().addClass('rsc-panel-open');
 	});
 	
-	$('[name="save"], #publish').click(function(e){
+	$('[name="save"], [name="saveasdraft"], #publish').click(function(e){
 		//e.preventDefault();
 		
 		let now = Date.now();
@@ -34,15 +41,16 @@ jQuery(function($){
 		$('#post').append($elm2);
 	});
 	
-	$('#rsc-hide-general-events').click(function(e){
-		//e.preventDefault();
-		
-		if($(this).prop('checked')){
+	function toggleGeneralEvents(){
+		if($('#rsc-hide-general-events').prop('checked')){
 			$('.rsc-table-list tr[disabled]').hide();
 		}else{
 			$('.rsc-table-list tr[disabled]').show();
 		}
-	});
+	}
+	
+	$('#rsc-hide-general-events').on('click change', toggleGeneralEvents);
+	toggleGeneralEvents();
 	
 	$('.rsc-reload-button').click(function(e){
 		let old_form = $('#post').serializeArray();

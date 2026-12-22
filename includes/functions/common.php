@@ -1,4 +1,8 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) {
+	exit; // Exit if accessed directly
+}
+
 //
 function SMJP_RSC(){
 	global $smjp_rsc;
@@ -22,19 +26,331 @@ function SMJP_RSC_ADMIN(){
 	return null;
 }
 
+/*
+ * Bundled extensions that may be enabled from Configuration.
+ * The loader, the settings checkboxes, and save sanitizing all use this list.
+ */
+function smjp_rsc_get_allowed_extensions(){
+	return array(
+		'multi-calendar' => 'Multi Calendar',
+		'custom-label' => 'Custom Label',
+		'visual-editor' => 'Visual Editor',
+	);
+}
+
+/*
+ * Translated label for one allowed extension.
+ * The strings are literals so Plugin Check can see them.
+ */
+function smjp_rsc_get_extension_label($slug){
+	if($slug === 'multi-calendar'){
+		return __('Multi Calendar', 'really-simple-calendar');
+	}
+	if($slug === 'custom-label'){
+		return __('Custom Label', 'really-simple-calendar');
+	}
+	if($slug === 'visual-editor'){
+		return __('Visual Editor', 'really-simple-calendar');
+	}
+	
+	$extensions = smjp_rsc_get_allowed_extensions();
+	return isset($extensions[$slug]) ? $extensions[$slug] : '';
+}
+
+/*
+ * Capability-table section key for one allowed extension.
+ */
+function smjp_rsc_get_extension_capability_section($slug){
+	$map = array(
+		'multi-calendar' => 'mc',
+		'custom-label' => 'cl',
+		'visual-editor' => 've',
+	);
+	
+	return isset($map[$slug]) ? $map[$slug] : '';
+}
+
+/*
+ * Capability sections for the Configuration panel and for saving.
+ * Allowed extensions stay listed even while they are disabled, so a checkbox
+ * can show or hide the matching row before the next save.
+ */
+function smjp_rsc_get_capability_sections(){
+	$sections = array(
+		'rsc' => 'Really Simple Calendar',
+	);
+	
+	foreach(smjp_rsc_get_allowed_extensions() as $slug=>$label){
+		$section = smjp_rsc_get_extension_capability_section($slug);
+		if($section !== ''){
+			$sections[$section] = $label;
+		}
+	}
+	
+	return apply_filters('smjp_rsc_capability_section', $sections);
+}
+
+/*
+ * Keep only known extension keys. Unknown keys from POST or the database are dropped.
+ */
+function smjp_rsc_sanitize_extensions($extensions){
+	
+	$clean = array();
+	if(!is_array($extensions)){
+		$extensions = array();
+	}
+	
+	foreach(smjp_rsc_get_allowed_extensions() as $slug=>$label){
+		$clean[$slug] = (!empty($extensions[$slug]) && (string)$extensions[$slug] === '1') ? '1' : '';
+	}
+	
+	return $clean;
+}
+
 function smjp_rsc_get_default_capabilities(){
 	return array(
-		'editor' => 'manage',
-		'author' => 'edit',
-		'contributor' => 'edit',
-		'subscriber' => 'read',
+		'rsc' => array(
+			'editor' => 'manage',
+			'author' => 'edit',
+			'contributor' => 'read',
+			'subscriber' => 'read',
+		),
+		'mc' => array(
+			'editor' => 'manage',
+			'author' => 'edit',
+			'contributor' => 'read',
+			'subscriber' => 'read',
+		),
+		'cl' => array(
+			'editor' => 'manage',
+			'author' => 'manage',
+		),
+		// Visual Editor follows post editing: subscribers cannot edit posts.
+		've' => array(
+			'editor' => 'manage',
+			'author' => 'edit',
+			'contributor' => 'edit',
+		),
 	);
+}
+
+/*
+ * Capability choices shown for one role in one section.
+ * Full is omitted. An empty list means that role has no setting in the section.
+ */
+function smjp_rsc_get_capability_choices($section, $role){
+	$choices = array();
+	
+	if($section === 'cl'){
+		if(in_array($role, array('author', 'editor'), true)){
+			$choices = array('manage');
+		}
+	}else if($section === 've'){
+		// Match WordPress post editing: subscribers cannot edit posts.
+		if($role === 'subscriber'){
+			$choices = array();
+		}else if($role === 'contributor'){
+			$choices = array('read', 'edit');
+		}else{
+			$choices = array('read', 'edit', 'manage');
+		}
+	}else if($role === 'subscriber'){
+		$choices = array('read');
+	}else if($role === 'contributor'){
+		$choices = array('read', 'edit');
+	}else{
+		// Editor, author, and custom roles.
+		$choices = array('read', 'edit', 'manage');
+	}
+	
+	return apply_filters('smjp_rsc_get_capability_choices', $choices, $section, $role);
+}
+
+function smjp_rsc_capability_rank($cap){
+	$rank = array(
+		'read' => 1,
+		'edit' => 2,
+		'manage' => 3,
+		'full' => 4,
+	);
+	
+	return isset($rank[$cap]) ? $rank[$cap] : 0;
+}
+
+/*
+ * Custom Label choices cannot be stronger than that role's Really Simple Calendar capability.
+ */
+function smjp_rsc_get_capability_choices_for_role($section, $role, $rsc_cap){
+	$choices = smjp_rsc_get_capability_choices($section, $role);
+	if($section !== 'cl'){
+		return $choices;
+	}
+	
+	$ceiling = smjp_rsc_capability_rank($rsc_cap);
+	$limited = array();
+	foreach($choices as $choice){
+		if(smjp_rsc_capability_rank($choice) <= $ceiling){
+			$limited[] = $choice;
+		}
+	}
+	
+	return $limited;
+}
+
+/*
+ * Keep a saved capability inside the choices allowed for that role and section.
+ * Full falls back to the strongest remaining choice.
+ */
+function smjp_rsc_clamp_capability($cap, $section, $role){
+	$choices = smjp_rsc_get_capability_choices($section, $role);
+	if(empty($choices) || !is_string($cap) || $cap === ''){
+		return '';
+	}
+	
+	if(in_array($cap, $choices, true)){
+		return $cap;
+	}
+	
+	$rank = array('read' => 1, 'edit' => 2, 'manage' => 3, 'full' => 4);
+	$cap_rank = isset($rank[$cap]) ? $rank[$cap] : 0;
+	$best = '';
+	$best_rank = 0;
+	
+	foreach($choices as $choice){
+		$choice_rank = isset($rank[$choice]) ? $rank[$choice] : 0;
+		if($choice_rank <= $cap_rank && $choice_rank >= $best_rank){
+			$best = $choice;
+			$best_rank = $choice_rank;
+		}
+	}
+	
+	if($best !== ''){
+		return $best;
+	}
+	
+	// Saved value is weaker than every remaining choice, so use the weakest allowed choice.
+	$weakest = $choices[0];
+	$weakest_rank = isset($rank[$weakest]) ? $rank[$weakest] : 0;
+	foreach($choices as $choice){
+		$choice_rank = isset($rank[$choice]) ? $rank[$choice] : 0;
+		if($choice_rank < $weakest_rank){
+			$weakest = $choice;
+			$weakest_rank = $choice_rank;
+		}
+	}
+	
+	return $weakest;
+}
+
+/*
+ * Keep only known sections, roles, and choices from a posted capability array.
+ */
+function smjp_rsc_sanitize_capabilities($capabilities){
+	$clean = array();
+	if(!is_array($capabilities)){
+		return $clean;
+	}
+	
+	$sections = smjp_rsc_get_capability_sections();
+	$roles = wp_roles()->get_names();
+	
+	foreach($sections as $section=>$label){
+		if(empty($capabilities[$section]) || !is_array($capabilities[$section])){
+			continue;
+		}
+		
+		foreach($roles as $role=>$role_name){
+			if($role === 'administrator' || !isset($capabilities[$section][$role])){
+				continue;
+			}
+			
+			$posted = sanitize_text_field($capabilities[$section][$role]);
+			$cap = smjp_rsc_clamp_capability($posted, $section, $role);
+			if($cap !== ''){
+				$clean[$section][$role] = $cap;
+			}else if(($section === 'cl' || $section === 've') && $posted === ''){
+				$rsc_cap = isset($clean['rsc'][$role]) ? $clean['rsc'][$role] : '';
+				if($section === 've' || !empty(smjp_rsc_get_capability_choices_for_role('cl', $role, $rsc_cap))){
+					// Keep an explicit "none" so it does not fall back to the default.
+					$clean[$section][$role] = '';
+				}
+			}
+		}
+	}
+	
+	if(!empty($clean['cl']) && is_array($clean['cl'])){
+		foreach($clean['cl'] as $role=>$cap){
+			$rsc_cap = isset($clean['rsc'][$role]) ? $clean['rsc'][$role] : '';
+			$allowed = smjp_rsc_get_capability_choices_for_role('cl', $role, $rsc_cap);
+			if($cap !== '' && !in_array($cap, $allowed, true)){
+				unset($clean['cl'][$role]);
+			}
+		}
+		if(empty($clean['cl'])){
+			unset($clean['cl']);
+		}
+	}
+	
+	return $clean;
+}
+
+/*
+ * Capability for one role in one section.
+ * A saved section value wins. Otherwise the role default is used,
+ * including for extension sections that have not been saved yet.
+ */
+function smjp_rsc_get_role_capability($caps, $section, $role){
+	$cap = '';
+	
+	if(is_array($caps) && isset($caps[$section][$role]) && is_string($caps[$section][$role]) && ($caps[$section][$role] !== '' || $section === 'cl' || $section === 've')){
+		// An empty Custom Label or Visual Editor value is an explicit "none" and must not use the default.
+		$cap = $caps[$section][$role];
+	}else if(is_array($caps) && isset($caps[$role]) && is_string($caps[$role]) && $caps[$role] !== ''){
+		// Older saves stored role => capability without a section.
+		$cap = $caps[$role];
+	}else{
+		$defaults = smjp_rsc_get_default_capabilities();
+		if(isset($defaults[$section][$role])){
+			$cap = $defaults[$section][$role];
+		}else if(isset($defaults[$role]) && is_string($defaults[$role])){
+			$cap = $defaults[$role];
+		}
+	}
+	
+	$cap = smjp_rsc_clamp_capability($cap, $section, $role);
+	if($section !== 'cl' || $cap === ''){
+		return $cap;
+	}
+	
+	$rsc_cap = smjp_rsc_get_role_capability($caps, 'rsc', $role);
+	$allowed = smjp_rsc_get_capability_choices_for_role('cl', $role, $rsc_cap);
+	if(in_array($cap, $allowed, true)){
+		return $cap;
+	}
+	
+	return '';
+}
+
+/*
+ * Accept only one [rsc] shortcode for the admin preview Ajax.
+ * A loose prefix check would also run any other shortcode in the same string.
+ */
+function smjp_rsc_is_calendar_shortcode($code){
+	$code = trim((string)$code);
+	if($code === ''){
+		return false;
+	}
+	
+	return (bool)preg_match('/^'.get_shortcode_regex(array('rsc')).'$/s', $code);
 }
 
 function smjp_rsc_current_user_can($cap, $section='rsc'){
 	
-	$user_role = wp_get_current_user()->roles[0];
-	if('administrator' == $user_role){
+	$user_roles = (array)wp_get_current_user()->roles;
+	// On a single site, is_super_admin() is true for users who can delete users,
+	// not for every logged-in user. Limit the shortcut to administrators and,
+	// on multisite, network super admins.
+	if(in_array('administrator', $user_roles, true) || (is_multisite() && is_super_admin())){
 		return true;
 	}
 	
@@ -46,26 +362,111 @@ function smjp_rsc_current_user_can($cap, $section='rsc'){
 		'read' => array('read'),
 	);
 	
-	$role = $caps[$section][$user_role];
-	
-	if(isset($caps[$section][$user_role]) && in_array($cap, $capabilities[$role])){
-		return true;
+	//a user who has several roles gets the strongest one.
+	foreach($user_roles as $user_role){
+		$role = smjp_rsc_get_role_capability($caps, $section, $user_role);
+		if($role === ''){
+			continue;
+		}
+		
+		if(isset($capabilities[$role]) && in_array($cap, $capabilities[$role], true)){
+			return true;
+		}
 	}
 	
+	
 	return false;
+}
+
+//admin screens which use the calendar's scripts and styles.
+function smjp_rsc_is_plugin_screen(){
+	$screen = function_exists('get_current_screen') ? get_current_screen() : null;
+	if(empty($screen)){
+		return false;
+	}
+	
+	$is_plugin_screen = strpos($screen->id, SMJP_RSC_GENERAL_SETTINGS_PAGE) !== false
+		|| (defined('SMJP_RS_CALENDAR') && $screen->post_type === SMJP_RS_CALENDAR)
+		|| in_array($screen->id, array('widgets', 'customize'), true);
+	
+	return (bool)apply_filters('smjp_rsc_is_plugin_screen', $is_plugin_screen, $screen);
 }
 
 function smjp_rsc_get_basename($key){
 	return preg_replace('/^('.SMJP_RS_CALENDAR.'_[a-z]+)?_*.*/', '$1', $key);
 }
 
-function smjp_rsc_sanitize_value($key, $val){
+/*
+ * View Settings radios: show or hide common (global) events on the public calendar.
+ * Saved as "1" or "0".
+ */
+function smjp_rsc_sanitize_view_common_events($val){
+	if($val === true || $val === 1 || $val === '1' || $val === 'on'){
+		return '1';
+	}
+	
+	return '0';
+}
+
+/*
+ * Unset keeps the previous behavior: show common events.
+ */
+function smjp_rsc_view_common_events_enabled($val){
+	if($val === false || $val === null || $val === ''){
+		return true;
+	}
+	
+	return smjp_rsc_sanitize_view_common_events($val) === '1';
+}
+
+/*
+ * period_last accepts a non-negative integer only.
+ */
+function smjp_rsc_sanitize_period_last($val){
+	
+	if($val === '' || $val === false || $val === null){
+		return '';
+	}
+	
+	if(is_int($val) && $val >= 0){
+		return (string)$val;
+	}
+	
+	if(is_string($val) && preg_match('/^\d+$/', $val)){
+		return (string)(int)$val;
+	}
+	
+	return '';
+}
+
+function smjp_rsc_sanitize_value($key, $val, $parent=null){
+	$textarea = array(SMJP_RS_CALENDAR.'_style');
+	$textarea = apply_filters('smjp_rsc_get_setting_textfields', $textarea);
+	
+	// Sanitize the extensions array as a whole so unknown keys are dropped.
+	// Recursing first would keep those keys and only clean their values.
+	if(is_null($parent) && $key === SMJP_RS_CALENDAR.'_extensions'){
+		return smjp_rsc_sanitize_extensions($val);
+	}
+	
+	if(is_null($parent) && $key === SMJP_RS_CALENDAR.'_capability'){
+		return smjp_rsc_sanitize_capabilities($val);
+	}
+	
+	if(!is_null($parent)){
+		$key = $parent;
+	}
+	
 	if(is_array($val)){
 		foreach($val as $k=>$v){
-			$val[$k] = smjp_rsc_sanitize_value($k, $v);
+			$val[$k] = smjp_rsc_sanitize_value($k, $v, $key);
 		}
-	}else if($key == SMJP_RS_CALENDAR.'_style'){
+	}else if(in_array($key, $textarea)){
 		$val = sanitize_textarea_field($val);
+	}else if($key === SMJP_RS_CALENDAR.'_period_last'){
+		$val = smjp_rsc_sanitize_period_last($val);
+	}else if($key === SMJP_RS_CALENDAR.'_view_common_events'){
+		$val = smjp_rsc_sanitize_view_common_events($val);
 	}else{
 		$val = sanitize_text_field($val);
 	}
@@ -73,13 +474,119 @@ function smjp_rsc_sanitize_value($key, $val){
 	return $val;
 }
 
-function smjp_rsc_update_option($key, $data){
-	$post_id = get_the_ID();
-	
-	if($post_id){
-		return update_post_meta($post_id, $key, $data);
-	}else{
-		return update_option($key, $data);
+/*
+ * Read preview form data from the Ajax request.
+ * Large event lists are posted as JSON so the request stays under max_input_vars.
+ * Each field is sanitized by the caller with smjp_rsc_sanitize_value().
+ *
+ * @return array<int, array<string, mixed>>|null
+ */
+function smjp_rsc_read_preview_post_data(){
+	if(!isset($_POST[SMJP_RSC_.'data'])){
+		return null;
 	}
 	
+	// JSON cannot go through sanitize_text_field. Each decoded field is sanitized later.
+	// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.NonceVerification.Missing
+	$raw = wp_unslash($_POST[SMJP_RSC_.'data']);
+	
+	if(is_string($raw)){
+		$decoded = json_decode($raw, true);
+		return is_array($decoded) ? $decoded : null;
+	}
+	
+	if(is_array($raw)){
+		return $raw;
+	}
+	
+	return null;
+}
+
+function smjp_rsc_is_event_field($key){
+	return sandmanjp\ReallySimpleCalendar\Persistence\Event\event_fields::is_field($key);
+}
+
+/*
+ * Get a value saved for a post.
+ * The event fields of a calendar are saved in the child posts of the calendar.
+ */
+function smjp_rsc_get_post_option($post_id, $key){
+	return sandmanjp\ReallySimpleCalendar\Persistence\settings::get_for_post($post_id, $key);
+}
+
+function smjp_rsc_update_option($key, $data){
+	return (new sandmanjp\ReallySimpleCalendar\Application\SaveSettings())->execute($key, $data);
+}
+
+/*
+ * Prefer the plugin's own translation files over an older language pack.
+ */
+function smjp_rsc_plugin_mofile($mofile, $domain){
+	if($domain !== 'really-simple-calendar'){
+		return $mofile;
+	}
+	
+	$locale = determine_locale();
+	$plugin_mo = SMJP_RSC_DIR_LANG.'/really-simple-calendar-'.$locale.'.mo';
+	if(is_readable($plugin_mo)){
+		return $plugin_mo;
+	}
+	
+	return $mofile;
+}
+add_filter('load_textdomain_mofile', 'smjp_rsc_plugin_mofile', 10, 2);
+
+function smjp_rsc_get_option($key){
+	return sandmanjp\ReallySimpleCalendar\Persistence\settings::get($key);
+}
+
+/*
+ * Panel opened when the settings screen has no rsc query.
+ * Until the first save, View Settings stays open. After that, the first panel.
+ */
+/*
+ * Choices for the "previous" start offset on View Settings.
+ * Keys are the stored previous_from values (negative). Filterable.
+ */
+function smjp_rsc_get_previous_from_choices(){
+	
+	$choices = array(
+		-1 => '1',
+		-2 => '2',
+		-3 => '3',
+	);
+	
+	$choices = apply_filters('smjp_rsc_previous_from_choices', $choices);
+	if(!is_array($choices) || empty($choices)){
+		$choices = array(
+			-1 => '1',
+		);
+	}
+	
+	$normalized = array();
+	foreach($choices as $value=>$label){
+		$normalized[(int)$value] = (string)$label;
+	}
+	
+	return $normalized;
+}
+
+function smjp_rsc_default_setting_panel($post_id=0){
+	
+	$panels = SMJP_RSC()->get_panels();
+	$first = !empty($panels[0]) ? $panels[0] : 'event';
+	
+	if($post_id){
+		$post = get_post($post_id);
+		if($post && $post->post_status === 'auto-draft'){
+			return 'view';
+		}
+		return $first;
+	}
+	
+	if(get_option(SMJP_RS_CALENDAR.'_type', null) === null){
+		return 'view';
+	}
+	
+	return $first;
 }

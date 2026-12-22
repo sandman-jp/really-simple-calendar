@@ -2,6 +2,7 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly
 }
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Included from a function scope; variables are not globals.
 ?>
 <table class="rsc-calendar rsc-calendar-monthly month-<?php echo esc_attr(wp_date('m', (int)$time_id)); ?> <?php echo esc_attr($table_class); ?>" data-datetime="<?php echo (int)esc_attr($time_id); ?>">
 	

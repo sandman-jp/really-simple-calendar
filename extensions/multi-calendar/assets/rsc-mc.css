@@ -1,4 +1,47 @@
 
-.rsc-setting-panel:nth-of-type(n+2) {
+.rsc-setting-panel {
 	display: none;
+}
+.rsc-setting-panel.rsc-panel-open {
+	display: block;
+}
+
+/* The relocated Publish box sits directly under the calendar title. */
+#post-body-content #submitdiv {
+	margin: 12px 0 16px;
+}
+#post-body-content > .wrap {
+	margin-right: 0;
+}
+
+/* Calendar edit: keep only Save Draft and Publish in the Publish box. */
+#submitdiv #misc-publishing-actions,
+#submitdiv #delete-action,
+#submitdiv #preview-action,
+#submitdiv #save-action:empty {
+	display: none;
+}
+#submitdiv #minor-publishing-actions {
+	justify-content: flex-start;
+}
+#submitpost {
+	display: flex;
+	justify-content: flex-end;
+}
+#submitpost .spinner {
+	display: none;
+}
+/* background-color: none is invalid; transparent clears the gray fill. */
+#submitdiv #major-publishing-actions {
+	background: none;
+	background-color: transparent;
+}
+
+@media only screen and (min-width: 851px){
+	#poststuff #post-body.columns-2.smjp-rsc-mc-no-side {
+		margin-right: 0;
+	}
+	#postbox-container-1:not(:has(.postbox)) {
+		display: none;
+	}
 }

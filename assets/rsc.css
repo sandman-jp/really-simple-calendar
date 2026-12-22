@@ -11,6 +11,13 @@
 	border-collapse: collapse;
 }
 
+div.rsc-calendar-wrap > table.rsc-calendar {
+	box-sizing: border-box;
+	width: 100%;
+	max-width: 100%;
+	table-layout: fixed;
+}
+
 .rsc-calendar caption {
 	background: #9c9caf;
 	text-align: left;
@@ -96,7 +103,8 @@
 .rsc-calendar-event-wrapper {
 	display: block;
 	position: relative;
-	height: 1.6em;
+	height: auto;
+	min-height: 2em;
 	width: 100%;
 	max-width: 200px;
 }
@@ -108,17 +116,17 @@
 
 .rsc-calendar-event {
 	cursor: pointer;
-	position: absolute;
+	/* position: absolute; */
 	display: block;
 	width: calc(100% - 10px);
 	text-align: center;
 	border-radius: 1em;
 	font-size: small;
-	padding: 0 10px;
+	padding: 5px 10px;
 	white-space: nowrap;
 	overflow: hidden;
 	text-overflow: ellipsis;
-	height: 1.6em;
+	min-height: 1.6em;
 	min-width: 1.6em;
 	width: 100%;
 	z-index: 0;
@@ -126,11 +134,12 @@
 }
 
 .rsc-calendar-event.is-active {
+	position: absolute;
 	bottom: 1em;
 	height: auto;
 	width: 200px;
 	left: 50%;
-	padding: 10px;
+	padding: 0;
 	margin-left: -100px;
 	white-space: normal;
 	z-index: 1;
@@ -139,6 +148,25 @@
 	overflow: visible;
 	text-overflow: clip;
 	/* position: relative; */
+}
+
+.rsc-calendar-event-title {
+	display: block;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.rsc-calendar-event.is-active .rsc-calendar-event-title {
+	margin: 10px;
+	overflow: visible;
+	text-overflow: clip;
+	white-space: normal;
+}
+
+.rsc-calendar-event img {
+	width: 100%;
+	height: auto;
 }
 .rsc-calendar-event.is-active .rsc-triangle {
 	content: "";

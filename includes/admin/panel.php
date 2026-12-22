@@ -67,8 +67,7 @@ abstract class panel{
 			// $post_data = SMJP_RSC_ADMIN()
 			if(isset($post_data[$key])){
 				$basename = smjp_rsc_get_basename($key);
-				// var_dump($basename);
-				// die();
+				
 				if(empty($this->locked)){
 					//administrator or full
 					$this->updated[$key] = $this->update($key, $post_data[$key]);
@@ -78,10 +77,13 @@ abstract class panel{
 					$this->updated[$key] = $this->update($key, $post_data[$key]);
 					
 				}else if(isset($this->locked[$basename.'_lock']) && is_array($this->locked[$basename.'_lock'])){
+					
 					//event update
 					$update_data = array();
 					foreach($post_data[$key] as $k=>$v){
-						if(!isset($this->locked[$basename.'_lock'][$k]) || !$this->locked[$basename.'_lock'][$k]){
+						
+						//the lock flag of an unlocked event is empty ('0') or not set.
+						if(empty($this->locked[$basename.'_lock'][$k])){
 							$update_data[$k] = $v;
 						}
 					}

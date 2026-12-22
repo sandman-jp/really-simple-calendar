@@ -3,11 +3,12 @@
 Plugin Name: RSC Multi Calendar
 Plugin URI: https://note.com/sandman_jp/m/m0657144dd8fb
 Description: Very Simple Calendar for multiple purpose.
-Version: 0.1.13
+Version: 0.2
 License: GPLv2 or later
 */
 
-namespace sandmanjp\ReallySimpleCalendar;
+namespace sandmanjp\ReallySimpleCalendar\multi_calendar;
+use sandmanjp\ReallySimpleCalendar as smjp_rsc;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly
@@ -18,32 +19,38 @@ define('SMJP_RSC_MC_URL', plugins_url('/', __FILE__));
 
 require_once SMJP_RSC_MC_DIR.'/functions.php';
 
-if(!class_exists('sandmanjp\ReallySimpleCalendar\multi_calendar')):
+if(!class_exists('sandmanjp\ReallySimpleCalendar\multi_calendar\multi_calendar')):
 
-class multi_calendar extends \sandmanjp\ReallySimpleCalendar\extension {
+class multi_calendar extends smjp_rsc\extension {
 	
 	public $admin;
 	public $setting;
 	public $ajax;
 	
 	private $_lock_fields;
+	private $_previous_calendar_posts = array();
 	
 	function __construct(){
 		
 		add_action('init', array($this, 'register'));
+		//delete the events (child posts) with the calendar.
+		add_action('before_delete_post', array($this, 'delete_calendar_events'));
+		add_action('export_wp', array($this, 'include_calendar_events_in_export'));
+		add_action('admin_head-export.php', array($this, 'hide_calendar_events_export_choice'));
 		add_filter('smjp_rsc_get_option', array($this, 'get_option'), 9, 2);
 		add_action('smjp_rsc_before_get_calendar', array($this, 'setup_calendar_post'), 10);
 		add_action('smjp_rsc_after_get_calendar', array($this, 'restore_calendar_post'), 10);
 		
 		add_filter('smjp_rsc_get_stylesheet', array($this, 'append_post_style'));
 		add_filter('smjp_rsc_locked_fields', array($this, 'get_locked_fields'));
+		add_filter('smjp_rsc_get_setting_textfields', array($this, 'add_style_post_textfield'));
 		if(is_admin()){
 			require_once SMJP_RSC_MC_DIR.'/admin/multi-calendar.php';
 			require_once SMJP_RSC_MC_DIR.'/admin/mc-setting.php';
 			require_once SMJP_RSC_MC_DIR.'/admin/mc-ajax.php';
-			$this->admin = new \sandmanjp\ReallySimpleCalendar\Admin\multi_calendar;
-			$this->setting = new \sandmanjp\ReallySimpleCalendar\Admin\mc_setting;
-			$this->ajax = new \sandmanjp\ReallySimpleCalendar\Admin\mc_ajax;
+			$this->admin = new Admin\multi_calendar;
+			$this->setting = new Admin\mc_setting;
+			$this->ajax = new Admin\mc_ajax;
 		}
 		$this->_get_lock_fields();
 		
@@ -54,8 +61,8 @@ class multi_calendar extends \sandmanjp\ReallySimpleCalendar\extension {
 			SMJP_RS_CALENDAR,
 			array(
 				'labels' => array(
-					'name' => esc_html__( 'RS Calendars', 'really-simple-calendar'),
-					'singular_name' => esc_html__( 'RS Calendar', 'really-simple-calendar'),
+					'name' => esc_html__( 'RS Multi Calendars', 'really-simple-calendar'),
+					'singular_name' => esc_html__( 'RS Multi Calendar', 'really-simple-calendar'),
 					'add_new' => esc_html__( 'Add New', 'really-simple-calendar'),
 					'add_new_item' => esc_html__( 'Add New Calendar', 'really-simple-calendar'),
 					'edit_item' => esc_html__( 'Edit Calendar', 'really-simple-calendar'),
@@ -81,7 +88,90 @@ class multi_calendar extends \sandmanjp\ReallySimpleCalendar\extension {
 				'query_var' => false,
 			)
 		);
+		
+		//events of a calendar. It's a child of the calendar post (post_parent).
+		register_post_type(
+			SMJP_RSC_EVENT,
+			array(
+				'labels' => array(
+					'name' => esc_html__('RS Multi Calendar Events', 'really-simple-calendar'),
+					'singular_name' => esc_html__('RS Multi Calendar Event', 'really-simple-calendar'),
+				),
+				'public' => false,
+				'hierarchical' => true,
+				'show_ui' => false,
+				'show_in_menu' => false,
+				'show_in_nav_menus' => false,
+				'show_in_admin_bar' => false,
+				'show_in_rest' => false,
+				'exclude_from_search' => true,
+				'publicly_queryable' => false,
+				'supports' => array('title'),
+				'rewrite' => false,
+				'query_var' => false,
+			)
+		);
 	} 
+	
+	/*
+	 * Exporting RS Multi Calendars also exports their child events.
+	 * WordPress export selects one post type, so the ID query is widened.
+	 */
+	function include_calendar_events_in_export($args){
+		
+		if(empty($args['content']) || SMJP_RS_CALENDAR !== $args['content']){
+			return;
+		}
+		
+		add_filter('query', array($this, 'export_calendar_event_query'));
+	}
+	
+	function export_calendar_event_query($sql){
+		global $wpdb;
+		
+		$calendar_only = $wpdb->prepare("{$wpdb->posts}.post_type = %s", SMJP_RS_CALENDAR);
+		if(strpos($sql, 'SELECT ID FROM '.$wpdb->posts) !== 0 || strpos($sql, $calendar_only) === false){
+			return $sql;
+		}
+		
+		remove_filter('query', array($this, 'export_calendar_event_query'));
+		
+		$both = $wpdb->prepare(
+			"{$wpdb->posts}.post_type IN (%s, %s)",
+			SMJP_RS_CALENDAR,
+			SMJP_RSC_EVENT
+		);
+		
+		return str_replace($calendar_only, $both, $sql);
+	}
+	
+	/*
+	 * Keep RS Multi Calendar Events exportable with All content and with calendars,
+	 * but do not list them as their own export choice.
+	 */
+	function hide_calendar_events_export_choice(){
+		?>
+		<style>
+			#export-filters p:has(input[name="content"][value="<?php echo esc_attr(SMJP_RSC_EVENT); ?>"]) {
+				display: none;
+			}
+		</style>
+		<script>
+		document.addEventListener('DOMContentLoaded', function(){
+			var input = document.querySelector('#export-filters input[name="content"][value="<?php echo esc_js(SMJP_RSC_EVENT); ?>"]');
+			if(input && input.parentNode && input.parentNode.parentNode){
+				input.parentNode.parentNode.style.display = 'none';
+			}
+		});
+		</script>
+		<?php
+	}
+	
+	function delete_calendar_events($post_id){
+		if(get_post_type($post_id) === SMJP_RS_CALENDAR){
+			(new \sandmanjp\ReallySimpleCalendar\Application\SaveEvents())->delete_calendar($post_id);
+		}
+	}
 	
 	private function _get_lock_fields(){
 		$panels = SMJP_RSC()->get_panels();
@@ -109,7 +199,7 @@ class multi_calendar extends \sandmanjp\ReallySimpleCalendar\extension {
 		
 		foreach($locked as $k=>$v){
 			if(!$v){
-				$locked[$k] = get_post_meta($post_id, $k, true);
+				$locked[$k] = smjp_rsc_get_post_option($post_id, $k);
 			}
 		}
 		
@@ -150,7 +240,7 @@ class multi_calendar extends \sandmanjp\ReallySimpleCalendar\extension {
 			if(isset($this->ajax->params[$key])){
 				$meta = $this->ajax->params[$key];
 			}else{
-				$meta = get_post_meta( $post_id, $key, true );
+				$meta = smjp_rsc_get_post_option($post_id, $key);
 			}
 			
 			if($meta && is_array($meta)){
@@ -163,12 +253,23 @@ class multi_calendar extends \sandmanjp\ReallySimpleCalendar\extension {
 			}
 			
 			return $opt;
+		}else if($key === SMJP_RS_CALENDAR.'_view_common_events'){
+			
+			$is_locked = get_option(SMJP_RS_CALENDAR.'_view_common_events_lock');
+			if(!$is_locked && metadata_exists('post', $post_id, $key)){
+				return get_post_meta($post_id, $key, true);
+			}
+			
 		}else{
 			
 			//for view params
+			
+			// "previous_from" belongs to the "Start From" setting, so it follows the lock of "from".
+			$lock_key = ($key === SMJP_RS_CALENDAR.'_previous_from') ? SMJP_RS_CALENDAR.'_from' : $key;
+			
 			foreach($this->_lock_fields as $lock){
 				$key_name = str_replace('_lock', '', $lock);
-				if(strpos($key, $key_name) !== false){
+				if(strpos($lock_key, $key_name) !== false){
 					//var_dump($key);
 					$is_locked = false;
 					//$is_locked = get_post_meta($post_id, $lock, true);
@@ -196,26 +297,45 @@ class multi_calendar extends \sandmanjp\ReallySimpleCalendar\extension {
 	function setup_calendar_post($args){
 		global $post;
 		
-		if(!empty($args['id'])){
-			
-			$post = get_post($args['id']);
-			
-			if($post->post_status != 'publish' && !is_user_logged_in()){
-				return;
-			}else if(in_array($post->post_status, array('draft', 'trash', 'auto-draft'))){
-				return;
-			}
-			
-			setup_postdata($post);
+		if(empty($args['id'])){
+			return;
 		}
+		
+		$calendar = get_post(absint($args['id']));
+		if(!$calendar || $calendar->post_type !== SMJP_RS_CALENDAR){
+			return;
+		}
+		
+		if(in_array($calendar->post_status, array('trash', 'auto-draft'), true)){
+			return;
+		}
+		
+		if($calendar->post_status !== 'publish' && !current_user_can('read_post', $calendar->ID)){
+			return;
+		}
+		
+		$this->_previous_calendar_posts[] = isset($post) ? $post : null;
+		$post = $calendar;
+		setup_postdata($post);
 	}
 	
 	function restore_calendar_post($args){
+		global $post;
 		
-		if(!empty($args['id'])){
-			wp_reset_postdata();
+		if(empty($this->_previous_calendar_posts)){
+			return;
 		}
 		
+		$post = array_pop($this->_previous_calendar_posts);
+		if($post instanceof \WP_Post){
+			setup_postdata($post);
+		}
+		
+	}
+	
+	function add_style_post_textfield($fields){
+		$fields[] = SMJP_RS_CALENDAR.'_style_post';
+		return $fields;
 	}
 	
 	function append_post_style($style){

@@ -2,6 +2,7 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly
 }
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Included from a function scope; variables are not globals.
 ?>
 <?php
 $panel = new \sandmanjp\ReallySimpleCalendar\Admin\Panel\view();
@@ -73,7 +74,7 @@ $default_value = apply_filters('smjp_rsc_get_default_shortcode', '[rsc]');
 			
 			<select id="rsc-shortcode-attr-period" class="rsc-shortcode-attr"  form="rsd-shortcode-form" name="rsc-shortcode-attr-period" required>
 				<option value=""><?php esc_html_e('Display Period', 'really-simple-calendar'); ?></option>
-				<option value="last"><?php esc_html_e('Priod', 'really-simple-calendar'); ?></option>
+				<option value="last"><?php esc_html_e('Period', 'really-simple-calendar'); ?></option>
 				<option value="date"><?php esc_html_e('Date', 'really-simple-calendar'); ?></option>
 			</select>
 			
