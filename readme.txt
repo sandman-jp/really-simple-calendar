@@ -5,7 +5,7 @@ Tags: calendar, events, widget, shortcode, schedule
 Requires at least: 6.7
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 0.6.3
+Stable tag: 0.6.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -76,6 +76,11 @@ When you delete the plugin from the Plugins screen in the browser, WordPress ask
 6. Monthly calendar on the public site.
 
 == Changelog ==
+
+= 0.6.4 =
+
+* Fix: event styles were not applied to the calendar in the block editor.
+* Calendar styles are now wrapped in @scope so they only affect the calendar.
 
 = 0.6.3 =
 

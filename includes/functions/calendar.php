@@ -48,7 +48,10 @@ function smjp_rsc_get_style($style=false){
 	
 	$style = apply_filters('smjp_rsc_get_stylesheet', $style);
 	
-	return smjp_rsc_sanitize_css($style);
+	$style = smjp_rsc_sanitize_css($style);
+	
+	// Scope the rules to the calendar so they never leak into the theme.
+	return $style === '' ? '' : '@scope (.rsc-calendar-wrap) {'.PHP_EOL.$style.PHP_EOL.'}';
 }
 
 /*
