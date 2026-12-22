@@ -61,7 +61,6 @@ class admin{
 		// 
 		wp_enqueue_style(SMJP_RSC_.'css', SMJP_RSC_ASSETS_URL.'/rsc.css', array(), SMJP_RSC_VERSION);
 		
-		// $style = '@scope(.rsc-calendar-wrap){'.PHP_EOL.$style.PHP_EOL.'}';
 		$style = smjp_rsc_get_style();
 		
 		wp_add_inline_style(SMJP_RSC_.'css', $style);

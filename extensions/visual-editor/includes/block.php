@@ -73,7 +73,22 @@ class block{
 			wp_enqueue_script(SMJP_RSC_.'js', SMJP_RSC_ASSETS_URL.'/rsc.js', array('jquery'), SMJP_RSC_VERSION, true);
 		}
 		
-		return SMJP_RSC()->get_calendar($args);
+		if(!(defined('REST_REQUEST') && REST_REQUEST)){
+			return SMJP_RSC()->get_calendar($args);
+		}
+		
+		// The editor preview is server-side rendered, so the event CSS has to travel with the markup.
+		$style = '';
+		$capture = function() use (&$style){
+			$key = SMJP_RS_CALENDAR.'_style';
+			$opt = apply_filters('smjp_rsc_get_option', get_option($key), $key);
+			$style = smjp_rsc_get_style($opt);
+		};
+		add_action('smjp_rsc_after_get_calendar', $capture, 5);
+		$html = SMJP_RSC()->get_calendar($args);
+		remove_action('smjp_rsc_after_get_calendar', $capture, 5);
+		
+		return '<style>'.$style.'</style>'.$html;
 	}
 	
 	private function get_calendar_choices(){
