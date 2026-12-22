@@ -2,8 +2,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Really Simple Calendar\n"
-"POT-Creation-Date: 2025-08-15 02:48+0900\n"
-"PO-Revision-Date: 2025-08-15 02:48+0900\n"
+"POT-Creation-Date: 2026-12-22 13:06+0900\n"
+"PO-Revision-Date: 2026-12-22 13:30+0900\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: ja\n"
@@ -20,207 +20,455 @@ msgstr ""
 "X-Poedit-SearchPath-0: .\n"
 "X-Poedit-SearchPathExcluded-0: *.min.js\n"
 
-#: extensions/visual-editor/visual-editor.php:29
-msgid "Visual Editor"
-msgstr "ビジュアルエディター"
+#: extensions/custom-label/admin/cl-ajax.php:29
+msgid "Invalid nonce. Loading a custom label field failed."
+msgstr "不正なnonceです。カスタムラベルのフィールドの読み込みに失敗しました。"
 
-#: extensions/visual-editor/includes/preview.php
-msgid "Save"
-msgstr "保存"
+#: extensions/custom-label/admin/cl-ajax.php:34
+#: extensions/multi-calendar/admin/mc-ajax.php:120
+#: extensions/multi-calendar/admin/mc-ajax.php:134
+#: extensions/visual-editor/includes/preview.php:169
+#: extensions/visual-editor/includes/preview.php:180
+#: extensions/visual-editor/includes/preview.php:190
+#: extensions/visual-editor/includes/preview.php:196 includes/admin/ajax.php:46
+#: includes/admin/ajax.php:62 includes/admin/ajax.php:165
+#: includes/admin/ajax.php:218 includes/admin/ajax.php:265
+#: includes/admin/setting.php:39 includes/admin/setting.php:140
+#: includes/admin/setting.php:298
+msgid "Sorry, you are not allowed to access this page."
+msgstr "このページにはアクセスできません。"
 
-#: extensions/visual-editor/includes/preview.php
-msgid "Saving…"
-msgstr "保存しています…"
+#: extensions/custom-label/admin/cl-ajax.php:58
+#: extensions/custom-label/admin/cl-ajax.php:72
+msgid "Loading a custom label field failed."
+msgstr "カスタムラベルのフィールドの読み込みに失敗しました。"
 
-#: extensions/visual-editor/includes/preview.php
-msgid "Saved."
-msgstr "保存しました。"
-
-#: extensions/custom-label/field.php
-#: extensions/visual-editor/includes/preview.php
-msgid "The display name could not be saved."
-msgstr "表示名を保存できませんでした。"
-
-#: extensions/custom-label/fields/image.php
-msgid "Remove image"
-msgstr "画像を削除"
-
-#: extensions/custom-label/fields/image.php
-#: extensions/visual-editor/includes/preview.php
-msgid "Select image"
-msgstr "画像を選択"
-
-#: extensions/visual-editor/includes/preview.php
-msgid "Select an image"
-msgstr "画像を選択してください"
-
-#: extensions/visual-editor/includes/block.php
-#: extensions/visual-editor/assets/block.js
-msgid "Calendar"
-msgstr "カレンダー"
-
-#: extensions/custom-label/admin/custom-label.php:27
-#: includes/admin/panels/config.php:78
+#: extensions/custom-label/admin/custom-label.php:50
+#: includes/functions/common.php:50
 msgid "Custom Label"
 msgstr "カスタムラベル"
 
-#: extensions/custom-label/admin/custom-label.php:85
-#: includes/admin/panels/event.php:290
-msgid "Add Event"
-msgstr "イベントの追加"
+#: extensions/custom-label/admin/custom-label.php:121
+msgid "Add Custom label"
+msgstr "カスタムラベルの追加"
 
-#: includes/admin/parts/panel/event-advanced.php
-msgid "Open"
-msgstr "開く"
+#: extensions/custom-label/admin/part-custom-label.php:33
+msgid "Name"
+msgstr "名前"
 
-#: includes/admin/parts/panel/event-advanced.php
-msgid "Close"
-msgstr "閉じる"
+#: extensions/custom-label/admin/part-custom-label.php:33
+msgid "This is a name for select on event's panel."
+msgstr "イベント設定の選択肢に表示される名前です。"
 
-#: includes/admin/parts/panel/event.php
-msgid "Show on calendar"
-msgstr "カレンダーに表示"
-
-#: includes/admin/parts/panel/event.php
-msgid "Hide from calendar"
-msgstr "カレンダーから非表示"
-
-#: extensions/custom-label/admin/part-custom-label.php
-msgid "Show custom label"
-msgstr "カスタムラベルを表示"
-
-#: extensions/custom-label/admin/part-custom-label.php
-msgid "Hide custom label"
-msgstr "カスタムラベルを非表示"
-
-#: extensions/custom-label/admin/part-custom-label.php:25
-#: includes/admin/panels/part-event.php:39
-msgid "Label"
-msgstr "表示名"
-
-#: extensions/custom-label/admin/part-custom-label.php:25
-msgid "This is the name for select on event setting's panel."
-msgstr ""
-
-#: extensions/custom-label/admin/part-custom-label.php:34
-#: extensions/custom-label/admin/part-custom-label.php:47
+#: extensions/custom-label/admin/part-custom-label.php:42
 msgid "Type"
 msgstr "タイプ"
 
-#: extensions/custom-label/admin/part-custom-label.php:34
-#: extensions/custom-label/admin/part-custom-label.php:47
-#: includes/admin/panels/part-event-advanced.php:15
-#: includes/admin/panels/part-event-simple.php:15
-msgid "If this field is empty, the calendar will use text color and bg color."
-msgstr "未設定の場合、テキストカラーと背景カラーが使用されます。"
+#: extensions/custom-label/admin/part-custom-label.php:61
+msgid "Choices"
+msgstr "選択肢"
 
-#: extensions/custom-label/admin/part-custom-label.php:37
-msgid "Text Field"
-msgstr "テキスト"
+#: extensions/custom-label/admin/part-custom-label.php:61
+msgid ""
+"Enter each choice as either \"value\" or \"label : value\" on a new line."
+msgstr "選択肢は1行に1つ、「値」または「ラベル : 値」の形式で入力してください。"
 
-#: extensions/custom-label/admin/part-custom-label.php:38
-msgid "Text Area"
-msgstr "テキストエリア"
+#: extensions/custom-label/admin/part-custom-label.php:81
+#: extensions/custom-label/admin/part-custom-label.php:86
+msgid "Hide custom label"
+msgstr "カスタムラベルを非表示"
 
-#: extensions/custom-label/admin/part-custom-label.php:39
-msgid "Radio"
-msgstr "ラジオボタン"
+#: extensions/custom-label/admin/part-custom-label.php:82
+#: extensions/custom-label/admin/part-custom-label.php:86
+msgid "Show custom label"
+msgstr "カスタムラベルを表示"
 
-#: extensions/custom-label/admin/part-custom-label.php:40
-msgid "Checkbox"
-msgstr "チェックボックス"
-
-#: extensions/custom-label/admin/part-custom-label.php:41
-#: includes/admin/panels/part-shortcode.php:26
-msgid "Select"
-msgstr "選択"
-
-#: extensions/custom-label/custom-label.php:42
+#: extensions/custom-label/admin/part-label-field.php:9
 msgid "Field Type"
 msgstr "フィールドタイプ"
 
-#: extensions/multi-calendar/admin/mc-ajax.php:79
-#: extensions/multi-calendar/admin/mc-ajax.php:121 includes/admin/ajax.php:54
-#: includes/admin/ajax.php:127
+#: extensions/custom-label/field.php:58
+#: extensions/visual-editor/includes/preview.php:121
+#: extensions/visual-editor/includes/preview.php:174
+#: extensions/visual-editor/includes/preview.php:230
+#: extensions/visual-editor/includes/preview.php:257
+msgid "The display name could not be saved."
+msgstr "表示名を保存できませんでした。"
+
+#: extensions/custom-label/fields/email.php:19
+msgid "Email Field"
+msgstr "Eメール"
+
+#: extensions/custom-label/fields/email.php:26
+#: extensions/custom-label/fields/image.php:59
+#: extensions/custom-label/fields/radio.php:27
+#: extensions/custom-label/fields/select.php:27
+#: extensions/custom-label/fields/textarea.php:26
+#: extensions/custom-label/fields/textfield.php:26
+#: includes/admin/parts/panel/event-label-field.php:6
+msgid "Label"
+msgstr "表示名"
+
+#: extensions/custom-label/fields/email.php:26
+#: extensions/custom-label/fields/image.php:59
+#: extensions/custom-label/fields/radio.php:27
+#: extensions/custom-label/fields/select.php:27
+#: extensions/custom-label/fields/textarea.php:26
+#: extensions/custom-label/fields/textfield.php:26
+#: includes/admin/parts/panel/event-label-field.php:6
+msgid "This is the name which will appear on pages."
+msgstr "これは、ページに表示される名前です。"
+
+#: extensions/custom-label/fields/image.php:19
+msgid "Image File"
+msgstr "画像ファイル"
+
+#: extensions/custom-label/fields/image.php:91
+msgid "Remove image"
+msgstr "画像を削除"
+
+#: extensions/custom-label/fields/image.php:94
+#: extensions/visual-editor/includes/preview.php:122
+msgid "Select image"
+msgstr "画像を選択"
+
+#: extensions/custom-label/fields/radio.php:18
+msgid "Radio Button"
+msgstr "ラジオボタン"
+
+#: extensions/custom-label/fields/select.php:18
+#: includes/admin/parts/panel/shortcode.php:27
+msgid "Select"
+msgstr "選択"
+
+#: extensions/custom-label/fields/textarea.php:19
+msgid "Text Area"
+msgstr "テキストエリア"
+
+#: extensions/custom-label/fields/textfield.php:19
+msgid "Text Field"
+msgstr "テキスト"
+
+#: extensions/multi-calendar/admin/mc-ajax.php:27 includes/admin/ajax.php:160
+msgid "Invalid nonce. Loading the calendar failed."
+msgstr "不正なnonceです。カレンダーの読み込みに失敗しました。"
+
+#: extensions/multi-calendar/admin/mc-ajax.php:99
+#: extensions/multi-calendar/admin/mc-ajax.php:151 includes/admin/ajax.php:189
+#: includes/admin/ajax.php:280
 msgid "Loading the calendar failed."
 msgstr "カレンダーの読み込みに失敗しました。"
 
-#: extensions/multi-calendar/admin/mc-ajax.php:87
+#: extensions/multi-calendar/admin/mc-ajax.php:107
 msgid "Invalid post. Loading the calendar failed. error code E2"
 msgstr "カレンダーの読み込みに失敗しました。"
 
-#: extensions/multi-calendar/admin/mc-ajax.php:95
+#: extensions/multi-calendar/admin/mc-ajax.php:115
+#: extensions/visual-editor/includes/preview.php:165
 msgid "Invalid nonce. Loading the calendar failed. error code E3"
 msgstr "有効なnonceではありません。カレンダーの読み込みに失敗しました。"
 
-#: extensions/multi-calendar/admin/mc-ajax.php:103 includes/admin/ajax.php:38
-#: includes/admin/ajax.php:65
+#: extensions/multi-calendar/admin/mc-ajax.php:128 includes/admin/ajax.php:173
+#: includes/admin/ajax.php:201
 msgid "No data. Loading the calendar failed."
 msgstr "データがありません。カレンダーの読み込みに失敗しました。"
 
-#: extensions/multi-calendar/admin/mc-setting.php:140
-#: includes/admin/panels/part-footer.php:14
+#: extensions/multi-calendar/admin/mc-setting.php:71
+msgid "Publish"
+msgstr ""
+
+#: extensions/multi-calendar/admin/mc-setting.php:200
+#: includes/admin/parts/panel/footer.php:14
 msgid "Reload preview"
 msgstr "プレビューの更新"
 
-#: extensions/multi-calendar/admin/mc-setting.php:157
-#: includes/admin/setting.php:195
+#: extensions/multi-calendar/admin/mc-setting.php:217
+#: includes/admin/setting.php:329
 msgid "Preview"
 msgstr "プレビュー"
 
-#: extensions/multi-calendar/admin/mc-setting.php:176
+#: extensions/multi-calendar/admin/mc-setting.php:252
+msgid "Save Draft"
+msgstr ""
+
+#: extensions/multi-calendar/admin/mc-setting.php:260
 msgid "Hide general events."
 msgstr "一般設定イベントを隠す。"
 
-#: extensions/multi-calendar/multi-calendar.php:56
+#: extensions/multi-calendar/admin/mc-setting.php:409
+#: includes/admin/panels/view.php:268
+msgid "Show common events"
+msgstr "共通イベントを表示"
+
+#: extensions/multi-calendar/admin/mc-setting.php:418
+#: includes/admin/panels/view.php:277
+msgid "Show"
+msgstr "表示"
+
+#: extensions/multi-calendar/admin/mc-setting.php:423
+#: includes/admin/panels/view.php:282
+msgid "Hide"
+msgstr "非表示"
+
+#: extensions/multi-calendar/multi-calendar.php:64
 msgid "RS Multi Calendars"
 msgstr "RS Multi Calendars"
 
-#: extensions/multi-calendar/multi-calendar.php:57
+#: extensions/multi-calendar/multi-calendar.php:65
+#: extensions/visual-editor/includes/block.php:103
 msgid "RS Multi Calendar"
 msgstr "RS Multi Calendar"
 
-#: extensions/multi-calendar/multi-calendar.php:58
+#: extensions/multi-calendar/multi-calendar.php:66
 msgid "Add New"
 msgstr "カレンダーの追加"
 
-#: extensions/multi-calendar/multi-calendar.php:59
+#: extensions/multi-calendar/multi-calendar.php:67
 msgid "Add New Calendar"
 msgstr "カレンダーの追加"
 
-#: extensions/multi-calendar/multi-calendar.php:60
+#: extensions/multi-calendar/multi-calendar.php:68
 msgid "Edit Calendar"
 msgstr "カレンダーの編集"
 
-#: extensions/multi-calendar/multi-calendar.php:61
+#: extensions/multi-calendar/multi-calendar.php:69
 msgid "New Calendar"
 msgstr "新規カレンダー"
 
-#: extensions/multi-calendar/multi-calendar.php:62
+#: extensions/multi-calendar/multi-calendar.php:70
 msgid "View Calendar"
 msgstr "カレンダーを見る"
 
-#: extensions/multi-calendar/multi-calendar.php:63
+#: extensions/multi-calendar/multi-calendar.php:71
 msgid "Search Calendars"
 msgstr "カレンダーを検索"
 
-#: extensions/multi-calendar/multi-calendar.php:64
+#: extensions/multi-calendar/multi-calendar.php:72
 msgid "No Calendars found"
 msgstr "カレンダーはありません"
 
-#: extensions/multi-calendar/multi-calendar.php:65
+#: extensions/multi-calendar/multi-calendar.php:73
 msgid "No Calendars found in Trash"
 msgstr "ゴミ箱にカレンダーはありません"
 
-#: extensions/multi-calendar/multi-calendar.php:66
+#: extensions/multi-calendar/multi-calendar.php:74
 msgid "All Calendars"
 msgstr "カレンダー一覧"
 
-#: includes/admin/admin.php:107
+#: extensions/multi-calendar/multi-calendar.php:97
+msgid "RS Multi Calendar Events"
+msgstr "RS Multi Calendar Events"
+
+#: extensions/multi-calendar/multi-calendar.php:98
+msgid "RS Multi Calendar Event"
+msgstr "RS Multi Calendar Event"
+
+#: extensions/visual-editor/includes/block.php:83 includes/admin/admin.php:136
+#: includes/uninstall.php:98
+msgid "Really Simple Calendar"
+msgstr "Really Simple Calendar"
+
+#: extensions/visual-editor/includes/preview.php:118
+#: extensions/visual-editor/includes/preview.php:275
+msgid "Save"
+msgstr "保存"
+
+#: extensions/visual-editor/includes/preview.php:119
+msgid "Saving…"
+msgstr "保存しています…"
+
+#: extensions/visual-editor/includes/preview.php:120
+msgid "Saved."
+msgstr "保存しました。"
+
+#: extensions/visual-editor/includes/preview.php:123
+msgid "Select an image"
+msgstr "画像を選択してください"
+
+#: includes/Persistence/Event/event-post-types.php:30
+msgid "Really Simple Calendar Events"
+msgstr "Really Simple Calendar Events"
+
+#: includes/Persistence/Event/event-post-types.php:31
+msgid "Really Simple Calendar Event"
+msgstr "Really Simple Calendar Event"
+
+#: includes/Presentation/widget.php:25
+msgid "Very Simple Single Calendar"
+msgstr "とてもシンプルなシングルカレンダー"
+
+#: includes/Presentation/widget.php:62
+msgid "New title"
+msgstr "新規タイトル"
+
+#: includes/Presentation/widget.php:66
+msgid "Title:"
+msgstr "タイトル :"
+
+#: includes/Presentation/widget.php:96 includes/admin/panels/view.php:66
+#: includes/admin/parts/panel/shortcode.php:33
+#: includes/admin/parts/panel/shortcode.php:60
+msgid "Calendar Type"
+msgstr "カレンダータイプ"
+
+#: includes/Presentation/widget.php:100 includes/Presentation/widget.php:109
+#: includes/Presentation/widget.php:131 includes/Presentation/widget.php:182
+#: includes/Presentation/widget.php:229
+msgid "Default"
+msgstr "一般設定と同じ"
+
+#: extensions/custom-label/admin/part-label-field.php:17
+msgid "Default Text"
+msgstr "標準テキスト"
+
+#: includes/Presentation/widget.php:102 includes/admin/panels/view.php:71
+#: includes/admin/parts/panel/shortcode.php:61
+msgid "Monthly"
+msgstr "月型"
+
+#: includes/Presentation/widget.php:103 includes/admin/panels/view.php:72
+#: includes/admin/parts/panel/shortcode.php:62
+msgid "Weekly"
+msgstr "週型"
+
+#: includes/Presentation/widget.php:104 includes/admin/panels/view.php:73
+#: includes/admin/parts/panel/shortcode.php:63
+msgid "Daily"
+msgstr "日型"
+
+#: includes/Presentation/widget.php:110 includes/admin/panels/view.php:241
+#: includes/admin/parts/panel/shortcode.php:84
+msgid "Horizontal"
+msgstr "横型"
+
+#: includes/Presentation/widget.php:111 includes/admin/panels/view.php:246
+#: includes/admin/parts/panel/shortcode.php:85
+msgid "Vertical"
+msgstr "縦型"
+
+#: includes/Presentation/widget.php:113 includes/Presentation/widget.php:151
+#: includes/Presentation/widget.php:200 includes/admin/panels/view.php:110
+#: includes/admin/panels/view.php:182
+msgctxt "unit"
+msgid "Month(s)"
+msgstr "ヶ月"
+
+#: includes/Presentation/widget.php:113 includes/Presentation/widget.php:151
+#: includes/Presentation/widget.php:200 includes/admin/panels/view.php:110
+#: includes/admin/panels/view.php:182
+msgctxt "unit"
+msgid "Week(s)"
+msgstr "ヶ週"
+
+#: includes/Presentation/widget.php:113 includes/Presentation/widget.php:151
+#: includes/Presentation/widget.php:200 includes/admin/panels/view.php:110
+#: includes/admin/panels/view.php:182
+msgctxt "unit"
+msgid "Day(s)"
+msgstr "ヶ日"
+
+#: includes/Presentation/widget.php:123 includes/admin/panels/view.php:83
+#: includes/admin/parts/panel/shortcode.php:40
+#: includes/admin/parts/panel/shortcode.php:67
+msgid "Start From"
+msgstr "開始"
+
+#: includes/Presentation/widget.php:133 includes/admin/panels/view.php:91
+#: includes/admin/parts/panel/shortcode.php:68
+msgid "Previous"
+msgstr "以前"
+
+#: includes/Presentation/widget.php:134 includes/admin/panels/view.php:116
+#: includes/admin/parts/panel/shortcode.php:69
+msgid "Current"
+msgstr "現"
+
+#: includes/Presentation/widget.php:135 includes/admin/panels/view.php:122
+#: includes/admin/parts/panel/shortcode.php:70
+msgid "Next"
+msgstr "翌"
+
+#: includes/Presentation/widget.php:136 includes/Presentation/widget.php:231
+#: includes/admin/panels/view.php:128 includes/admin/panels/view.php:214
+#: includes/admin/parts/panel/shortcode.php:71
+#: includes/admin/parts/panel/shortcode.php:101
+msgid "Today"
+msgstr "当日"
+
+#: includes/Presentation/widget.php:137 includes/Presentation/widget.php:185
+#: includes/admin/panels/view.php:133 includes/admin/panels/view.php:187
+#: includes/admin/parts/panel/event-simple.php:23
+#: includes/admin/parts/panel/shortcode.php:72
+#: includes/admin/parts/panel/shortcode.php:78
+msgid "Date"
+msgstr "日付"
+
+#: includes/Presentation/widget.php:152
+msgid "Should be less than 0"
+msgstr "0未満の値が必要です"
+
+#: includes/Presentation/widget.php:173 includes/admin/panels/view.php:155
+#: includes/admin/parts/panel/shortcode.php:47
+#: includes/admin/parts/panel/shortcode.php:76
+msgid "Display Period"
+msgstr "表示期間"
+
+#: includes/Presentation/widget.php:184 includes/admin/panels/event.php:224
+#: includes/admin/panels/view.php:162
+#: includes/admin/parts/panel/event-advanced.php:27
+#: includes/admin/parts/panel/shortcode.php:77
+msgid "Period"
+msgstr "期間"
+
+#: includes/Presentation/widget.php:201
+msgid "Should be 0 or more."
+msgstr "0以上の値が必要です。"
+
+#: includes/Presentation/widget.php:220 includes/admin/panels/view.php:209
+#: includes/admin/parts/panel/shortcode.php:54
+msgid "Start day of week"
+msgstr "週の始まり"
+
+#: includes/Presentation/widget.php:232 includes/admin/panels/view.php:215
+#: includes/admin/parts/panel/shortcode.php:102
+msgid "Sunday"
+msgstr "日曜日"
+
+#: includes/Presentation/widget.php:233 includes/admin/panels/view.php:216
+#: includes/admin/parts/panel/shortcode.php:103
+msgid "Monday"
+msgstr "月曜日"
+
+#: includes/Presentation/widget.php:234 includes/admin/panels/view.php:217
+#: includes/admin/parts/panel/shortcode.php:104
+msgid "Tuesday"
+msgstr "火曜日"
+
+#: includes/Presentation/widget.php:235 includes/admin/panels/view.php:218
+#: includes/admin/parts/panel/shortcode.php:105
+msgid "Wednesday"
+msgstr "水曜日"
+
+#: includes/Presentation/widget.php:236 includes/admin/panels/view.php:219
+#: includes/admin/parts/panel/shortcode.php:106
+msgid "Thursday"
+msgstr "木曜日"
+
+#: includes/Presentation/widget.php:237 includes/admin/panels/view.php:220
+#: includes/admin/parts/panel/shortcode.php:107
+msgid "Friday"
+msgstr "金曜日"
+
+#: includes/Presentation/widget.php:238 includes/admin/panels/view.php:221
+#: includes/admin/parts/panel/shortcode.php:108
+msgid "Saturday"
+msgstr "土曜日"
+
+#: includes/admin/admin.php:123
 msgid "Can't load the calendar. Please try it later."
 msgstr "カレンダーを読み込めませんでした。後ほどお試しください。"
 
-#: includes/admin/admin.php:108
+#: includes/admin/admin.php:124
 msgid ""
 "The calendar updated. <strong>Save</strong> this parameters, if you'd like "
 "to use this preview's calendar."
@@ -228,7 +476,7 @@ msgstr ""
 "カレンダーが更新されました。このプレビューのカレンダーをお使いになりたい場合"
 "は、<strong>設定を保存</strong>してください。"
 
-#: includes/admin/admin.php:109
+#: includes/admin/admin.php:125
 msgid ""
 "The calendar updated. <strong>Copy shortcode</strong> and paste on a post, "
 "if you'd like to use this preview's calendar."
@@ -236,22 +484,26 @@ msgstr ""
 "カレンダーが更新されました。このプレビューのカレンダーをお使いになりたい場合"
 "は、<strong>ショートコードをコピー</strong>して記事にペーストしてください。"
 
-#: includes/admin/admin.php:118
+#: includes/admin/admin.php:126
+msgid "Filtering events failed. Please try it later."
+msgstr ""
+"イベントの絞り込みに失敗しました。しばらくしてからもう一度お試しください。"
+
+#: includes/admin/admin.php:135
 msgid "Really Simple Calendar - General Settings"
 msgstr "Really Simple Calendar - 一般設定"
 
-#. Plugin Name of the plugin/theme
-#: includes/admin/admin.php:119
-msgid "Really Simple Calendar"
-msgstr "Really Simple Calendar"
+#: includes/admin/ajax.php:31
+msgid "Invalid post. Filtering events failed."
+msgstr "不正なリクエストです。イベントの絞り込みに失敗しました。"
 
-#: includes/admin/ajax.php:22 includes/admin/ajax.php:77
+#: includes/admin/ajax.php:41
+msgid "Invalid nonce. Filtering events failed."
+msgstr "不正なnonceです。イベントの絞り込みに失敗しました。"
+
+#: includes/admin/ajax.php:152 includes/admin/ajax.php:213
 msgid "Invalid post. Loading the calendar failed."
 msgstr "不正なポストです。カレンダーの読み込みに失敗しました。"
-
-#: includes/admin/ajax.php:30
-msgid "Invalid nonce. Loading the calendar failed."
-msgstr "不正なnonceです。カレンダーの読み込みに失敗しました。"
 
 #: includes/admin/panels/config.php:33
 msgid "Configuration"
@@ -265,234 +517,53 @@ msgstr "拡張機能"
 msgid "Advanced Event Field"
 msgstr "高度なイベント設定"
 
-#: includes/admin/panels/config.php:63
-msgid "Multi Calendar"
-msgstr "マルチカレンダー"
-
-#: includes/admin/panels/config.php:95
+#: includes/admin/panels/config.php:86
 msgid "Manage Capability"
 msgstr "権限管理"
 
-#: includes/admin/panels/config.php:124
-msgid "Full"
-msgstr "全て"
+#: includes/admin/panels/config.php:122
+msgid "Read"
+msgstr "表示"
 
-#: includes/admin/panels/config.php:125
-msgid "Manage"
-msgstr "管理"
-
-#: includes/admin/panels/config.php:126
+#: includes/admin/panels/config.php:123
 msgid "Edit"
 msgstr "編集"
 
-#: includes/admin/panels/config.php:127
-msgid "Read"
-msgstr "表示"
+#: includes/admin/panels/config.php:124
+msgid "Manage"
+msgstr "管理"
 
 #: includes/admin/panels/contact.php:22
 msgid "Contact"
 msgstr "コンタクト"
 
-#: includes/admin/panels/event.php:31
+#: includes/admin/panels/event.php:35
 msgid "Event Settings"
 msgstr "イベント設定"
 
-#: includes/admin/panels/event.php:90
-#: includes/admin/panels/part-event-advanced.php:34
-#: includes/admin/panels/view.php:137
-#: includes/admin/panels/part-shortcode.php:76 includes/widget.php:184
-msgid "Period"
-msgstr "期間"
-
-#: includes/admin/panels/event.php:96
+#: includes/admin/panels/event.php:230
 msgid "Order"
 msgstr "並び順"
 
-#: includes/admin/panels/event.php:99
+#: includes/admin/panels/event.php:233
 msgid "Saving"
 msgstr "保存順"
 
-#: includes/admin/panels/event.php:100
+#: includes/admin/panels/event.php:234
 msgid "Ascending"
 msgstr "昇順"
 
-#: includes/admin/panels/event.php:101
+#: includes/admin/panels/event.php:235
 msgid "Descending"
 msgstr "降順"
 
-#: includes/admin/panels/event.php:103
+#: includes/admin/panels/event.php:237
 msgid "Filter"
 msgstr "絞り込み"
 
-#: includes/admin/panels/part-event-advanced.php:15
-#: includes/admin/panels/part-event-simple.php:15
-msgid "Class"
-msgstr "クラス"
-
-#: includes/admin/panels/part-event-advanced.php:21
-msgid "Text"
-msgstr "文字"
-
-#: includes/admin/panels/part-event-advanced.php:27
-msgid "BG"
-msgstr "背景"
-
-#: includes/admin/panels/part-event-advanced.php:48
-msgid "Repeat"
-msgstr "繰り返し"
-
-#: includes/admin/panels/part-event-advanced.php:62
-msgid "Exclude"
-msgstr "除外"
-
-#: includes/admin/panels/part-event-simple.php:22
-#: includes/admin/panels/part-shortcode.php:71
-#: includes/admin/panels/part-shortcode.php:77
-#: includes/admin/panels/view.php:108 includes/admin/panels/view.php:160
-#: includes/widget.php:137 includes/widget.php:185
-msgid "Date"
-msgstr "日付"
-
-#: includes/admin/panels/part-event.php:39
-msgid "This is the name which will appear on pages."
-msgstr "これは、ページに表示される名前です。"
-
-#: includes/admin/panels/part-shortcode.php:15
-msgid "Shortcode"
-msgstr "ショートコード"
-
-#: includes/admin/panels/part-shortcode.php:24
-msgid "Attribute"
-msgstr "属性"
-
-#: includes/admin/panels/part-shortcode.php:32
-#: includes/admin/panels/part-shortcode.php:59
-#: includes/admin/panels/view.php:50 includes/widget.php:96
-msgid "Calendar Type"
-msgstr "カレンダータイプ"
-
-#: includes/admin/panels/part-shortcode.php:39
-#: includes/admin/panels/part-shortcode.php:66
-#: includes/admin/panels/view.php:67 includes/widget.php:123
-msgid "Start From"
-msgstr "開始"
-
-#: includes/admin/panels/part-shortcode.php:46
-#: includes/admin/panels/part-shortcode.php:75
-#: includes/admin/panels/view.php:130 includes/widget.php:173
-msgid "Display Period"
-msgstr "表示期間"
-
-#: includes/admin/panels/part-shortcode.php:53
-#: includes/admin/panels/view.php:182 includes/widget.php:218
-msgid "Start day of week"
-msgstr "週の始まり"
-
-#: includes/admin/panels/part-shortcode.php:60
-#: includes/admin/panels/view.php:55 includes/widget.php:102
-msgid "Monthly"
-msgstr "月型"
-
-#: includes/admin/panels/part-shortcode.php:61
-#: includes/admin/panels/view.php:56 includes/widget.php:103
-msgid "Weekly"
-msgstr "週型"
-
-#: includes/admin/panels/part-shortcode.php:62
-#: includes/admin/panels/view.php:57 includes/widget.php:104
-msgid "Daily"
-msgstr "日型"
-
-#: includes/admin/panels/part-shortcode.php:67
-#: includes/admin/panels/view.php:75 includes/widget.php:133
-msgid "Previous"
-msgstr "以前"
-
-#: includes/admin/panels/part-shortcode.php:68
-#: includes/admin/panels/view.php:91 includes/widget.php:134
-msgid "Current"
-msgstr "現"
-
-#: includes/admin/panels/part-shortcode.php:69
-#: includes/admin/panels/view.php:97 includes/widget.php:135
-msgid "Next"
-msgstr "翌"
-
-#: includes/admin/panels/part-shortcode.php:70
-#: includes/admin/panels/part-shortcode.php:100
-#: includes/admin/panels/view.php:103 includes/admin/panels/view.php:187
-#: includes/widget.php:136 includes/widget.php:229
-msgid "Today"
-msgstr "当日"
-
-#: includes/admin/panels/part-shortcode.php:82
-#: includes/admin/panels/view.php:202
-msgid "Align for cells"
-msgstr "カレンダーの向き"
-
-#: extensions/multi-calendar/admin/mc-setting.php
-#: includes/admin/panels/view.php
-msgid "Show common events"
-msgstr "共通イベントを表示"
-
-#: extensions/multi-calendar/admin/mc-setting.php
-#: includes/admin/panels/view.php
-msgid "Show"
-msgstr "表示"
-
-#: extensions/multi-calendar/admin/mc-setting.php
-#: includes/admin/panels/view.php
-msgid "Hide"
-msgstr "非表示"
-
-#: includes/admin/panels/part-shortcode.php:83
-#: includes/admin/panels/view.php:214 includes/widget.php:110
-msgid "Horizontal"
-msgstr "横型"
-
-#: includes/admin/panels/part-shortcode.php:84
-#: includes/admin/panels/view.php:219 includes/widget.php:111
-msgid "Vertical"
-msgstr "縦型"
-
-#: includes/admin/panels/part-shortcode.php:101
-#: includes/admin/panels/view.php:188 includes/widget.php:230
-msgid "Sunday"
-msgstr "日曜日"
-
-#: includes/admin/panels/part-shortcode.php:102
-#: includes/admin/panels/view.php:189 includes/widget.php:231
-msgid "Monday"
-msgstr "月曜日"
-
-#: includes/admin/panels/part-shortcode.php:103
-#: includes/admin/panels/view.php:190 includes/widget.php:232
-msgid "Tuesday"
-msgstr "火曜日"
-
-#: includes/admin/panels/part-shortcode.php:104
-#: includes/admin/panels/view.php:191 includes/widget.php:233
-msgid "Wednesday"
-msgstr "水曜日"
-
-#: includes/admin/panels/part-shortcode.php:105
-#: includes/admin/panels/view.php:192 includes/widget.php:234
-msgid "Thursday"
-msgstr "木曜日"
-
-#: includes/admin/panels/part-shortcode.php:106
-#: includes/admin/panels/view.php:193 includes/widget.php:235
-msgid "Friday"
-msgstr "金曜日"
-
-#: includes/admin/panels/part-shortcode.php:107
-#: includes/admin/panels/view.php:194 includes/widget.php:236
-msgid "Saturday"
-msgstr "土曜日"
-
-#: includes/admin/panels/part-shortcode.php:110
-msgid "Add an attribute"
-msgstr "属性を追加"
+#: includes/admin/panels/event.php:388
+msgid "Add Event"
+msgstr "イベントの追加"
 
 #: includes/admin/panels/style.php:23
 msgid "Style Sheet"
@@ -502,107 +573,156 @@ msgstr "スタイルシート"
 msgid "Class Style"
 msgstr "クラススタイル"
 
-#: includes/admin/panels/view.php:35
+#: includes/admin/panels/view.php:36
 msgid "View Settings"
 msgstr "表示設定"
 
-#: includes/admin/panels/view.php:85 includes/admin/panels/view.php:155
-#: includes/widget.php:113 includes/widget.php:151 includes/widget.php:198
-msgctxt "unit"
-msgid "Month(s)"
-msgstr "ヶ月"
-
-#: includes/admin/panels/view.php:85 includes/admin/panels/view.php:155
-#: includes/widget.php:113 includes/widget.php:151 includes/widget.php:198
-msgctxt "unit"
-msgid "Week(s)"
-msgstr "ヶ週"
-
-#: includes/admin/panels/view.php:85 includes/admin/panels/view.php:155
-#: includes/widget.php:113 includes/widget.php:151 includes/widget.php:198
-msgctxt "unit"
-msgid "Day(s)"
-msgstr "ヶ日"
-
-#: includes/admin/panels/view.php:92 includes/admin/panels/view.php:98
+#: includes/admin/panels/view.php:117 includes/admin/panels/view.php:123
 msgid "Month"
 msgstr "月"
 
-#: includes/admin/panels/view.php:92 includes/admin/panels/view.php:98
+#: includes/admin/panels/view.php:117 includes/admin/panels/view.php:123
 msgid "Week"
 msgstr "週"
 
-#: includes/admin/panels/view.php:92 includes/admin/panels/view.php:98
+#: includes/admin/panels/view.php:117 includes/admin/panels/view.php:123
 msgid "Day"
 msgstr "日"
 
-#: includes/admin/part-settings.php:25
+#: includes/admin/panels/view.php:229
+#: includes/admin/parts/panel/shortcode.php:83
+msgid "Align for cells"
+msgstr "カレンダーの向き"
+
+#: includes/admin/parts/panel/event-advanced.php:20
+#: includes/admin/parts/panel/event-simple.php:16
+msgid "Class"
+msgstr "クラス"
+
+#: includes/admin/parts/panel/event-advanced.php:20
+#: includes/admin/parts/panel/event-simple.php:16
+msgid "If this field is empty, the calendar will use text color and bg color."
+msgstr "未設定の場合、テキストカラーと背景カラーが使用されます。"
+
+#: includes/admin/parts/panel/event-advanced.php:43
+msgid "Text"
+msgstr "文字"
+
+#: includes/admin/parts/panel/event-advanced.php:49
+msgid "BG"
+msgstr "背景"
+
+#: includes/admin/parts/panel/event-advanced.php:60
+msgid "Repeat"
+msgstr "繰り返し"
+
+#: includes/admin/parts/panel/event-advanced.php:74
+msgid "Exclude"
+msgstr "除外"
+
+#: includes/admin/parts/panel/event-advanced.php:89
+msgid "Open"
+msgstr "開く"
+
+#: includes/admin/parts/panel/event-advanced.php:89
+msgid "Close"
+msgstr "閉じる"
+
+#: includes/admin/parts/panel/event.php:114
+#: includes/admin/parts/panel/event.php:119
+msgid "Hide from calendar"
+msgstr "カレンダーから非表示"
+
+#: includes/admin/parts/panel/event.php:115
+#: includes/admin/parts/panel/event.php:119
+msgid "Show on calendar"
+msgstr "カレンダーに表示"
+
+#: includes/admin/parts/panel/shortcode.php:16
+msgid "Shortcode"
+msgstr "ショートコード"
+
+#: includes/admin/parts/panel/shortcode.php:25
+msgid "Attribute"
+msgstr "属性"
+
+#: includes/admin/parts/panel/shortcode.php:111
+msgid "Add an attribute"
+msgstr "属性を追加"
+
+#: includes/admin/parts/settings.php:35
 msgid "Parameters are saved."
 msgstr "保存されました。"
 
-#: includes/admin/part-settings.php:31
+#: includes/admin/parts/settings.php:41
+msgid "The event list was too large to save. Reload the page and try again."
+msgstr ""
+"イベント一覧が大きすぎて保存できませんでした。ページを再読み込みして、もう一"
+"度お試しください。"
+
+#: includes/admin/parts/settings.php:47
+msgid "The event data could not be read. Reload the page and try again."
+msgstr ""
+"イベントデータを読み取れませんでした。ページを再読み込みして、もう一度お試し"
+"ください。"
+
+#: includes/admin/parts/settings.php:53
 msgid "Parameters were not saved."
 msgstr "保存されませんでした。"
 
-msgid "The event list was too large to save. Reload the page and try again."
-msgstr "イベント一覧が大きすぎて保存できませんでした。ページを再読み込みして、もう一度お試しください。"
-
-msgid "The event data could not be read. Reload the page and try again."
-msgstr "イベントデータを読み取れませんでした。ページを再読み込みして、もう一度お試しください。"
-
-#: includes/admin/setting.php:73
+#: includes/admin/setting.php:61 includes/admin/setting.php:85
 msgid "Can't to find your requested panel."
 msgstr "パネルが見つかりません。"
 
-#: includes/admin/setting.php:78
+#: includes/admin/setting.php:90
 msgid "Couldn't find any panels."
 msgstr "パネルが存在しません。"
 
-#: includes/admin/setting.php:124
-msgid "Sorry, you are not allowed to access this page."
-msgstr "このページにはアクセスできません。"
+#: includes/functions/common.php:47
+msgid "Multi Calendar"
+msgstr "マルチカレンダー"
 
-#: includes/functions/template.php:49 includes/functions/template.php:66
-#: includes/functions/template.php:73
+#: includes/functions/common.php:53
+msgid "Visual Editor"
+msgstr "ビジュアルエディター"
+
+#: includes/functions/template.php:52 includes/functions/template.php:69
+#: includes/functions/template.php:76
 msgid "Locked"
 msgstr "ロック中"
 
-#: includes/functions/template.php:64
+#: includes/functions/template.php:67
 msgid "Lock this."
 msgstr "ロックする。"
 
-#: includes/functions/template.php:67
+#: includes/functions/template.php:70
 msgid "Unlocked"
 msgstr "ロック解除"
 
-#: includes/functions/template.php:73
+#: includes/functions/template.php:76
 msgid "Master Locked"
 msgstr "マスターロック中"
 
-#: includes/widget.php:25
-msgid "Very Simple Single Calendar"
-msgstr "とてもシンプルなシングルカレンダー"
+#: includes/uninstall.php:88
+msgid ""
+"Delete all Really Simple Calendar data from the database? OK deletes the "
+"data. Cancel keeps the data and continues uninstalling."
+msgstr ""
+"Really Simple Calendar のデータをデータベースからすべて削除しますか？ OK で"
+"データを削除します。キャンセルではデータを残してアンインストールを続けます。"
 
-#: includes/widget.php:62
-msgid "New title"
-msgstr "新規タイトル"
+#: includes/uninstall.php:115
+msgid "Delete data"
+msgstr "データを削除"
 
-#: includes/widget.php:66
-msgid "Title:"
-msgstr "タイトル :"
+#: includes/uninstall.php:116
+msgid "Keep data"
+msgstr "データを残す"
 
-#: includes/widget.php:100 includes/widget.php:109 includes/widget.php:131
-#: includes/widget.php:182 includes/widget.php:227
-msgid "Default"
-msgstr "デフォルト"
-
-#: includes/widget.php:152
-msgid "Should be less than 0"
-msgstr "0未満の値が必要です"
-
-#: includes/widget.php:199
-msgid "Should be 0 or more."
-msgstr "0以上の値が必要です。"
+#: extensions/visual-editor/assets/block.js:32
+#: extensions/visual-editor/assets/block.js:34
+msgid "Calendar"
+msgstr "カレンダー"
 
 #. Plugin URI of the plugin/theme
 msgid "https://note.com/sandman_jp/m/m0657144dd8fb"
@@ -616,23 +736,14 @@ msgstr "必要最低限のカレンダーです。"
 msgid "sandman.jp"
 msgstr ""
 
-msgid "Invalid nonce. Loading a custom label field failed."
-msgstr "不正なnonceです。カスタムラベルのフィールドの読み込みに失敗しました。"
+#~ msgid "Radio"
+#~ msgstr "ラジオボタン"
 
-msgid "Loading a custom label field failed."
-msgstr "カスタムラベルのフィールドの読み込みに失敗しました。"
+#~ msgid "Checkbox"
+#~ msgstr "チェックボックス"
 
-msgid "Filtering events failed. Please try it later."
-msgstr "イベントの絞り込みに失敗しました。しばらくしてからもう一度お試しください。"
-
-msgid "Invalid post. Filtering events failed."
-msgstr "不正なリクエストです。イベントの絞り込みに失敗しました。"
-
-msgid "Invalid nonce. Filtering events failed."
-msgstr "不正なnonceです。イベントの絞り込みに失敗しました。"
-
-
-
+#~ msgid "Full"
+#~ msgstr "全て"
 
 #~ msgid "Donation"
 #~ msgstr "ドネーション"
@@ -657,12 +768,3 @@ msgstr "不正なnonceです。イベントの絞り込みに失敗しました�
 
 #~ msgid "Start from"
 #~ msgstr "開始"
-
-msgid "Delete all Really Simple Calendar data from the database? OK deletes the data. Cancel keeps the data and continues uninstalling."
-msgstr "Really Simple Calendar のデータをデータベースからすべて削除しますか？ OK でデータを削除します。キャンセルではデータを残してアンインストールを続けます。"
-
-msgid "Delete data"
-msgstr "データを削除"
-
-msgid "Keep data"
-msgstr "データを残す"
