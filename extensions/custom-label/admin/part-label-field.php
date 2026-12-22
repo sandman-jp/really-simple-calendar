@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 			name="<?php echo esc_attr(SMJP_RS_CALENDAR); ?>_event_custom_label_selected[<?php echo esc_attr($n); ?>]" 
 			class="rsc-event-custom-label-select"
 			<?php smjp_rsc_echo_lock_attr( $sanitized_attr ); ?>>
-			<option value="simple">Default</option>
+			<option value="simple"><?php esc_html_e('Default Text', 'really-simple-calendar'); ?></option>
 			
 			<?php foreach($nums as $k=>$v):
 				if(!isset($names[$k])){
