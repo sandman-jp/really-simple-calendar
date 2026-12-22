@@ -1,11 +1,11 @@
 <?php
-namespace sandmanjp\ReallySimpleCalendar\Admin;
+namespace sandmanjp\ReallySimpleCalendar\multi_calendar\Admin;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly
 }
 
-if(!class_exists('sandmanjp\ReallySimpleCalendar\Admin\multi_calendar')):
+if(!class_exists('sandmanjp\ReallySimpleCalendar\multi_calendar\Admin\multi_calendar')):
 	
 class multi_calendar{
 	

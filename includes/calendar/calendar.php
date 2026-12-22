@@ -37,12 +37,12 @@ class calendar {
 	}
 	
 	function enqueue_scripts() {
-		wp_enqueue_style(SMJP_RSC_.'css', SMJP_RSC_ASSETS_URL.'/rsc.css', array(), SMJP_RSC_VIRSION);
+		wp_enqueue_style(SMJP_RSC_.'css', SMJP_RSC_ASSETS_URL.'/rsc.css', array(), SMJP_RSC_VERSION);
 		
 		$style = smjp_rsc_get_style();
 		wp_add_inline_style(SMJP_RSC_.'css', $style);
 		
-		wp_enqueue_script(SMJP_RSC_.'js', SMJP_RSC_ASSETS_URL.'/rsc.js', array('jquery'), SMJP_RSC_VIRSION, true);
+		wp_enqueue_script(SMJP_RSC_.'js', SMJP_RSC_ASSETS_URL.'/rsc.js', array('jquery'), SMJP_RSC_VERSION, true);
 	}
 	
 	function get_view($args=array()){
@@ -103,6 +103,8 @@ class calendar {
 		
 		$calendar_tables = apply_filters('smjp_rsc_after_render_calendar_tables', wp_kses($calendar_tables, $allowed));
 		
+		$this->_event->clear_event_filters();
+		
 		return $calendar_tables;
 	}
 	
@@ -114,10 +116,6 @@ class calendar {
 	private function _get_day_tables($args){
 		global $wp_locale;
 		
-		//1日の長さ
-		$day_length = 24 * 60 * 60;
-		$table_num = 0;
-		$column_num = ($args['until'] - $args['from']) / $day_length;
 		$i = 0;
 		$tableheader = '';
 		
@@ -216,7 +214,7 @@ class calendar {
 				$cells[] = $cell;
 			}
 			//1日進める
-			$time_id += $day_length;
+			$time_id = smjp_rsc_add_days($time_id, 1);
 			
 			if($time_id > $args['after_end']){
 				
@@ -251,8 +249,6 @@ class calendar {
 		global $wp_locale;
 		
 		
-		//1日の長さ
-		$day_length = 24 * 60 * 60;
 		$table_num = 0;
 		$column_num = 7;
 		$i = 0;
@@ -266,13 +262,13 @@ class calendar {
 		
 		$cal_start = $args['from'];
 		
-		$args['before_start'] = $cal_start - ($args['min_day_of_week'] * $day_length); 
+		$args['before_start'] = smjp_rsc_add_days($cal_start, -$args['min_day_of_week']);
 		
 		//カレンダーの（範囲外）終了日
 		$cal_end = $args['until'];
 		
 		if($args['max_day_of_week'] < 6){
-			$args['after_end'] = $cal_end + ($day_length * (6 - $args['max_day_of_week']));
+			$args['after_end'] = smjp_rsc_add_days($cal_end, 6 - $args['max_day_of_week']);
 		}else{
 			$args['after_end'] = $cal_end;
 		}
@@ -364,7 +360,7 @@ class calendar {
 			
 			
 			//1日進める
-			$time_id += $day_length;
+			$time_id = smjp_rsc_add_days($time_id, 1);
 		
 			//週が変わったら出力
 			if($dw ==  6) {
@@ -397,8 +393,6 @@ class calendar {
 	private function _get_month_tables($args){
 		global $wp_locale;
 		
-		//1日の長さ
-		$day_length = 24 * 60 * 60;
 		$table_num = 0;
 		$column_num = 7;
 		$i = 0;
@@ -420,7 +414,7 @@ class calendar {
 		$cal_end = $date->format('U');
 		
 		if($args['max_day_of_week'] < 6){
-			$args['after_end'] = $cal_end + ($day_length * (6 - $args['max_day_of_week']));
+			$args['after_end'] = smjp_rsc_add_days($cal_end, 6 - $args['max_day_of_week']);
 		}else{
 			$args['after_end'] = $cal_end;
 		}
@@ -522,7 +516,7 @@ class calendar {
 			// 
 			
 			//1日進める
-			$time_id += $day_length;
+			$time_id = smjp_rsc_add_days($time_id, 1);
 			
 			$week_cells = implode('', $cells);
 			$data = trim(wp_strip_all_tags($week_cells));

@@ -2,6 +2,7 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly
 }
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Included from a function scope; variables are not globals.
 ?>
 <td <?php if($is_in_term): ?>id="cell_<?php echo (int)esc_html($time_id); ?>"<?php endif; ?> class="<?php echo esc_attr(implode(' ', $td_classes)); ?>" data-time="<?php echo (int)esc_attr($time_id); ?>">
 	

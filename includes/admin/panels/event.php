@@ -1,11 +1,13 @@
 <?php
 namespace sandmanjp\ReallySimpleCalendar\Admin\Panel;
 
+use sandmanjp\ReallySimpleCalendar\Domain\event as domain_event;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly
 }
 
-if(!class_exists('sandmanjp\ReallySimpleCalendar\Admin\event')):
+if(!class_exists('sandmanjp\ReallySimpleCalendar\Admin\Panel\event')):
 	
 class event extends panel{
 	
@@ -13,6 +15,7 @@ class event extends panel{
 	
 	public $fields = array(
 		SMJP_RS_CALENDAR.'_event_number',
+		SMJP_RS_CALENDAR.'_event_visible',
 		SMJP_RS_CALENDAR.'_event_label',
 		SMJP_RS_CALENDAR.'_event_repeat',
 		SMJP_RS_CALENDAR.'_event_date',
@@ -22,6 +25,7 @@ class event extends panel{
 		SMJP_RS_CALENDAR.'_event_text_color',
 		SMJP_RS_CALENDAR.'_event_bg_color',
 	);
+	
 	public $lock_fields = array(
 		SMJP_RS_CALENDAR.'_event_lock',
 	);
@@ -31,11 +35,139 @@ class event extends panel{
 		return esc_html__('Event Settings', 'really-simple-calendar');
 	}
 	
+	/*
+	 * Default search_from: the first day of the current month.
+	 */
+	static function default_search_from(){
+		return wp_date('Y-m-01');
+	}
+	
+	static function sanitize_search_date($date){
+		$date = is_string($date) ? sanitize_text_field($date) : '';
+		if(!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)){
+			return '';
+		}
+		$parts = explode('-', $date);
+		if(!checkdate((int)$parts[1], (int)$parts[2], (int)$parts[0])){
+			return '';
+		}
+		return $date;
+	}
+	
+	static function sanitize_search_order($order){
+		$order = is_string($order) ? sanitize_text_field($order) : '';
+		return in_array($order, array('asc', 'desc'), true) ? $order : '';
+	}
+	
+	/*
+	 * Build visibility map (event key => 1 visible / 0 hidden stash), ordered for display.
+	 */
+	function get_filtered_num($settings, $search_from, $search_to, $search_order){
+		
+		$num = !empty($settings[SMJP_RS_CALENDAR.'_event_number']) && is_array($settings[SMJP_RS_CALENDAR.'_event_number'])
+			? $settings[SMJP_RS_CALENDAR.'_event_number']
+			: array();
+		$dates = !empty($settings[SMJP_RS_CALENDAR.'_event_date']) && is_array($settings[SMJP_RS_CALENDAR.'_event_date'])
+			? $settings[SMJP_RS_CALENDAR.'_event_date']
+			: array();
+		$lasts = !empty($settings[SMJP_RS_CALENDAR.'_event_last']) && is_array($settings[SMJP_RS_CALENDAR.'_event_last'])
+			? $settings[SMJP_RS_CALENDAR.'_event_last']
+			: array();
+		$repeats = !empty($settings[SMJP_RS_CALENDAR.'_event_repeat']) && is_array($settings[SMJP_RS_CALENDAR.'_event_repeat'])
+			? $settings[SMJP_RS_CALENDAR.'_event_repeat']
+			: array();
+		
+		$keys = array_keys($num);
+		$visible = array();
+		$hidden = array();
+		
+		foreach($keys as $k){
+			$domain = new domain_event();
+			$domain->key = $k;
+			$domain->date = isset($dates[$k]) ? (string)$dates[$k] : '';
+			$domain->last = isset($lasts[$k]) ? (string)$lasts[$k] : '';
+			$domain->repeats = isset($repeats[$k]) && is_array($repeats[$k]) ? $repeats[$k] : array();
+			
+			if($domain->overlaps_period($search_from, $search_to)){
+				$visible[] = $k;
+			}else{
+				$hidden[] = $k;
+			}
+		}
+		
+		if($search_order === 'asc' || $search_order === 'desc'){
+			usort($visible, function($a, $b) use ($dates, $search_order){
+				$da = isset($dates[$a]) ? (string)$dates[$a] : '';
+				$db = isset($dates[$b]) ? (string)$dates[$b] : '';
+				if($da === $db){
+					return 0;
+				}
+				if($search_order === 'asc'){
+					return $da < $db ? -1 : 1;
+				}
+				return $da > $db ? -1 : 1;
+			});
+		}
+		
+		$filtered = array();
+		foreach(array_merge($visible, $hidden) as $k){
+			$filtered[$k] = in_array($k, $visible, true) ? 1 : 0;
+		}
+		
+		return $filtered;
+	}
+	
+	/*
+	 * HTML of the event rows (visible + hidden stash).
+	 * @return array{html:string,excludes:array}
+	 */
+	function render_event_rows($settings, $search_from, $search_to, $search_order){
+		
+		$now = time();
+		$default_zero = array($now => '0');
+		$default_empty = array($now => '');
+		
+		$is_event_locked = !empty($settings[SMJP_RS_CALENDAR.'_'.$this->name.'_lock']) ? $settings[SMJP_RS_CALENDAR.'_'.$this->name.'_lock'] : $default_zero;
+		$labels = !empty($settings[SMJP_RS_CALENDAR.'_event_label']) ? $settings[SMJP_RS_CALENDAR.'_event_label'] : $default_empty;
+		$visibles = !empty($settings[SMJP_RS_CALENDAR.'_event_visible']) && is_array($settings[SMJP_RS_CALENDAR.'_event_visible'])
+			? $settings[SMJP_RS_CALENDAR.'_event_visible']
+			: array();
+		$classes = !empty($settings[SMJP_RS_CALENDAR.'_event_class']) ? $settings[SMJP_RS_CALENDAR.'_event_class'] : $default_empty;
+		$dates = !empty($settings[SMJP_RS_CALENDAR.'_event_date']) ? $settings[SMJP_RS_CALENDAR.'_event_date'] : $default_empty;
+		$lasts = !empty($settings[SMJP_RS_CALENDAR.'_event_last']) ? $settings[SMJP_RS_CALENDAR.'_event_last'] : $default_empty;
+		$repeats = !empty($settings[SMJP_RS_CALENDAR.'_event_repeat']) ? $settings[SMJP_RS_CALENDAR.'_event_repeat'] : array($now => array());
+		$excludes = !empty($settings[SMJP_RS_CALENDAR.'_event_exclude']) ? $settings[SMJP_RS_CALENDAR.'_event_exclude'] : array($now => array());
+		$text_colors = !empty($settings[SMJP_RS_CALENDAR.'_event_text_color']) ? $settings[SMJP_RS_CALENDAR.'_event_text_color'] : array($now => '#ffffff');
+		$bg_colors = !empty($settings[SMJP_RS_CALENDAR.'_event_bg_color']) ? $settings[SMJP_RS_CALENDAR.'_event_bg_color'] : array($now => '#999999');
+		
+		$num = $this->get_filtered_num($settings, $search_from, $search_to, $search_order);
+		if(empty($num)){
+			// placeholder row when there is no event yet.
+			$num = array($now => 1);
+		}
+		
+		$exclude_map = array();
+		ob_start();
+		$i = 0;
+		foreach($num as $n=>$v){
+			if(!empty($v) && !empty($excludes[$n]) && is_array($excludes[$n])){
+				$exclude_map[(string)$n] = array_values($excludes[$n]);
+			}
+			include SMJP_RSC_ADMIN_DIR_INCLUDE_PARTS.'/panel/event.php';
+			$i++;
+		}
+		
+		return array(
+			'html' => ob_get_clean(),
+			'excludes' => $exclude_map,
+		);
+	}
+	
 	function update($key, $post_data){
 		
 		if(is_array($post_data)){
 			
-			if(!is_array($this->settings[$key])){
+			if(!isset($this->settings[$key]) || !is_array($this->settings[$key])){
 				$this->settings[$key] = array();
 			}
 			
@@ -68,7 +200,7 @@ class event extends panel{
 			}
 			//save array
 			$this->updated[$key] = smjp_rsc_update_option($key, $this->settings[$key]);
-			$this->updated[SMJP_RS_CALENDAR.'_event_lock'] = smjp_rsc_update_option(SMJP_RS_CALENDAR.'_event_lock', $this->settings[SMJP_RS_CALENDAR.'_event_lock']);
+			$this->updated[SMJP_RS_CALENDAR.'_'.$this->name.'_lock'] = smjp_rsc_update_option(SMJP_RS_CALENDAR.'_'.$this->name.'_lock', $this->settings[SMJP_RS_CALENDAR.'_'.$this->name.'_lock']);
 			
 		}else{
 			//for single value.
@@ -78,44 +210,48 @@ class event extends panel{
 			}
 			
 		}
+		
 		return $this->settings;
 	}
 	
 	private function _get_list_navi($search_from, $search_to, $search_order){
 		ob_start();
 		?>
-		<div class="tablenav top">
+		<div class="tablenav top rsc-event-search">
 			<div class="alignright actions">
+				<?php do_action('smjp_rsc_before_event_search_actions'); ?>
 				
 				<label for="rsc-search-from"><?php esc_html_e('Period', 'really-simple-calendar'); ?> : </label>
 				<input type="date" id="rsc-search-from" name="search_from" value="<?php echo esc_attr($search_from); ?>">
 				
 				<span>~</span>
 				
-				<input type="date" name="search_to" value="<?php echo esc_attr($search_to); ?>">
+				<input type="date" id="rsc-search-to" name="search_to" value="<?php echo esc_attr($search_to); ?>">
 				<label for="rsc-search-order"><?php esc_html_e('Order', 'really-simple-calendar'); ?> : </label>
 				
 				<select id="rsc-search-order" name="search_order">
-					<option value="" <?php selected(wp_unslash($search_order), ''); ?>><?php esc_html_e('Saving', 'really-simple-calendar'); ?></option>
-					<option value="asc" <?php selected(wp_unslash($search_order), 'asc'); ?>><?php esc_html_e('Ascending', 'really-simple-calendar'); ?></option>
-					<option value="desc" <?php selected(wp_unslash($search_order), 'desc'); ?>><?php esc_html_e('Descending', 'really-simple-calendar'); ?></option>
+					<option value="" <?php selected($search_order, ''); ?>><?php esc_html_e('Saving', 'really-simple-calendar'); ?></option>
+					<option value="asc" <?php selected($search_order, 'asc'); ?>><?php esc_html_e('Ascending', 'really-simple-calendar'); ?></option>
+					<option value="desc" <?php selected($search_order, 'desc'); ?>><?php esc_html_e('Descending', 'really-simple-calendar'); ?></option>
 				</select>
-				<input type="submit" name="filter_action" class="button" value="<?php esc_html_e('Filter', 'really-simple-calendar'); ?>">
+				<button type="button" name="filter_action" class="button rsc-event-filter-button"><?php esc_html_e('Filter', 'really-simple-calendar'); ?></button>
+				<?php do_action('smjp_rsc_after_event_search_actions'); ?>
 			</div>
 			<br class="clear">
 		</div>
 		<?php 
-		$event_serch = ob_get_clean();
-		$event_search = apply_filters('smjp_rsc_get_event_serch', $event_serch);
+		$event_search = ob_get_clean();
+		$event_search = apply_filters('smjp_rsc_get_event_search', $event_search);
 		return $event_search;
 		
 	}
 	
-	function _set_event_item_template(){
+	private function _set_item_template(){
 		
 		$num = array('x' => '1');
 		$is_event_locked = array('x' => '0');
 		$labels = array('x' => '');
+		$visibles = array('x' => '1');
 		$classes = array('x' => '');
 		$dates = array('x' => '');
 		$lasts = array('x' => '');
@@ -128,7 +264,7 @@ class event extends panel{
 		$i = 'x';
 		
 		ob_start();
-		include SMJP_RSC_ADMIN_DIR_INCLUDES.'/panels/part-event.php';
+		include SMJP_RSC_ADMIN_DIR_INCLUDE_PARTS.'/panel/event.php';
 		$template = ob_get_clean();
 		
 		// wp_register_script(SMJP_RSC_.'admin-event');
@@ -150,58 +286,44 @@ class event extends panel{
 	}
 	
 	function echo($settings){
-		$this->_set_event_item_template();
+		$this->_set_item_template();
 		
-		$lock_mode = 0;
-		$class = $this->name;
+		$search_from = self::default_search_from();
+		$search_to = '';
+		$search_order = '';
 		
-		$now = time();
+		$nonce = '';
+		if(isset($_REQUEST[SMJP_RSC_.'save_settings_nonce'])){
+			$nonce = sanitize_text_field(wp_unslash($_REQUEST[SMJP_RSC_.'save_settings_nonce']));
+		}
+		$nonce_ok = $nonce !== '' && (
+			wp_verify_nonce($nonce, SMJP_RSC_.'event')
+			|| (defined('SMJP_RSC_MC') && wp_verify_nonce($nonce, SMJP_RSC_MC))
+		);
 		
-		$default_zero = array($now => '0');
-		$default_empty = array($now => '');
+		if($nonce_ok && (isset($_REQUEST['search_from']) || isset($_REQUEST['search_to']) || isset($_REQUEST['search_order']))){
+			$search_from = self::sanitize_search_date(
+				isset($_REQUEST['search_from']) ? sanitize_text_field(wp_unslash($_REQUEST['search_from'])) : ''
+			);
+			$search_to = self::sanitize_search_date(
+				isset($_REQUEST['search_to']) ? sanitize_text_field(wp_unslash($_REQUEST['search_to'])) : ''
+			);
+			$search_order = self::sanitize_search_order(
+				isset($_REQUEST['search_order']) ? sanitize_text_field(wp_unslash($_REQUEST['search_order'])) : ''
+			);
+			if($search_from === '' && $search_to === '' && $search_order === ''){
+				$search_from = self::default_search_from();
+			}
+		}
 		
-		$num = !empty($settings[SMJP_RS_CALENDAR.'_event_number']) ? $settings[SMJP_RS_CALENDAR.'_event_number'] : $default_zero;
-		$is_event_locked = !empty($settings[SMJP_RS_CALENDAR.'_event_lock']) ? $settings[SMJP_RS_CALENDAR.'_event_lock'] : $default_zero;
+		$rows = $this->render_event_rows($settings, $search_from, $search_to, $search_order);
 		
-		$labels = !empty($settings[SMJP_RS_CALENDAR.'_event_label']) ? $settings[SMJP_RS_CALENDAR.'_event_label'] : $default_empty;
-		$classes = !empty($settings[SMJP_RS_CALENDAR.'_event_class']) ? $settings[SMJP_RS_CALENDAR.'_event_class'] : $default_empty;
-		$dates = !empty($settings[SMJP_RS_CALENDAR.'_event_date']) ? $settings[SMJP_RS_CALENDAR.'_event_date'] : $default_empty;
-		$lasts = !empty($settings[SMJP_RS_CALENDAR.'_event_last']) ? $settings[SMJP_RS_CALENDAR.'_event_last'] : $default_empty;
-		$repeats = !empty($settings[SMJP_RS_CALENDAR.'_event_repeat']) ? $settings[SMJP_RS_CALENDAR.'_event_repeat'] : array($now => array());
-		$excludes = !empty($settings[SMJP_RS_CALENDAR.'_event_exclude']) ? $settings[SMJP_RS_CALENDAR.'_event_exclude'] : array($now => array());
-		$text_colors = !empty($settings[SMJP_RS_CALENDAR.'_event_text_color']) ? $settings[SMJP_RS_CALENDAR.'_event_text_color'] : array($now => '#ffffff');
-		$bg_colors = !empty($settings[SMJP_RS_CALENDAR.'_event_bg_color']) ? $settings[SMJP_RS_CALENDAR.'_event_bg_color'] : array($now => '#999999');
-		
-		//
 		ob_start();
 		?>
-			var rsc_event_exclude_list = [];
-			<?php 
-			foreach($num as $k=>$n):
-				if(isset($excludes[$k])):
-			?>
-			rsc_event_exclude_list[<?php echo esc_attr($k); ?>] = <?php echo wp_json_encode($excludes[$k]);?>;
-			<?php 
-				endif;
-			endforeach; 
-			?>
+			var rsc_event_exclude_list = <?php echo wp_json_encode($rows['excludes']); ?>;
 		<?php
 		$event_js = ob_get_clean();
 		wp_add_inline_script(SMJP_RSC_.'admin', $event_js, 'after');
-		
-		$search_from = empty($_POST['search_from']) ? '' : sanitize_text_field(wp_unslash($_POST['search_from']));
-		if(!preg_match('/^\d{4}\-\d{2}\-\d{2}$/', $search_from)){
-			//not date
-			$search_from = '';
-		}
-		
-		$search_to = empty($_POST['search_to']) ? '' : sanitize_text_field(wp_unslash($_POST['search_to']));
-		if(!preg_match('/^\d{4}\-\d{2}\-\d{2}$/', $search_to)){
-			//not date
-			$search_to = '';
-		}
-		
-		$search_order = empty($_POST['search_order']) ? '' : sanitize_text_field(wp_unslash($_POST['search_order']));
 		
 		$allowed = wp_kses_allowed_html('post');
 		$allowed = array_merge($allowed, array(
@@ -214,6 +336,14 @@ class event extends panel{
 				'disabled' => true,
 				'readonly' => true,
 				'checked' => true,
+			),
+			'button' => array(
+				'type' => true,
+				'name' => true,
+				'value' => true,
+				'class' => true,
+				'id' => true,
+				'disabled' => true,
 			),
 			'select' => array(
 				'name' => true,
@@ -250,39 +380,7 @@ class event extends panel{
 			</tr>
 		</thead>
 		<tbody class="rsc-table-body">
-			<?php
-			if(!empty($_POST['search_order'])){
-				$search_order = sanitize_text_field(wp_unslash($_POST['search_order']));
-				//sort by order
-				if($search_order == 'asc'){
-					asort($dates);
-				}else if($search_order == 'desc'){
-					arsort($dates);
-				}
-			}
-			$num = array();
-			foreach($dates as $k=>$v){
-				$num[$k] = 0;
-				if(empty($search_from) && empty($search_to)){
-					$num[$k] = 1;
-				}else if(empty($search_to) && !empty($search_from) && $v >= $search_from){
-					$num[$k] = 1;
-				}else if(empty($search_from) && !empty($search_to) && $v <= $search_to){
-					$num[$k] = 1;
-				}else if($v >= $search_from && $v <= $search_to){
-					$num[$k] = 1;
-				}
-			}
-			
-			// }
-			
-			$i = 0;
-			
-			foreach($num as $n=>$v){
-				include SMJP_RSC_ADMIN_DIR_INCLUDES.'/panels/part-event.php';
-				$i++;
-			};
-			?>
+			<?php echo $rows['html']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- row template escapes its own fields. ?>
 		</tbody>
 		<tfoot>
 			<tr>

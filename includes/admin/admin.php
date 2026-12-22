@@ -10,9 +10,11 @@ if(!class_exists('sandmanjp\ReallySimpleCalendar\Admin\admin')):
 	
 define('SMJP_RSC_GENERAL_SETTINGS_PAGE', 'rsc-general-settings');
 define('SMJP_RSC_ADMIN_DIR_INCLUDES', SMJP_RSC_DIR_INCLUDES.'/admin');
+define('SMJP_RSC_ADMIN_DIR_INCLUDE_PARTS', SMJP_RSC_ADMIN_DIR_INCLUDES.'/parts');
 
 require_once SMJP_RSC_ADMIN_DIR_INCLUDES.'/setting.php';
-require_once SMJP_RSC_ADMIN_DIR_INCLUDES.'/panels/panel.php';
+require_once SMJP_RSC_ADMIN_DIR_INCLUDES.'/panel.php';
+require_once SMJP_RSC_ADMIN_DIR_INCLUDES.'/event.php';
 require_once SMJP_RSC_ADMIN_DIR_INCLUDES.'/panels/view.php';
 require_once SMJP_RSC_ADMIN_DIR_INCLUDES.'/panels/event.php';
 require_once SMJP_RSC_ADMIN_DIR_INCLUDES.'/panels/style.php';
@@ -50,26 +52,38 @@ class admin{
 		
 		// wp_enqueue_script( 'jquery-ui-tabs' );
 		
-		//global $post;
-		$screen_id = get_current_screen()->id;
+		if(!smjp_rsc_is_plugin_screen()){
+			return;
+		}
 		
 		// wp_register_style('jquery-ui', '//code.jquery.com/ui/1.14.1/themes/base/jquery-ui.css');
 		// wp_enqueue_style( 'jquery-ui' );
 		// 
-		wp_enqueue_style(SMJP_RSC_.'css', SMJP_RSC_ASSETS_URL.'/rsc.css', array(), SMJP_RSC_VIRSION);
+		wp_enqueue_style(SMJP_RSC_.'css', SMJP_RSC_ASSETS_URL.'/rsc.css', array(), SMJP_RSC_VERSION);
 		
 		// $style = '@scope(.rsc-calendar-wrap){'.PHP_EOL.$style.PHP_EOL.'}';
 		$style = smjp_rsc_get_style();
 		
 		wp_add_inline_style(SMJP_RSC_.'css', $style);
 		
-		wp_enqueue_style(SMJP_RSC_.'admin', SMJP_RSC_ASSETS_URL.'/admin/rsc.css', array(), SMJP_RSC_VIRSION);
+		wp_enqueue_style(SMJP_RSC_.'admin', SMJP_RSC_ASSETS_URL.'/admin/rsc.css', array(), SMJP_RSC_VERSION);
+		
+		wp_enqueue_script(
+			SMJP_RSC_.'js',
+			SMJP_RSC_ASSETS_URL.'/rsc.js',
+			array('jquery'),
+			SMJP_RSC_VERSION,
+			array(
+				'strategy' => 'defer',
+				'in_footer' => true,
+			),
+		);
 		
 		wp_enqueue_script(
 			SMJP_RSC_.'admin', 
 			SMJP_RSC_ASSETS_URL.'/admin/rsc.js', 
-			array('jquery'), 
-			SMJP_RSC_VIRSION, 
+			array('jquery', SMJP_RSC_.'js'), 
+			SMJP_RSC_VERSION, 
 			array(
 				'strategy' => 'defer',
 				'in_footer' => true,
@@ -79,7 +93,7 @@ class admin{
 			SMJP_RSC_.'admin-event', 
 			SMJP_RSC_ASSETS_URL.'/admin/event.js', 
 			array(), 
-			SMJP_RSC_VIRSION, 
+			SMJP_RSC_VERSION, 
 			array(
 				'strategy' => 'defer',
 				'in_footer' => true,
@@ -89,7 +103,7 @@ class admin{
 			SMJP_RSC_.'admin-shortcode', 
 			SMJP_RSC_ASSETS_URL.'/admin/shortcode.js', 
 			array(), 
-			SMJP_RSC_VIRSION, 
+			SMJP_RSC_VERSION, 
 			array(
 				'strategy' => 'defer',
 				'in_footer' => true,
@@ -105,9 +119,11 @@ class admin{
 			'SMJP_RSC',
 			array(
 				'SMJP_RSC_GET_CALENDAR_BY_SHORTCODE' => esc_html('smjp_rsc_get_calendar_by_shortcode'),
+				'SMJP_RSC_FILTER_EVENTS' => 'smjp_rsc_filter_events',
 				'CALENDAR_LOAD_FAILED' => esc_html__('Can\'t load the calendar. Please try it later.', 'really-simple-calendar'),
 				'CALENDAR_LOAD_SUCCESS' => esc_html__('The calendar updated. <strong>Save</strong> this parameters, if you\'d like to use this preview\'s calendar.', 'really-simple-calendar'),
 				'CALENDAR_LOAD_SUCCESS_SHORTCODE' => esc_html__('The calendar updated. <strong>Copy shortcode</strong> and paste on a post, if you\'d like to use this preview\'s calendar.', 'really-simple-calendar'),
+				'EVENT_FILTER_FAILED' => esc_html__('Filtering events failed. Please try it later.', 'really-simple-calendar'),
 			)
 		);
 

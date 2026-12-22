@@ -1,4 +1,7 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) {
+	exit; // Exit if accessed directly
+}
 
 /* template */
 function smjp_rsc_get_template_file_path($path){
@@ -87,6 +90,23 @@ function smjp_rsc_disabled($compare=true, $current=true, $name=null){
 		wp_readonly(wp_unslash($compare), wp_unslash($current));
 	}
 	
+}
+
+/*
+ * Echo a lock/disabled attribute captured from smjp_rsc_disabled()/disabled()/wp_readonly().
+ * Only disabled|readonly are allowed through.
+ */
+function smjp_rsc_echo_lock_attr($attr){
+	
+	$attr = is_string($attr) ? strtolower(trim(wp_strip_all_tags($attr))) : '';
+	if($attr === ''){
+		return;
+	}
+	
+	if(preg_match('/\b(disabled|readonly)\b/', $attr, $m)){
+		$name = $m[1];
+		echo ' ' . esc_attr($name) . '="' . esc_attr($name) . '"';
+	}
 }
 
 function smjp_rsc_get_esc($str, $quotes = true){

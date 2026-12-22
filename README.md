@@ -1,49 +1,287 @@
 # Really Simple Calendar
 
-The single calendar for multi purpos with multi users. Unlimited events and responsive display. 
+月型・週型・日型のカレンダーを表示する WordPress プラグインです。イベントと表示範囲は管理画面で設定し、公開側はショートコード `[rsc]` またはウィジェットで出します。ビジュアルエディターを有効にすると、ブロックからも出せます。
 
-### Description
+- バージョン: `0.6.2β`
+- 必要環境: WordPress 6.7 以上、PHP 8.2 以上
+- ライセンス: GPLv2 or later
+- 説明ページ: [https://note.com/sandman_jp/m/m0657144dd8fb](https://note.com/sandman_jp/m/m0657144dd8fb)
 
-Really simple calendar is one of most easy managing calendar. This plugin provide mutil purpos view, unlimited events, customized css, simple managiment of users and more functions by extensions.
+## できること
 
-### Links
-* [Website](https://note.com/sandman_jp/m/m0657144dd8fb)
+- 管理画面でイベントを登録し、カレンダー上に表示名を出す
+- 月型、週型、日型を切り替える
+- 表示の開始位置と期間を指定する
+- CSS で見た目を変える
+- 表示設定を項目ごとにロックする
+- ユーザーロールごとに、表示・編集・管理の権限を付ける
+- 拡張機能で、複数カレンダー、表示名の入力種別、ブロックを追加する
 
-### Milestone
-- Custom Label extenshon. (Comming soon)
-- Advanced CSS editor. (Someday)
-- Booking system. (Someday)
+プラグインを有効にしただけでは、公開ページは自動では作られません。投稿や固定ページにショートコードを置くか、ウィジェットを追加してください。
 
-### Installation
+## インストール
 
-1. Upload the entire `really-simple-calendar` folder to the `/wp-content/plugins/` directory.
-1. Activate the plugin through the **Plugins** screen (**Plugins > Installed Plugins**).
+1. このプラグインのフォルダを `wp-content/plugins/` に置くか、管理画面の **プラグイン > 新規プラグインを追加** からアップロードします。
+2. **プラグイン** 画面で Really Simple Calendar を有効化します。
+3. 左メニューの **Really Simple Calendar** を開きます。画面タイトルは **Really Simple Calendar - 一般設定** です。
+4. まだ一度も保存していないときは **表示設定** が開きます。保存後は **イベント設定** が開きます。
 
-### Changelog
+設定画面の URL は `wp-admin/admin.php?page=rsc-general-settings` です。
 
-= 0.4.13 =
-- Implement "Multi Calendar" extension.
+## 権限
 
-= 0.3.12 =
-- Fixed a critical bug.
+管理者は常にすべての操作ができます。ほかのロールは、管理者が **機能・権限設定** で決めます。画面に出る選択肢は次のとおりです。**全て** は画面に出ません。
 
-= 0.3.11 =
-- Change the name in the "Contributors" list.
-- Move inline JS to the footer.
-- More sanitizing and escaping for echo text.
-- Check nonce for all posted variables.
-- Change namespace name.
-- Change prefix text for variables and functions.
-- Add deny conditions for direct access.
+| 権限 | できること |
+| --- | --- |
+| 表示 | 設定画面を開き、プレビューを見る |
+| 編集 | 表示に加えて、ショートコード欄を使う |
+| 管理 | 編集に加えて、設定を保存する |
 
-= 0.3.10 =
-- Added more Japanese language.
-- Fixed a bug that caused it to appear in other custom post types.
-- Reorganized functions.
-- Fixed other minor bugs.
-- Fix JS and CSS.
-- Change classname.
-- Review of some codes.
+初期値は次のとおりです。
 
-= 0.3.7 =
-First release.
+| 対象 | 編集者 | 投稿者 | 寄稿者 | 購読者 |
+| --- | --- | --- | --- | --- |
+| Really Simple Calendar | 管理 | 編集 | 表示 | 表示 |
+| マルチカレンダー | 管理 | 編集 | 表示 | 表示 |
+| カスタムラベル | 管理 | 管理 | なし | なし |
+| ビジュアルエディター | 管理 | 編集 | 編集 | なし |
+
+ロックの操作は管理者だけができます。複数のロールを持つユーザーは、その中でいちばん強い権限になります。
+
+## 管理画面の設定手順
+
+設定を変えたあとは保存してください。保存に成功すると **保存されました。** と表示されます。**プレビューの更新** は画面上のプレビューだけを差し替えます。公開側の表示は、保存するまで変わりません。
+
+権限が **表示** だけのユーザーには、設定フォームは出ません。プレビューは見られます。ショートコード欄は **編集** 以上で出ます。
+
+### イベント設定
+
+イベントを1行ずつ登録します。
+
+- **表示名**: ページに出る名前です。必須です。
+- **クラス**: CSS クラス名です。空のときは、文字色と背景色を使います。
+- **日付**: 通常のイベント設定では、この日付だけを指定します。
+
+**機能・権限設定** で **高度なイベント設定** をオンにすると、次も出ます。
+
+- **期間**: 開始日と終了日
+- **文字** と **背景**: クラスが空のときに使う色
+- **繰り返し**: 曜日
+- **除外**: 表示しない日付
+
+各行では、カレンダーへの表示・非表示、コピー、削除ができます。一覧の下の **イベントの追加** で行を増やします。
+
+一覧の上では、**期間** の開始日と終了日、**並び順**（保存順、昇順、降順）を指定し、**絞り込み** で表示する行を切り替えます。初期の開始日は当月1日です。
+
+保存後、表示を非表示にしたイベントはカレンダーに出ません。繰り返しがなく、日付が空のイベントもカレンダーに出ません。
+
+### 表示設定
+
+| 項目 | 選択肢 | 保存後の動き |
+| --- | --- | --- |
+| カレンダータイプ | 月型、週型、日型 | 公開カレンダーの表の種類が変わります。未設定時は月型です。 |
+| 開始 | 以前、現、翌、当日、日付 | 表示の起点が変わります。**以前** の初期の選択肢は 1、2、3 です。未設定時は **現** です。 |
+| 表示期間 | 期間、日付 | **期間** は 0 以上の数です。未設定のときは 2 として計算します。上限は月 24、週 52、日 366 です。 |
+| 週の始まり | 当日、日曜日から土曜日 | 月型と週型で使います。未設定や範囲外は日曜日です。**当日** はその日の曜日から始まります。 |
+| カレンダーの向き | 横型、縦型 | 日型のときだけ画面に出ます。 |
+| 共通イベントを表示 | 表示、非表示 | 未設定は表示です。本体の `[rsc]` は、この値に関係なく共通イベントを出します。効くのはマルチカレンダーです。 |
+
+**ロックする。** をオンにした項目は、ほかのユーザーが変更できません。ショートコードとウィジェットも、ロック中の項目は上書きできません。
+
+### スタイルシート
+
+**クラススタイル** に CSS を書きます。まだ保存していないときは、`.holiday`、`.important`、`.birthday` の初期 CSS が入ります。保存した CSS は、カレンダー表示時に読み込まれます。
+
+### カスタムラベル
+
+**カスタムラベル** を有効にし、その拡張の **管理** 権限があるときだけタブが出ます。
+
+各行で次を設定します。
+
+- **名前**: イベント設定の選択肢に出る名前
+- **タイプ**: テキスト、テキストエリア、ラジオボタン、選択、Email Field、Image File
+- **選択肢**: ラジオボタンと選択で使います。1行に1つ、`値` または `ラベル : 値` の形式です。
+
+表示を非表示にしたラベルは、新しく選ぶ一覧から外れます。すでにそのラベルを使っているイベントでは、選択肢に残ります。
+
+### 機能・権限設定
+
+管理者だけが開けます。プレビューはありません。
+
+**拡張機能**
+
+- **高度なイベント設定**: オンにすると、イベント設定に期間、色、繰り返し、除外が出ます。
+- **マルチカレンダー**
+- **カスタムラベル**
+- **ビジュアルエディター**
+
+チェックを入れて保存すると、その拡張が読み込まれます。権限表では、有効な拡張の行だけが表示されます。無効にした拡張の、保存済み権限は残ります。
+
+**権限管理** では、管理者以外のロールごとに権限を選びます。カスタムラベルとビジュアルエディターでは、**なし** も選べます。カスタムラベルの権限は、同じロールの Really Simple Calendar の権限を超えません。
+
+### コンタクト
+
+連絡先と PayPal の案内です。保存ボタンはありません。
+
+## 公開側への出し方
+
+### ショートコード
+
+基本形は `[rsc]` です。設定画面のショートコード欄で属性を足せます。ロックされていない項目だけ上書きできます。
+
+例:
+
+```
+[rsc type="month" from="current" period="0" start_of_week="0"]
+```
+
+- `type`: `month`、`week`、`day`
+- `from`: `previous`、`current`、`next`、`today`、`date`、負の数、または `YYYY-MM-DD`
+- `period`: `last`、`date`、0 以上の数、または `YYYY-MM-DD`
+- `start_of_week`: `today`、または `0`（日曜）から `6`（土曜）
+- `align`: 日型のとき `0`（横型）または `1`（縦型）
+
+マルチカレンダーは `[rsc id="投稿ID"]` です。そのカレンダーの編集画面に、このショートコードが出ます。
+
+### ウィジェット
+
+**外観 > ウィジェット** で **Really Simple Calendar** を追加します。説明文は **とてもシンプルなシングルカレンダー** です。タイトルと、表示設定と同じ種類の項目を指定できます。空欄や **デフォルト** は、一般設定の値を使います。ロック中の項目は変更できません。
+
+### ブロック
+
+**ビジュアルエディター** を有効にすると、ブロック **Really Simple Calendar** が使えます。選べるのはカレンダーだけです。`0` は本体カレンダー、それ以外は読めるマルチカレンダーです。
+
+ブロックエディタ上でイベントを開くと、表示名を変えられます。これにはビジュアルエディターの編集権限が必要です。共通イベントでは本体の編集権限、カレンダーのイベントではマルチカレンダーの編集権限と、そのカレンダーを編集できることも必要です。設定画面のプレビューと、公開ページでは編集欄は出ません。
+
+## 拡張機能
+
+拡張は `extensions/` にあり、**機能・権限設定** で有効にしたものだけ読み込まれます。
+
+### マルチカレンダー
+
+左メニューに **RS Multi Calendars** が出ます。カレンダーごとにタイトル、表示設定、イベント、追加 CSS を持てます。公開ボックスはタイトルの下にあり、操作は下書き保存と公開（公開済みは更新）です。
+
+共通イベントは、一般設定のイベントです。各カレンダーの表示設定で、共通イベントの表示・非表示を選べます。一般設定でロックしているときは、その基準値に従います。
+
+イベント一覧では **一般設定イベントを隠す。** が最初からオンです。これは編集画面の一覧用で、公開表示の切り替えではありません。
+
+### カスタムラベル
+
+イベントの表示名を、テキスト以外の入力にできます。画像はメディアライブラリから選びます。
+
+### ビジュアルエディター
+
+専用の管理タブはありません。ブロックと、ブロックエディタ上の表示名編集だけです。選択とラジオボタンで選択肢が空のときは、表示名を保存しません。
+
+## アンインストール
+
+ブラウザのプラグイン画面から削除すると、データを消すか残すかを確認します。プラグイン一覧の Ajax 削除では、データを削除します。WP-CLI など、確認画面を出せない削除では、データを残してファイルだけ削除します。
+
+削除するデータは、このプラグインの投稿、`smjp_rs_calendar` と `smjp_rsc_` で始まるオプション、同じ接頭辞の投稿メタとユーザーメタ、ウィジェット設定です。
+
+## 技術仕様
+
+### 保存先
+
+一般設定とロックは `wp_options` です。イベント項目は `get_option()` でも読めますが、実体は投稿と投稿メタです。マルチカレンダーの表示設定は、そのカレンダー投稿のメタです。
+
+| オプション名 | 内容 |
+| --- | --- |
+| `smjp_rs_calendar_type` | `month` / `week` / `day` |
+| `smjp_rs_calendar_from` | 開始方法 |
+| `smjp_rs_calendar_from_date` | 開始日 |
+| `smjp_rs_calendar_previous_from` | 以前の開始オフセット |
+| `smjp_rs_calendar_period` | `last` / `date` |
+| `smjp_rs_calendar_period_last` | 表示する期間の数 |
+| `smjp_rs_calendar_period_date` | 表示の終了日 |
+| `smjp_rs_calendar_start_of_week` | 週の始まり |
+| `smjp_rs_calendar_align` | 日型の向き |
+| `smjp_rs_calendar_view_common_events` | 共通イベント。`1` が表示、`0` が非表示 |
+| `smjp_rs_calendar_style` | 共通 CSS |
+| `smjp_rs_calendar_event_fields` | `simple` / `advanced` |
+| `smjp_rs_calendar_extensions` | 有効な拡張 |
+| `smjp_rs_calendar_capability` | ロールごとの権限 |
+| `smjp_rs_calendar_type_lock` など | ロック。値 `1` がロック中 |
+| `smjp_rs_calendar_custom_label_*` | カスタムラベルの定義 |
+| `widget_smjp_rs_calendar` | ウィジェット |
+
+イベント項目のキーは `smjp_rs_calendar_event_number`、`_event_visible`、`_event_label`、`_event_repeat`、`_event_date`、`_event_last`、`_event_exclude`、`_event_class`、`_event_text_color`、`_event_bg_color`、`_event_lock`、`_event_custom_label_selected` です。
+
+| 投稿タイプ | 用途 | 管理画面 |
+| --- | --- | --- |
+| `smjp_rs_global_event` | 共通イベント | なし |
+| `smjp_rs_calendar` | マルチカレンダー | **RS Multi Calendars** |
+| `smjp_rs_event` | カレンダーごとのイベント | なし |
+
+マルチカレンダーの追加 CSS は、投稿メタ `smjp_rs_calendar_style_post` です。
+
+### 主なファイル
+
+- `really-simple-calendar.php`: 本体
+- `includes/`: 設定、描画、保存
+- `templates/`: 月・週・日の表。テーマの `rsc` ディレクトリがあればそちらを優先します
+- `extensions/`: 同梱拡張
+- `lang/`: 翻訳
+- `hook.html`: フック一覧
+
+### フック
+
+プラグインが発火するフックです。引数と呼び出し位置の詳細は `hook.html` を見てください。
+
+描画:
+
+- `smjp_rsc_before_get_calendar` / `smjp_rsc_after_get_calendar`
+- `smjp_rsc_before_render_calendar` / `smjp_rsc_after_render_calendar`
+- `smjp_rsc_get_calendar_view`
+- `smjp_rsc_max_period`
+- `smjp_rsc_pre_set_style`
+- `smjp_rsc_before_render_calendar_tables` / `smjp_rsc_after_render_calendar_tables`
+- `smjp_rsc_get_option` / `smjp_rsc_get_option_{$key}`
+- `smjp_rsc_get_stylesheet`
+- `smjp_rsc_render_event_label` / `smjp_rsc_event_label_title`
+- `smjp_rsc_add_event`
+- `smjp_rsc_calendar_event_attrs`
+
+セルと見出し:
+
+- `smjp_rsc_pre_get_td_value` / `smjp_rsc_after_get_td_value`
+- `smjp_rsc_get_td_value` / `smjp_rsc_get_td_value_{$dw}` / `smjp_rsc_get_td_value_{$time_id}`
+- `smjp_rsc_get_month_td_value` / `smjp_rsc_get_week_td_value` / `smjp_rsc_get_day_td_value`
+- `smjp_rsc_get_no_td_value` / `smjp_rsc_get_out_of_term_td_value`
+- `smjp_rsc_pre_get_month_th_value` / `smjp_rsc_get_month_th_value` / `smjp_rsc_after_get_month_th_value`
+- `smjp_rsc_pre_get_th_value` / `smjp_rsc_get_th_value` / `smjp_rsc_get_week_th_value` / `smjp_rsc_after_get_th_value`
+- `smjp_rsc_get_out_of_term_th_value`
+
+管理画面:
+
+- `smjp_rsc_is_plugin_screen`
+- `smjp_rsc_get_admin_manage_panel` / `smjp_rsc_get_setting_panels` / `smjp_rsc_get_multi_post_panel`
+- `smjp_rsc_get_admin_setting`
+- `smjp_rsc_before_view_panel` / `smjp_rsc_before_view_settings` / `smjp_rsc_after_view_settings_fields`
+- `smjp_rsc_previous_from_choices`
+- `smjp_rsc_before_style_text` / `smjp_rsc_after_style_text`
+- `smjp_rsc_get_default_shortcode`
+- `smjp_rsc_get_panel_lock_fields` / `smjp_rsc_get_panel_fields` / `smjp_rsc_option_fields` / `smjp_rsc_locked_fields`
+- `smjp_rsc_is_disabled`
+- `smjp_rsc_get_setting_textfields`
+- `smjp_rsc_get_user_capability` / `smjp_rsc_capability_section` / `smjp_rsc_get_capability_types`
+- `smjp_rsc_before_event_search_actions` / `smjp_rsc_after_event_search_actions` / `smjp_rsc_get_event_search`
+- `smjp_rsc_pre_event_column` / `smjp_rsc_pre_event_label` / `smjp_rsc_after_event_label` / `smjp_rsc_event_label_kses` / `smjp_rsc_after_event_column`
+- `smjp_rsc_cl_get_field_types`
+- `smjp_rsc_pre_custom_label_column` / `smjp_rsc_pre_custom_label_name` / `smjp_rsc_after_custom_label_name` / `smjp_rsc_after_custom_label_column`
+
+`smjp_rsc_get_day_th_value` は登録されていますが、日表示の見出しは `smjp_rsc_get_week_th_value` を呼びます。
+
+### Ajax
+
+ログイン中の管理画面から呼ばれます。
+
+- `smjp_rsc_get_calendar`
+- `smjp_rsc_get_calendar_by_shortcode`
+- `smjp_rsc_filter_events`
+- `smjp_rsc_mc_get_calendar`
+- `smjp_rsc_mc_get_calendar_by_shortcode`
+- `smjp_rsc_get_custom_label_field`
+- `smjp_rsc_ve_get_event_editor`
+- `smjp_rsc_ve_save_event_label`

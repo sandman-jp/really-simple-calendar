@@ -1,0 +1,47 @@
+.rsc-custom-label-choices {
+	display: none;
+}
+
+.rsc-event-unit:has(option[data-has-choice]:checked) ~ .rsc-event-unit .rsc-custom-label-choices {
+	display: flex;
+}
+
+.rsc-event-custom-label-image-wrap {
+	margin: 0 10px;
+	position: relative;
+	display: none;
+}
+.rsc-event-custom-label-image-wrap.has-image {
+	display: inline-block;
+}
+
+.rsc-event-custom-label-image-remove {
+	position: absolute;
+	top: -10px;
+	right: -10px;
+	cursor: pointer;
+	display: none;
+}
+
+.rsc-event-custom-label-image-remove:hover {
+	opacity: .5;
+}
+
+.rsc-event-custom-label-image-remove span {
+	border: 1px solid #fff;
+	border-radius: 50%;
+	background: #fff;
+}
+
+.has-image .rsc-event-custom-label-image-remove{
+	display: block;
+}
+.has-image .rsc-event-custom-label-image {
+	width: 80px;
+	height: 80px;
+	vertical-align: middle;
+}
+
+.has-image ~ .rsc-event-custom-label-image-button {
+	display: none;
+}

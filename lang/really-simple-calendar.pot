@@ -144,6 +144,7 @@ msgstr ""
 
 #: includes/admin/panels/view.php:141
 #: includes/admin/panels/event.php:97
+#: includes/admin/panels/part-shortcode.php:46 includes/widget.php:149
 msgid "Period"
 msgstr ""
 
@@ -189,6 +190,21 @@ msgstr ""
 
 #: includes/admin/panels/view.php:200
 msgid "Align for Cells"
+msgstr ""
+
+#: extensions/multi-calendar/admin/mc-setting.php
+#: includes/admin/panels/view.php
+msgid "Show common events"
+msgstr ""
+
+#: extensions/multi-calendar/admin/mc-setting.php
+#: includes/admin/panels/view.php
+msgid "Show"
+msgstr ""
+
+#: extensions/multi-calendar/admin/mc-setting.php
+#: includes/admin/panels/view.php
+msgid "Hide"
 msgstr ""
 
 #: includes/admin/panels/view.php:212
@@ -239,6 +255,22 @@ msgstr ""
 
 #: includes/admin/panels/event.php:150
 msgid "Add Event"
+msgstr ""
+
+#: includes/admin/parts/panel/event.php
+msgid "Show on calendar"
+msgstr ""
+
+#: includes/admin/parts/panel/event.php
+msgid "Hide from calendar"
+msgstr ""
+
+#: extensions/custom-label/admin/part-custom-label.php
+msgid "Show custom label"
+msgstr ""
+
+#: extensions/custom-label/admin/part-custom-label.php
+msgid "Hide custom label"
 msgstr ""
 
 #: includes/admin/panels/part-event.php:15
@@ -310,10 +342,6 @@ msgstr ""
 msgid "Select Display Period"
 msgstr ""
 
-#: includes/admin/panels/part-shortcode.php:46 includes/widget.php:149
-msgid "Priod"
-msgstr ""
-
 #: includes/admin/panels/part-shortcode.php:52
 msgid "Select Calendar Align"
 msgstr ""
@@ -371,3 +399,42 @@ msgstr ""
 #. Author of the plugin/theme
 msgid "sandman.jp"
 msgstr ""
+
+msgid "Invalid nonce. Loading a custom label field failed."
+msgstr ""
+
+msgid "Loading a custom label field failed."
+msgstr ""
+
+msgid "Filtering events failed. Please try it later."
+msgstr ""
+
+msgid "Invalid post. Filtering events failed."
+msgstr ""
+
+msgid "Invalid nonce. Filtering events failed."
+msgstr ""
+
+msgid "Delete all Really Simple Calendar data from the database? OK deletes the data. Cancel keeps the data and continues uninstalling."
+msgstr ""
+
+msgid "Delete data"
+msgstr ""
+
+msgid "Keep data"
+msgstr ""
+
+msgid "Parameters are saved."
+msgstr ""
+
+msgid "Parameters were not saved."
+msgstr ""
+
+msgid "The event list was too large to save. Reload the page and try again."
+msgstr ""
+
+msgid "The event data could not be read. Reload the page and try again."
+msgstr ""
+
+
+

@@ -21,7 +21,7 @@ class view extends panel{
 		SMJP_RS_CALENDAR.'_period_date', 
 		SMJP_RS_CALENDAR.'_start_of_week',
 		SMJP_RS_CALENDAR.'_align',
-		//
+		SMJP_RS_CALENDAR.'_view_common_events',
 	);
 	
 	public $lock_fields = array(
@@ -29,10 +29,26 @@ class view extends panel{
 		SMJP_RS_CALENDAR.'_from_lock',
 		SMJP_RS_CALENDAR.'_period_lock',
 		SMJP_RS_CALENDAR.'_start_of_week_lock',
+		SMJP_RS_CALENDAR.'_view_common_events_lock',
 	);
 	
 	function get_label(){
 		return esc_html__('View Settings', 'really-simple-calendar');
+	}
+	
+	function save($settings, $post_data){
+		$key = SMJP_RS_CALENDAR.'_previous_from';
+		if(isset($post_data[$key])){
+			$choices = smjp_rsc_get_previous_from_choices();
+			$value = (int)$post_data[$key];
+			if(!isset($choices[$value])){
+				$keys = array_keys($choices);
+				$value = (int)$keys[0];
+			}
+			$post_data[$key] = $value;
+		}
+		
+		return parent::save($settings, $post_data);
 	}
 	
 	function echo($settings){
@@ -80,9 +96,18 @@ class view extends panel{
 							if($calendar_previous_from === false || $calendar_previous_from == ''){
 								$calendar_previous_from = -1;
 							}
+							$calendar_previous_from = (int)$calendar_previous_from;
+							$previous_from_choices = smjp_rsc_get_previous_from_choices();
+							if(!isset($previous_from_choices[$calendar_previous_from])){
+								$previous_from_choices[$calendar_previous_from] = (string)$calendar_previous_from;
+							}
 							?>
-							<input type="number" name="<?php echo esc_attr(SMJP_RS_CALENDAR); ?>_previous_from" value="<?php echo esc_attr($calendar_previous_from); ?>" class="small-text" max="-1" <?php smjp_rsc_disabled($is_locked_from, true, SMJP_RS_CALENDAR.'_from_lock'); ?>>
-							<span class="rsc-period-month rsc-period-unit" <?php echo $calendar_type == 'month' ? '' : 'style="display:none"';?>><?php echo esc_html_x('Month(s)', 'unit', 'really-simple-calendar'); ?></span><span class="rsc-period-week rsc-period-unit" <?php echo $calendar_type == 'week' ? '' : 'style="display:none"';?>><?php echo esc_html_x('Week(s)', 'unit', 'really-simple-calendar'); ?></span><span class="rsc-period-day rsc-period-unit" <?php echo $calendar_type == 'day' ? '' : 'style="display:none"';?>><?php echo esc_html_x('Day(s)', 'unit', 'really-simple-calendar'); ?></span>
+							<select name="<?php echo esc_attr(SMJP_RS_CALENDAR); ?>_previous_from" <?php smjp_rsc_disabled($is_locked_from, true, SMJP_RS_CALENDAR.'_from_lock'); ?>>
+								<?php foreach($previous_from_choices as $previous_from_value=>$previous_from_label): ?>
+								<option value="<?php echo esc_attr($previous_from_value); ?>" <?php selected($calendar_previous_from, (int)$previous_from_value); ?>><?php echo esc_html($previous_from_label); ?></option>
+								<?php endforeach; ?>
+							</select>
+							<span class="rsc-period-month rsc-period-unit" <?php echo esc_attr($calendar_type == 'month' ? '' : 'style="display:none"');?>><?php echo esc_html_x('Month(s)', 'unit', 'really-simple-calendar'); ?></span><span class="rsc-period-week rsc-period-unit" <?php echo esc_attr($calendar_type == 'week' ? '' : 'style="display:none"');?>><?php echo esc_html_x('Week(s)', 'unit', 'really-simple-calendar'); ?></span><span class="rsc-period-day rsc-period-unit" <?php echo esc_attr($calendar_type == 'day' ? '' : 'style="display:none"');?>><?php echo esc_html_x('Day(s)', 'unit', 'really-simple-calendar'); ?></span>
 						</label>
 						
 					</p>
@@ -138,8 +163,8 @@ class view extends panel{
 						</label>
 						<label class="rsc-input-others">
 							<?php
-							$calendar_period_last = $settings[SMJP_RS_CALENDAR.'_period_last'];
-							if($calendar_period_last === false || $calendar_period_last == ''){
+							$calendar_period_last = smjp_rsc_sanitize_period_last($settings[SMJP_RS_CALENDAR.'_period_last']);
+							if($calendar_period_last === ''){
 								$calendar_period_last = 0;
 							}
 							?>
@@ -150,6 +175,8 @@ class view extends panel{
 								value="<?php echo esc_attr($calendar_period_last); ?>" 
 								class="small-text" 
 								min="0" 
+								step="1" 
+								inputmode="numeric" 
 								<?php smjp_rsc_disabled($is_locked_period, true, SMJP_RS_CALENDAR.'_period_lock'); ?>
 								>
 							<span class="rsc-period-month rsc-period-unit" <?php echo esc_attr($calendar_type == 'month' ? '' : 'style="display:none"');?>><?php echo esc_html_x('Month(s)', 'unit', 'really-simple-calendar'); ?></span><span class="rsc-period-week rsc-period-unit" <?php echo esc_attr($calendar_type == 'week' ? '' : 'style="display:none"');?>><?php echo esc_html_x('Week(s)', 'unit', 'really-simple-calendar'); ?></span><span class="rsc-period-day rsc-period-unit" <?php echo esc_attr($calendar_type == 'day' ? '' : 'style="display:none"');?>><?php echo esc_html_x('Day(s)', 'unit', 'really-simple-calendar'); ?></span>
@@ -223,6 +250,44 @@ class view extends panel{
 			</td>
 		</tr>
 		
+		<?php
+		// Master value for the lock. Multi Calendar prints its own row from the hook below.
+		// The main public calendar still shows common events either way.
+		if(get_post_type() !== SMJP_RS_CALENDAR):
+			$is_locked_view_common_events = !empty($settings[SMJP_RS_CALENDAR.'_view_common_events_lock']);
+			$calendar_view_common_events = isset($settings[SMJP_RS_CALENDAR.'_view_common_events'])
+				? $settings[SMJP_RS_CALENDAR.'_view_common_events']
+				: '';
+			$show_common_events = smjp_rsc_view_common_events_enabled($calendar_view_common_events);
+			$view_common_events_value = $show_common_events ? '1' : '0';
+		?>
+		<tr>
+			<th scope="row">
+				<?php smjp_rsc_param_lock(SMJP_RS_CALENDAR.'_view_common_events_lock', $is_locked_view_common_events); ?>
+				
+				<label for="calendar-view-common-events"><?php esc_html_e('Show common events', 'really-simple-calendar'); ?></label>
+			</th>
+			<td>
+				<fieldset>
+					<?php if($is_locked_view_common_events): ?>
+					<input type="hidden" name="<?php echo esc_attr(SMJP_RS_CALENDAR); ?>_view_common_events" value="<?php echo esc_attr($view_common_events_value); ?>">
+					<?php endif; ?>
+					<p>
+						<label>
+							<input type="radio" name="<?php echo esc_attr(SMJP_RS_CALENDAR); ?>_view_common_events" id="calendar-view-common-events" value="1" <?php checked($show_common_events); ?> <?php disabled($is_locked_view_common_events); ?>> <?php esc_html_e('Show', 'really-simple-calendar'); ?>
+						</label>
+					</p>
+					<p>
+						<label>
+							<input type="radio" name="<?php echo esc_attr(SMJP_RS_CALENDAR); ?>_view_common_events" id="calendar-view-common-events-hide" value="0" <?php checked($show_common_events, false); ?> <?php disabled($is_locked_view_common_events); ?>> <?php esc_html_e('Hide', 'really-simple-calendar'); ?>
+						</label>
+					</p>
+				</fieldset>
+			</td>
+		</tr>
+		<?php endif; ?>
+		
+		<?php do_action('smjp_rsc_after_view_settings_fields', $settings); ?>
 	</table>
 	
 

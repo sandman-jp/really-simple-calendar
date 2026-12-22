@@ -20,9 +20,44 @@ msgstr ""
 "X-Poedit-SearchPath-0: .\n"
 "X-Poedit-SearchPathExcluded-0: *.min.js\n"
 
-#: _extentions/visual-editor/admin/visual-editor.php:15
+#: extensions/visual-editor/visual-editor.php:29
 msgid "Visual Editor"
 msgstr "ビジュアルエディター"
+
+#: extensions/visual-editor/includes/preview.php
+msgid "Save"
+msgstr "保存"
+
+#: extensions/visual-editor/includes/preview.php
+msgid "Saving…"
+msgstr "保存しています…"
+
+#: extensions/visual-editor/includes/preview.php
+msgid "Saved."
+msgstr "保存しました。"
+
+#: extensions/custom-label/field.php
+#: extensions/visual-editor/includes/preview.php
+msgid "The display name could not be saved."
+msgstr "表示名を保存できませんでした。"
+
+#: extensions/custom-label/fields/image.php
+msgid "Remove image"
+msgstr "画像を削除"
+
+#: extensions/custom-label/fields/image.php
+#: extensions/visual-editor/includes/preview.php
+msgid "Select image"
+msgstr "画像を選択"
+
+#: extensions/visual-editor/includes/preview.php
+msgid "Select an image"
+msgstr "画像を選択してください"
+
+#: extensions/visual-editor/includes/block.php
+#: extensions/visual-editor/assets/block.js
+msgid "Calendar"
+msgstr "カレンダー"
 
 #: extensions/custom-label/admin/custom-label.php:27
 #: includes/admin/panels/config.php:78
@@ -33,6 +68,30 @@ msgstr "カスタムラベル"
 #: includes/admin/panels/event.php:290
 msgid "Add Event"
 msgstr "イベントの追加"
+
+#: includes/admin/parts/panel/event-advanced.php
+msgid "Open"
+msgstr "開く"
+
+#: includes/admin/parts/panel/event-advanced.php
+msgid "Close"
+msgstr "閉じる"
+
+#: includes/admin/parts/panel/event.php
+msgid "Show on calendar"
+msgstr "カレンダーに表示"
+
+#: includes/admin/parts/panel/event.php
+msgid "Hide from calendar"
+msgstr "カレンダーから非表示"
+
+#: extensions/custom-label/admin/part-custom-label.php
+msgid "Show custom label"
+msgstr "カスタムラベルを表示"
+
+#: extensions/custom-label/admin/part-custom-label.php
+msgid "Hide custom label"
+msgstr "カスタムラベルを非表示"
 
 #: extensions/custom-label/admin/part-custom-label.php:25
 #: includes/admin/panels/part-event.php:39
@@ -87,11 +146,11 @@ msgid "Loading the calendar failed."
 msgstr "カレンダーの読み込みに失敗しました。"
 
 #: extensions/multi-calendar/admin/mc-ajax.php:87
-msgid "Invailed post. Loading the calendar failed. error code E2"
+msgid "Invalid post. Loading the calendar failed. error code E2"
 msgstr "カレンダーの読み込みに失敗しました。"
 
 #: extensions/multi-calendar/admin/mc-ajax.php:95
-msgid "Invailed nonce. Loading the calendar failed. error code E3"
+msgid "Invalid nonce. Loading the calendar failed. error code E3"
 msgstr "有効なnonceではありません。カレンダーの読み込みに失敗しました。"
 
 #: extensions/multi-calendar/admin/mc-ajax.php:103 includes/admin/ajax.php:38
@@ -114,12 +173,12 @@ msgid "Hide general events."
 msgstr "一般設定イベントを隠す。"
 
 #: extensions/multi-calendar/multi-calendar.php:56
-msgid "RS Calendars"
-msgstr "RSカレンダー"
+msgid "RS Multi Calendars"
+msgstr "RS Multi Calendars"
 
 #: extensions/multi-calendar/multi-calendar.php:57
-msgid "RS Calendar"
-msgstr "RSカレンダー"
+msgid "RS Multi Calendar"
+msgstr "RS Multi Calendar"
 
 #: extensions/multi-calendar/multi-calendar.php:58
 msgid "Add New"
@@ -187,11 +246,11 @@ msgid "Really Simple Calendar"
 msgstr "Really Simple Calendar"
 
 #: includes/admin/ajax.php:22 includes/admin/ajax.php:77
-msgid "Invailed post. Loading the calendar failed."
+msgid "Invalid post. Loading the calendar failed."
 msgstr "不正なポストです。カレンダーの読み込みに失敗しました。"
 
 #: includes/admin/ajax.php:30
-msgid "Invailed nonce. Loading the calendar failed."
+msgid "Invalid nonce. Loading the calendar failed."
 msgstr "不正なnonceです。カレンダーの読み込みに失敗しました。"
 
 #: includes/admin/panels/config.php:33
@@ -241,6 +300,7 @@ msgstr "イベント設定"
 #: includes/admin/panels/event.php:90
 #: includes/admin/panels/part-event-advanced.php:34
 #: includes/admin/panels/view.php:137
+#: includes/admin/panels/part-shortcode.php:76 includes/widget.php:184
 msgid "Period"
 msgstr "期間"
 
@@ -365,14 +425,25 @@ msgstr "翌"
 msgid "Today"
 msgstr "当日"
 
-#: includes/admin/panels/part-shortcode.php:76 includes/widget.php:184
-msgid "Priod"
-msgstr "期間"
-
 #: includes/admin/panels/part-shortcode.php:82
 #: includes/admin/panels/view.php:202
 msgid "Align for cells"
 msgstr "カレンダーの向き"
+
+#: extensions/multi-calendar/admin/mc-setting.php
+#: includes/admin/panels/view.php
+msgid "Show common events"
+msgstr "共通イベントを表示"
+
+#: extensions/multi-calendar/admin/mc-setting.php
+#: includes/admin/panels/view.php
+msgid "Show"
+msgstr "表示"
+
+#: extensions/multi-calendar/admin/mc-setting.php
+#: includes/admin/panels/view.php
+msgid "Hide"
+msgstr "非表示"
 
 #: includes/admin/panels/part-shortcode.php:83
 #: includes/admin/panels/view.php:214 includes/widget.php:110
@@ -470,15 +541,21 @@ msgid "Parameters are saved."
 msgstr "保存されました。"
 
 #: includes/admin/part-settings.php:31
-msgid "Parameters are'nd saved."
+msgid "Parameters were not saved."
 msgstr "保存されませんでした。"
+
+msgid "The event list was too large to save. Reload the page and try again."
+msgstr "イベント一覧が大きすぎて保存できませんでした。ページを再読み込みして、もう一度お試しください。"
+
+msgid "The event data could not be read. Reload the page and try again."
+msgstr "イベントデータを読み取れませんでした。ページを再読み込みして、もう一度お試しください。"
 
 #: includes/admin/setting.php:73
 msgid "Can't to find your requested panel."
 msgstr "パネルが見つかりません。"
 
 #: includes/admin/setting.php:78
-msgid "Couldn't to find any panels."
+msgid "Couldn't find any panels."
 msgstr "パネルが存在しません。"
 
 #: includes/admin/setting.php:124
@@ -539,6 +616,24 @@ msgstr "必要最低限のカレンダーです。"
 msgid "sandman.jp"
 msgstr ""
 
+msgid "Invalid nonce. Loading a custom label field failed."
+msgstr "不正なnonceです。カスタムラベルのフィールドの読み込みに失敗しました。"
+
+msgid "Loading a custom label field failed."
+msgstr "カスタムラベルのフィールドの読み込みに失敗しました。"
+
+msgid "Filtering events failed. Please try it later."
+msgstr "イベントの絞り込みに失敗しました。しばらくしてからもう一度お試しください。"
+
+msgid "Invalid post. Filtering events failed."
+msgstr "不正なリクエストです。イベントの絞り込みに失敗しました。"
+
+msgid "Invalid nonce. Filtering events failed."
+msgstr "不正なnonceです。イベントの絞り込みに失敗しました。"
+
+
+
+
 #~ msgid "Donation"
 #~ msgstr "ドネーション"
 
@@ -562,3 +657,12 @@ msgstr ""
 
 #~ msgid "Start from"
 #~ msgstr "開始"
+
+msgid "Delete all Really Simple Calendar data from the database? OK deletes the data. Cancel keeps the data and continues uninstalling."
+msgstr "Really Simple Calendar のデータをデータベースからすべて削除しますか？ OK でデータを削除します。キャンセルではデータを残してアンインストールを続けます。"
+
+msgid "Delete data"
+msgstr "データを削除"
+
+msgid "Keep data"
+msgstr "データを残す"

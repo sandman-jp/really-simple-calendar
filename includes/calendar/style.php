@@ -30,10 +30,9 @@ class style extends setting {
 	function add_style($html){
 		
 		$style = $this->get_option(SMJP_RS_CALENDAR.'_style');
-		apply_filters('smjp_rsc_get_stylesheet', $style);
 		ob_start();
 	?>
-	<style><?php echo esc_textarea(smjp_rsc_get_style($style)); ?></style>
+	<style><?php echo smjp_rsc_get_style($style); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- sanitized as CSS in smjp_rsc_get_style() ?></style>
 	<?php
 		return ob_get_clean().$html;
 	}

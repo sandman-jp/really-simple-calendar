@@ -29,11 +29,17 @@ class setting{
 	function init(){
 		$this->_panel_classes = SMJP_RSC()->get_panels();
 		
-		//just checking URL
+		// Admin page routing via URL query; capability is checked by the menu registration.
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		if(!isset($_GET['page']) || sanitize_text_field(wp_unslash($_GET['page'])) != SMJP_RSC_GENERAL_SETTINGS_PAGE){
 			return;
 		}
-		$panel_name = isset($_GET['rsc']) ? sanitize_text_field(wp_unslash($_GET['rsc'])) : 'view';
+		
+		if(!smjp_rsc_current_user_can('read')){
+			wp_die(esc_html__('Sorry, you are not allowed to access this page.', 'really-simple-calendar'));
+		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$panel_name = isset($_GET['rsc']) ? sanitize_text_field(wp_unslash($_GET['rsc'])) : smjp_rsc_default_setting_panel();
 		
 		
 		$this->set_panels();
@@ -45,12 +51,16 @@ class setting{
 		}
 		
 		$this->_error_message = $this->_is_unveiled_panel();
-		if(!empty($this->error_message)){
+		if(!empty($this->_error_message)){
 			return;
 		}
 		
 		// $this->set_panels();
 		$this->panel = $this->get_panel($panel_name);
+		if(empty($this->panel)){
+			$this->_error_message = __('Can\'t to find your requested panel.', 'really-simple-calendar');
+			return;
+		}
 		
 		$this->fields = $this->panel->get_fields();
 		$this->lock_fields = $this->panel->get_lock_fields();
@@ -61,21 +71,23 @@ class setting{
 		$nonce_name = SMJP_RSC_.'save_settings_nonce';
 		if(isset($_POST[$nonce_name])
 			 && wp_verify_nonce(sanitize_text_field(wp_unslash($_POST[$nonce_name])), SMJP_RSC_.$panel_name)){
-			$this->_settings = $this->save();
+			$this->save();
 		}
 	}
 	
 	function _is_unveiled_panel(){
 		
 		$message = false;
-		//just checking URL
-		if(isset($_GET['rsc']) && !in_array(sanitize_text_field(wp_unslash($_GET['rsc'])), $this->_panel_classes)){
-			return esc_html_e('Can\'t to find your requested panel.', 'really-simple-calendar');
+		// Admin page routing via URL query; capability is checked elsewhere.
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$rsc = isset($_GET['rsc']) ? sanitize_text_field(wp_unslash($_GET['rsc'])) : '';
+		if($rsc !== '' && !in_array($rsc, $this->_panel_classes, true)){
+			return __('Can\'t to find your requested panel.', 'really-simple-calendar');
 		}
 		
 		//get panels
 		if(empty($this->panels)){
-			return esc_html_e('Couldn\'t to find any panels.', 'really-simple-calendar');
+			return __('Couldn\'t find any panels.', 'really-simple-calendar');
 		}
 		
 		return $message;
@@ -88,6 +100,7 @@ class setting{
 	function add_setting_panel($class){
 		
 		$class = 'sandmanjp\ReallySimpleCalendar\Admin\Panel\\'.$class;
+		
 		if(class_exists($class)){
 			$this->panels[] = new $class;
 		}else{
@@ -118,10 +131,14 @@ class setting{
 		//get manage panels
 		$this->_panel_classes = apply_filters('smjp_rsc_get_admin_manage_panel', $this->_panel_classes);
 		
-		if(in_array('administrator', $current_user->roles)){
+		if(in_array('administrator', $current_user->roles, true)){
 			$this->_panel_classes[] = 'config';
-		}else if(isset($_GET['rsc']) && sanitize_text_field(wp_unslash($_GET['rsc'])) == 'config'){//just checking URL
-			wp_die(esc_html__('Sorry, you are not allowed to access this page.', 'really-simple-calendar'), 403 );
+		}else{
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Admin page routing via URL query.
+			$rsc = isset($_GET['rsc']) ? sanitize_text_field(wp_unslash($_GET['rsc'])) : '';
+			if($rsc === 'config'){
+				wp_die(esc_html__('Sorry, you are not allowed to access this page.', 'really-simple-calendar'), 403 );
+			}
 		}
 		$this->_panel_classes[] = 'contact';
 	}
@@ -132,7 +149,7 @@ class setting{
 		foreach($this->fields as $key){
 			if(!isset($settings[$key])){
 				$op = get_option($key);
-				if($op){
+				if($op !== false){
 					//overwrite by return value
 					$settings[$key] = $op;
 				}else if(!isset($settings[$key])){
@@ -145,24 +162,141 @@ class setting{
 	}
 	
 	function save(){
+		$nonce_name = SMJP_RSC_.'save_settings_nonce';
+		$panel_name = !empty($this->panel) ? $this->panel->get_name() : '';
+		if(
+			empty($panel_name)
+			|| !isset($_POST[$nonce_name])
+			|| !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST[$nonce_name])), SMJP_RSC_.$panel_name)
+		){
+			return;
+		}
+		
 		//load settings
 		$settings = $this->get_settings();
 		
+		$saved = '0';
 		if(smjp_rsc_current_user_can('manage') && !isset($_POST['filter_action'])){
 			
 			$this->post_data = array();
+			$posted = $this->_read_posted_settings();
 			
-			foreach($_POST as $k=>$v){
-				if(preg_match('/^'.SMJP_RS_CALENDAR.'_/', $k)){
-					$this->post_data[$k] = smjp_rsc_sanitize_value($k, wp_unslash($v));
+			if(is_wp_error($posted)){
+				$saved = $posted->get_error_code();
+			}else{
+				$this->post_data = $posted;
+				$settings = $this->panel->save($settings, $this->post_data);
+				$saved = '1';
+			}
+		}
+		
+		$redirect = add_query_arg(
+			array(
+				'page' => SMJP_RSC_GENERAL_SETTINGS_PAGE,
+				'rsc' => $panel_name,
+				'rsc_saved' => $saved,
+			),
+			admin_url('admin.php')
+		);
+		wp_safe_redirect($redirect);
+		exit;
+	}
+	
+	/*
+	 * Read posted settings from the JSON payload or from classic POST fields.
+	 * Event lists that hit max_input_vars are rejected so later events are not deleted.
+	 */
+	function _read_posted_settings(){
+		
+		// save() verifies the settings nonce before this runs.
+		// phpcs:disable WordPress.Security.NonceVerification.Missing
+		$post_data = array();
+		
+		if(isset($_POST['smjp_rsc_event_payload'])){
+			// JSON cannot go through sanitize_text_field. Each decoded field is sanitized later.
+			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+			$raw = wp_unslash($_POST['smjp_rsc_event_payload']);
+			$payload = is_string($raw) ? json_decode($raw, true) : null;
+			if(!is_array($payload)){
+				$post_data = new \WP_Error('invalid', 'invalid');
+			}else{
+				$post_data = $this->_post_data_from_payload($payload);
+			}
+		}else{
+			$is_event_form = !empty($this->panel) && $this->panel->get_name() === 'event';
+			if($is_event_form && $this->_post_reached_input_limit()){
+				$post_data = new \WP_Error('truncated', 'truncated');
+			}else{
+				foreach($_POST as $k=>$v){
+					if(preg_match('/^'.SMJP_RS_CALENDAR.'_/', $k)){
+						$post_data[$k] = smjp_rsc_sanitize_value($k, wp_unslash($v));
+					}
 				}
 			}
-			$settings = $this->panel->save($settings, $this->post_data);
 		}
-		return $settings;
+		// phpcs:enable
+		
+		return $post_data;
+	}
+	
+	function _post_reached_input_limit(){
+		$max = (int)ini_get('max_input_vars');
+		if($max <= 0){
+			return false;
+		}
+		
+		// save() verifies the settings nonce before this runs.
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing
+		return count($_POST, COUNT_RECURSIVE) >= $max;
+	}
+	
+	/*
+	 * Rebuild POST-style setting arrays from the event form JSON payload.
+	 */
+	function _post_data_from_payload($payload){
+		$post_data = array();
+		
+		foreach($payload as $item){
+			if(!is_array($item) || empty($item['name']) || !is_string($item['name'])){
+				continue;
+			}
+			
+			$key = $item['name'];
+			$val = isset($item['value']) ? $item['value'] : '';
+			
+			if(!preg_match('/^'.SMJP_RS_CALENDAR.'_/', $key)){
+				continue;
+			}
+			
+			if(preg_match('/^('.SMJP_RS_CALENDAR.'_.+)?\[(\d+|x)\](\[\])?$/', $key, $m)){
+				$field = $m[1];
+				$event_key = $m[2];
+				
+				if(!isset($post_data[$field]) || !is_array($post_data[$field])){
+					$post_data[$field] = array();
+				}
+				
+				if(isset($m[3])){
+					if(!isset($post_data[$field][$event_key]) || !is_array($post_data[$field][$event_key])){
+						$post_data[$field][$event_key] = array();
+					}
+					$post_data[$field][$event_key][] = smjp_rsc_sanitize_value($field, $val);
+				}else{
+					$post_data[$field][$event_key] = smjp_rsc_sanitize_value($field, $val);
+				}
+			}else{
+				$post_data[$key] = smjp_rsc_sanitize_value($key, $val);
+			}
+		}
+		
+		return $post_data;
 	}
 	
 	function echo(){
+		
+		if(!smjp_rsc_current_user_can('read')){
+			wp_die(esc_html__('Sorry, you are not allowed to access this page.', 'really-simple-calendar'));
+		}
 		
 		//show setting page
 	?>
@@ -178,7 +312,7 @@ class setting{
 	
 	<?php 
 	if(smjp_rsc_current_user_can('manage')){
-		include_once SMJP_RSC_ADMIN_DIR_INCLUDES.'/part-settings.php';
+		include_once SMJP_RSC_ADMIN_DIR_INCLUDE_PARTS.'/settings.php';
 	};
 	?>
 	
@@ -188,7 +322,7 @@ class setting{
 	
 	<!-- shortcode -->
 	<?php if(smjp_rsc_current_user_can('edit')){
-		include_once SMJP_RSC_ADMIN_DIR_INCLUDES.'/panels/part-shortcode.php';
+		include_once SMJP_RSC_ADMIN_DIR_INCLUDE_PARTS.'/panel/shortcode.php';
 	} ?>
 	
 	<!-- preview -->

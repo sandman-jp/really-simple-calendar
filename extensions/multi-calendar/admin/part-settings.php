@@ -2,11 +2,13 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly
 }
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Included from a function scope; variables are not globals.
 ?>
 
 <?php
 
 $panel = '';
+$open_panel = smjp_rsc_default_setting_panel(get_the_ID());
 //get panels
 foreach($this->panels as $p){
 	$this->fields = array_merge($this->fields, $p->get_fields());
@@ -31,12 +33,12 @@ $settings[SMJP_RS_CALENDAR.'_style'] = get_option(SMJP_RS_CALENDAR.'_style');
 	$i = 0;
 	foreach($this->panels as $p):
 		$active = '';
-		if($p == $panel){
+		if($p->get_name() == $open_panel){
 			$active = 'nav-tab-active';
 		}
 	?>
-	<a href="#<?php echo $p->get_name(); ?>-settings" class="nav-tab <?php echo $active; ?>">
-		<?php echo $p->get_label(); ?><?php if(!empty($p->get_info())): ?><span class="dashicons dashicons-editor-help" title="<?php echo $p->get_info(); ?>"></span><?php endif; ?>
+	<a href="#<?php echo esc_attr($p->get_name()); ?>-settings" class="nav-tab <?php echo esc_attr($active); ?>">
+		<?php echo esc_html($p->get_label()); ?><?php if(!empty($p->get_info())): ?><span class="dashicons dashicons-editor-help" title="<?php echo esc_attr($p->get_info()); ?>"></span><?php endif; ?>
 	</a>
 	<?php
 		$i++;
@@ -46,7 +48,7 @@ $settings[SMJP_RS_CALENDAR.'_style'] = get_option(SMJP_RS_CALENDAR.'_style');
 
 <?php foreach($this->panels as $p): ?>
 
-	<section id="<?php echo $p->get_name(); ?>-settings" class="rsc-setting-panel">
+	<section id="<?php echo esc_attr($p->get_name()); ?>-settings" class="rsc-setting-panel<?php echo $p->get_name() == $open_panel ? ' rsc-panel-open' : ''; ?>">
 	<?php $p->echo($settings); ?>
 	</section>
 	
