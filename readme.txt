@@ -5,7 +5,7 @@ Tags: calendar, events, widget, shortcode, schedule
 Requires at least: 6.7
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 0.6.2
+Stable tag: 0.6.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -31,6 +31,8 @@ An administrator can enable these bundled extensions from Configuration:
 * Visual Editor adds the Really Simple Calendar block. In the block editor, a user with the required access can open an event on the calendar and change its display name.
 
 Common events are the events saved on the main Really Simple Calendar settings screen. The main calendar always shows them. When Multi Calendar is enabled, each extra calendar can show or hide those common events.
+
+**Important: this version is not compatible with earlier versions.** Events are now stored differently, so settings and events from earlier versions are not carried over. Back up your site before updating, and enter your settings and events again after the update.
 
 == Installation ==
 
@@ -75,6 +77,10 @@ When you delete the plugin from the Plugins screen in the browser, WordPress ask
 
 == Changelog ==
 
+= 0.6.3 =
+
+* Documentation: the readme now states that this version is not compatible with earlier versions.
+
 = 0.6.2 =
 
 * Events are saved as posts. The event list is sent as JSON when settings are saved.
@@ -84,6 +90,10 @@ When you delete the plugin from the Plugins screen in the browser, WordPress ask
 * Uninstall asks whether to delete plugin data.
 
 == Upgrade Notice ==
+
+= 0.6.3 =
+
+Not compatible with earlier versions. Back up your site before updating; settings and events must be entered again.
 
 = 0.6.2 =
 
