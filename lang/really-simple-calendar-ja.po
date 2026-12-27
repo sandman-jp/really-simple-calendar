@@ -178,7 +178,7 @@ msgstr "データがありません。カレンダーの読み込みに失敗し
 
 #: extensions/multi-calendar/admin/mc-setting.php:71
 msgid "Publish"
-msgstr ""
+msgstr "公開"
 
 #: extensions/multi-calendar/admin/mc-setting.php:200
 #: includes/admin/parts/panel/footer.php:14
@@ -192,7 +192,7 @@ msgstr "プレビュー"
 
 #: extensions/multi-calendar/admin/mc-setting.php:252
 msgid "Save Draft"
-msgstr ""
+msgstr "下書き保存"
 
 #: extensions/multi-calendar/admin/mc-setting.php:260
 msgid "Hide general events."

@@ -196,12 +196,6 @@ class ajax{
 		$params = array();
 		$other_params = array();
 		
-		$post_data = smjp_rsc_read_preview_post_data();
-		if(null === $post_data){
-			wp_send_json_error(esc_html__('No data. Loading the calendar failed.', 'really-simple-calendar'));
-			die();
-		}
-		
 		$panel_name = '';
 		if(isset($_POST['_panel_name'])){
 			$panel_name = sanitize_text_field(wp_unslash($_POST['_panel_name']));
@@ -211,6 +205,12 @@ class ajax{
 			|| !isset($_POST['_nonce_name'])
 			|| !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['_nonce_name'])), SMJP_RSC_.$panel_name)){
 			wp_send_json_error(esc_html__('Invalid post. Loading the calendar failed.', 'really-simple-calendar'));
+			die();
+		}
+		
+		$post_data = smjp_rsc_read_preview_post_data();
+		if(null === $post_data){
+			wp_send_json_error(esc_html__('No data. Loading the calendar failed.', 'really-simple-calendar'));
 			die();
 		}
 		

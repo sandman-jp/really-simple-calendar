@@ -3,9 +3,8 @@
 Plugin Name: Really Simple Calendar
 Plugin URI: https://note.com/sandman_jp/n/nb5f32db7279d
 Description: Very Simple Calendar for multiple purpose.
-Version: 0.6.5
+Version: 0.6.6
 Requires at least: 6.7
-Tested up to: 7.2
 Requires PHP: 8.2
 Author: sandman.jp
 Author URI: 
@@ -13,7 +12,7 @@ Text Domain: really-simple-calendar
 Domain Path: /lang
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
-Stable tag: 0.6.5
+Stable tag: 0.6.6
 */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -22,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 if (!class_exists('ReallySimpleCalendar')):
 
-define('SMJP_RSC_VERSION', '0.6.5');
+define('SMJP_RSC_VERSION', '0.6.6');
 
 //basename
 define('SMJP_RS_CALENDAR', 'smjp_rs_calendar');

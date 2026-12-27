@@ -482,12 +482,19 @@ function smjp_rsc_sanitize_value($key, $val, $parent=null){
  * @return array<int, array<string, mixed>>|null
  */
 function smjp_rsc_read_preview_post_data(){
+	$nonce = isset($_POST['_nonce_name']) ? sanitize_text_field(wp_unslash($_POST['_nonce_name'])) : '';
+	$panel = isset($_POST['_panel_name']) ? sanitize_text_field(wp_unslash($_POST['_panel_name'])) : '';
+	
+	if($nonce === '' || $panel === '' || !wp_verify_nonce($nonce, SMJP_RSC_.$panel)){
+		return null;
+	}
+	
 	if(!isset($_POST[SMJP_RSC_.'data'])){
 		return null;
 	}
 	
 	// JSON cannot go through sanitize_text_field. Each decoded field is sanitized later.
-	// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.NonceVerification.Missing
+	// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 	$raw = wp_unslash($_POST[SMJP_RSC_.'data']);
 	
 	if(is_string($raw)){

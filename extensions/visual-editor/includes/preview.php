@@ -144,8 +144,12 @@ class preview{
 			wp_send_json_error($event->get_error_message());
 		}
 		
+		$raw = '';
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is checked in read_event_request().
-		$raw = isset($_POST['label']) ? wp_unslash($_POST['label']) : '';
+		if(isset($_POST['label']) && is_string($_POST['label'])){
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is checked in read_event_request().
+			$raw = sanitize_textarea_field(wp_unslash($_POST['label']));
+		}
 		$label = $this->sanitize_label($raw, $event);
 		if(is_wp_error($label)){
 			wp_send_json_error($label->get_error_message());
