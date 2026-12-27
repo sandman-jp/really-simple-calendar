@@ -68,7 +68,7 @@ class mc_setting extends smjp_rsc\Admin\setting{
 		?>
 		<div id="submitdiv" class="postbox">
 			<div class="postbox-header">
-				<h2 class="hndle"><?php echo esc_html__('Publish'); ?></h2>
+				<h2 class="hndle"><?php echo esc_html__('Publish', 'really-simple-calendar'); ?></h2>
 			</div>
 			<div class="inside">
 				<?php post_submit_meta_box($post); ?>
@@ -259,7 +259,7 @@ class mc_setting extends smjp_rsc\Admin\setting{
 		}
 		?>
 		<div class="smjp-rsc-mc-save-draft">
-			<input type="submit" name="saveasdraft" id="save-post" value="<?php echo esc_attr__('Save Draft'); ?>" class="button" />
+			<input type="submit" name="saveasdraft" id="save-post" value="<?php echo esc_attr__('Save Draft', 'really-simple-calendar'); ?>" class="button" />
 			<span class="spinner"></span>
 		</div>
 		<?php
@@ -367,9 +367,8 @@ class mc_setting extends smjp_rsc\Admin\setting{
 						unset($this->_post_data[$common_key]);
 					}else if(isset($this->_post_data[$common_key])){
 						$this->_post_data[$common_key] = smjp_rsc_sanitize_view_common_events($this->_post_data[$common_key]);
-					}else{
-						$this->_post_data[$common_key] = '0';
 					}
+					// 項目が送られていないときは今の値を残す。未設定は表示。
 					
 					$panels = SMJP_RSC_ADMIN()->get_panels();
 					foreach($panels as $p){
@@ -381,10 +380,50 @@ class mc_setting extends smjp_rsc\Admin\setting{
 			
 		}
 		
+		$this->store_rendered_calendar_html($post_id);
+		
 		$post = $previous_post;
 		if($previous_post instanceof \WP_Post){
 			setup_postdata($previous_post);
 		}
+	}
+	
+	/*
+	 * After settings are saved, keep the public calendar HTML in post_content.
+	 * The edit form still posts the settings JSON in post_content; that JSON is read above.
+	 * save_post is removed for this update so writing the HTML does not save again.
+	 */
+	function store_rendered_calendar_html($post_id){
+		$post_id = (int)$post_id;
+		$calendar = get_post($post_id);
+		
+		if(!$calendar || $calendar->post_type != SMJP_RS_CALENDAR){
+			return;
+		}
+		
+		if(in_array($calendar->post_status, array('trash', 'auto-draft'), true)){
+			return;
+		}
+		
+		\sandmanjp\ReallySimpleCalendar\Persistence\Event\event_store::calendar_store($post_id)->reload();
+		\sandmanjp\ReallySimpleCalendar\Persistence\Event\event_store::global_store()->reload();
+		
+		$html = SMJP_RSC()->get_calendar(array('id' => $post_id));
+		if(!is_string($html) || $html === ''){
+			return;
+		}
+		
+		remove_action('save_post', array($this, 'save_calendar'), 10);
+		wp_update_post(
+			wp_slash(
+				array(
+					'ID' => $post_id,
+					'post_content' => $html,
+				)
+			)
+		);
+		add_action('save_post', array($this, 'save_calendar'), 10, 3);
+		clean_post_cache($post_id);
 	}
 	
 	function add_post_style_field($fields){

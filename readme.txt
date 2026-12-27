@@ -5,7 +5,7 @@ Tags: calendar, events, widget, shortcode, schedule
 Requires at least: 6.7
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 0.6.5
+Stable tag: 0.6.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -76,6 +76,13 @@ When you delete the plugin from the Plugins screen in the browser, WordPress ask
 6. Monthly calendar on the public site.
 
 == Changelog ==
+
+= 0.6.6 =
+
+* Saving a Multi Calendar post now stores the public calendar HTML in its content.
+* Saving a Multi Calendar post no longer hides common events when that field is not sent.
+* Preview requests now verify the nonce before reading the posted data.
+* Text domain, nonce, input sanitizing, and database update fixes from Plugin Check.
 
 = 0.6.5 =
 

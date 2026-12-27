@@ -160,6 +160,8 @@ return array (
     'Delete data' => 'データを削除',
     'Keep data' => 'データを残す',
     'Calendar' => 'カレンダー',
+    'Publish' => '公開',
+    'Save Draft' => '下書き保存',
     'Very Simple Calendar for multiple purpose.' => '必要最低限のカレンダーです。',
   ),
 );
