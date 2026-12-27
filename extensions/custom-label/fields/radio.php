@@ -21,8 +21,6 @@ class radio extends smjp_rsc_cl\field {
 	
 	function get_field($n, $label_value = '', $cl_choice = '', $sanitized_attr = ''){
 		ob_start();
-		
-		// $choice = 
 		?>
 		<label><?php esc_html_e('Label', 'really-simple-calendar'); ?><span class="dashicons dashicons-editor-help" title="<?php esc_html_e('This is the name which will appear on pages.', 'really-simple-calendar'); ?>"></span> : </label>
 		<?php 

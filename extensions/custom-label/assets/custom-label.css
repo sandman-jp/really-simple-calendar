@@ -45,3 +45,17 @@
 .has-image ~ .rsc-event-custom-label-image-button {
 	display: none;
 }
+
+.rsc-event-upper .rsc-event-custom-label {
+	@media screen and (max-width: 1024px) {
+		width: 100%;
+	}
+}
+
+.rsc-event-custom-label-select {
+	@media screen and (max-width: 1024px) {
+		width: 100%;
+		height: 40px;
+		margin: 0;
+	}
+}

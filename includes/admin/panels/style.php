@@ -41,7 +41,8 @@ class style extends panel{
 			<td>
 				<div class="rsc-calendar-style-area">
 					<?php $is_locked_style = apply_filters('smjp_rsc_before_style_text', $is_locked_style); ?>
-					<textarea name="<?php echo esc_attr(SMJP_RS_CALENDAR); ?>_style" class="large-text code rsc-calendar-style-main" rows="10" <?php smjp_rsc_disabled($is_locked_style, true, $lock_mode); ?>><?php 
+					<?php do_action('smjp_rsc_before_style_textarea', $settings); ?>
+					<textarea id="rsc-calendar-style" name="<?php echo esc_attr(SMJP_RS_CALENDAR); ?>_style" class="large-text code rsc-calendar-style-main" rows="10" <?php smjp_rsc_disabled($is_locked_style, true, $lock_mode); ?>><?php 
 						if(!empty($settings[SMJP_RS_CALENDAR.'_style'])){
 							echo esc_textarea($settings[SMJP_RS_CALENDAR.'_style']); 
 						}else{

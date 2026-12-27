@@ -26,31 +26,29 @@ class image extends smjp_rsc_cl\field {
 	 * Custom label id when this event uses an image label. Empty otherwise.
 	 */
 	function image_label_id($label_value, $n){
-		$selected = get_option(SMJP_RS_CALENDAR.'_event_custom_label_selected');
-		if(!is_array($selected)){
-			$selected = array();
-		}
-		$user_selected = smjp_rsc_get_option(SMJP_RS_CALENDAR.'_event_custom_label_selected');
-		if(is_array($user_selected)){
-			$selected += $user_selected;
-		}
-
-		if(!isset($selected[$n])){
-			return '';
-		}
-		$cl_id = $selected[$n];
-
-		$types = get_option(SMJP_RS_CALENDAR.'_custom_label_type');
-		if(!is_array($types)){
-			$types = array();
-		}
-		$cl_type = isset($types[$cl_id]) ? $types[$cl_id] : '';
-
-		if(empty($cl_type) || $cl_type != 'image' || $label_value != (int)$label_value){
+		$cl_id = smjp_rsc_event_custom_label_id($n);
+		if($cl_id === '' || $cl_id === 'simple'){
 			return '';
 		}
 
-		return $cl_id;
+		if($label_value != (int)$label_value){
+			return '';
+		}
+
+		$cl_type = smjp_rsc_custom_label_type($cl_id);
+		if($cl_type === 'image'){
+			return $cl_id;
+		}
+
+		/*
+		 * Export keeps the event, but uninstall deletes custom label definitions.
+		 * A restored image event still has the attachment ID as its display name.
+		 */
+		if($cl_type === '' && wp_attachment_is_image((int)$label_value)){
+			return $cl_id;
+		}
+
+		return '';
 	}
 	
 	function get_field($n, $label_value = '', $cl_choice = '', $sanitized_attr = ''){

@@ -71,6 +71,11 @@ class preview{
 		}
 		
 		$calendar_id = event_store::current_calendar_id();
+		$resolved = $this->resolve_event_store($event_key, $calendar_id);
+		if(is_wp_error($resolved) || $this->is_event_locked($resolved['store_object'], $event_key) || $this->is_event_hidden($resolved['store_object'], $event_key)){
+			return $attrs;
+		}
+		
 		$attrs .= ' data-rsc-ve-key="'.esc_attr($event_key).'"';
 		$attrs .= ' data-rsc-ve-calendar="'.esc_attr((string)$calendar_id).'"';
 		
@@ -93,8 +98,7 @@ class preview{
 			return;
 		}
 		
-		wp_enqueue_style(SMJP_RSC_.'css', SMJP_RSC_ASSETS_URL.'/rsc.css', array(), SMJP_RSC_VERSION);
-		wp_enqueue_script(SMJP_RSC_.'js', SMJP_RSC_ASSETS_URL.'/rsc.js', array('jquery'), SMJP_RSC_VERSION, true);
+		smjp_rsc_enqueue_calendar_assets();
 		
 		if(!smjp_rsc_current_user_can('edit', 've')){
 			return;
@@ -147,6 +151,15 @@ class preview{
 			wp_send_json_error($label->get_error_message());
 		}
 		
+		/*
+		 * The lock and hidden checks in read_event_request() used this request's cache.
+		 * Reload so a lock or hide saved by another request is seen before writing.
+		 */
+		$fresh = $this->reload_writable_event($event);
+		if(is_wp_error($fresh)){
+			wp_send_json_error($fresh->get_error_message());
+		}
+		
 		$writer = ('calendar' === $event['store'])
 			? event_writer::for_calendar($event['calendar_id'])
 			: new event_writer(event_store::global_store());
@@ -190,10 +203,12 @@ class preview{
 			return new \WP_Error('cap', esc_html__('Sorry, you are not allowed to access this page.', 'really-simple-calendar'));
 		}
 		
-		$locks = $resolved['store_object']->get_field(SMJP_RS_CALENDAR.'_event_lock');
-		$locked = is_array($locks) && !empty($locks[$key]);
-		if($locked && !smjp_rsc_current_user_can('full') && !($calendar_id && smjp_rsc_current_user_can('full', 'mc'))){
+		if($this->is_event_locked($resolved['store_object'], $key)){
 			return new \WP_Error('lock', esc_html__('Sorry, you are not allowed to access this page.', 'really-simple-calendar'));
+		}
+		
+		if($this->is_event_hidden($resolved['store_object'], $key)){
+			return new \WP_Error('hidden', esc_html__('Sorry, you are not allowed to access this page.', 'really-simple-calendar'));
 		}
 		
 		$labels = $resolved['store_object']->get_field(SMJP_RS_CALENDAR.'_event_label');
@@ -204,6 +219,59 @@ class preview{
 		$resolved['label'] = $label;
 		
 		return $resolved;
+	}
+	
+	/*
+	 * A locked event stays locked in the Visual Editor, including for the user who locked it.
+	 */
+	private function is_event_locked($store, $key){
+		$locks = $store->get_field(SMJP_RS_CALENDAR.'_event_lock');
+		
+		return is_array($locks) && !empty($locks[$key]);
+	}
+	
+	/*
+	 * Event settings store calendar visibility in smjp_rs_calendar_event_visible.
+	 * The control is the rsc-col-visible button, not a checkbox.
+	 * Value 0 hides the event from the calendar. Unset or any other value shows it.
+	 */
+	private function is_event_hidden($store, $key){
+		$visibles = $store->get_field(SMJP_RS_CALENDAR.'_event_visible');
+		
+		return is_array($visibles) && isset($visibles[$key]) && (string)$visibles[$key] === '0';
+	}
+	
+	/*
+	 * Drop the request cache and refuse the write when the event is gone, locked, or hidden.
+	 * reload() clears the store cache only. WordPress can still return the
+	 * post meta values loaded earlier in this request, so clear that cache too.
+	 * clean_post_cache() returns without clearing meta when the post is already
+	 * gone, so delete the post_meta cache by ID first.
+	 */
+	private function reload_writable_event($event){
+		$posts = $event['store_object']->load();
+		if(isset($posts['posts'][$event['key']])){
+			$post_id = (int)$posts['posts'][$event['key']];
+			wp_cache_delete($post_id, 'post_meta');
+			clean_post_cache($post_id);
+		}
+		
+		$event['store_object']->reload();
+		
+		$posts = $event['store_object']->load();
+		if(!isset($posts['posts'][$event['key']])){
+			return new \WP_Error('missing', esc_html__('The display name could not be saved.', 'really-simple-calendar'));
+		}
+		
+		if($this->is_event_locked($event['store_object'], $event['key'])){
+			return new \WP_Error('lock', esc_html__('Sorry, you are not allowed to access this page.', 'really-simple-calendar'));
+		}
+		
+		if($this->is_event_hidden($event['store_object'], $event['key'])){
+			return new \WP_Error('hidden', esc_html__('Sorry, you are not allowed to access this page.', 'really-simple-calendar'));
+		}
+		
+		return $event;
 	}
 	
 	private function resolve_event_store($key, $calendar_id){
@@ -364,6 +432,10 @@ class preview{
 		
 		$value = nl2br($label);
 		$value = apply_filters('smjp_rsc_render_event_label', $value, $key);
+		$image_html = smjp_rsc_image_label_html_if_unresolved($value, $label, $key);
+		if($image_html !== ''){
+			$value = $image_html;
+		}
 		
 		$allowed = wp_kses_allowed_html('post');
 		$allowed['img'] = array(

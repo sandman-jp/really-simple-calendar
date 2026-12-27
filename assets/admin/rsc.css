@@ -91,6 +91,14 @@
 		opacity: .5;
 	}
 
+	.rsc-event-input-restricted label {
+		opacity: .5;
+	}
+
+	.rsc-event-unit-repeat.rsc-event-input-restricted .rsc-event-exclude-list {
+		opacity: .5;
+	}
+
 	.rsc-calendar-style-main[readonly] {
 		pointer-events: auto;
 	}
@@ -596,12 +604,6 @@
 	}
 }
 
-.rsc-event-upper .rsc-event-custom-label {
-	@media screen and (max-width: 1024px) {
-		width: 100%;
-	}
-}
-
 .rsc-event-upper label {
 	@media screen and (max-width: 1024px) {
 		min-height: 30px;
@@ -609,7 +611,6 @@
 	}
 }
 
-.rsc-event-custom-label-select,
 .rsc-event-label input[type="text"] {
 	@media screen and (max-width: 1024px) {
 		width: 100%;

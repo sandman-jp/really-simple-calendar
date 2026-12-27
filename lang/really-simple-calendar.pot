@@ -138,6 +138,9 @@ msgid "Radio Button"
 msgstr ""
 
 #: extensions/custom-label/fields/select.php:18
+msgid "Dropdown"
+msgstr ""
+
 #: includes/admin/parts/panel/shortcode.php:27
 msgid "Select"
 msgstr ""
@@ -209,6 +212,14 @@ msgstr ""
 #: extensions/multi-calendar/admin/mc-setting.php:423
 #: includes/admin/panels/view.php:282
 msgid "Hide"
+msgstr ""
+
+#: extensions/multi-calendar/admin/mc-setting.php:448
+msgid "General Settings"
+msgstr ""
+
+#: extensions/multi-calendar/admin/part-style.php:6
+msgid "For this post"
 msgstr ""
 
 #: extensions/multi-calendar/multi-calendar.php:64
@@ -526,7 +537,7 @@ msgid "Edit"
 msgstr ""
 
 #: includes/admin/panels/config.php:124
-msgid "Manage"
+msgid "Settings"
 msgstr ""
 
 #: includes/admin/panels/contact.php:22

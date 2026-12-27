@@ -70,8 +70,17 @@ class custom_label extends smjp_rsc\extension {
 			return;
 		}
 		wp_enqueue_media();
-		wp_enqueue_style('rsc-cl-admin', SMJP_RSC_CL_URL.'/assets/custom-label.css', array(), SMJP_RSC_VERSION);
-		wp_enqueue_script('rsc-cl-admin', SMJP_RSC_CL_URL.'/assets/custom-label.js', array('jquery'), SMJP_RSC_VERSION, true);
+		wp_enqueue_style('rsc-cl-admin', SMJP_RSC_CL_URL.'/assets/custom-label.css', array(SMJP_RSC_.'admin'), SMJP_RSC_VERSION);
+		wp_enqueue_script(
+			'rsc-cl-admin',
+			SMJP_RSC_CL_URL.'/assets/custom-label.js',
+			array('jquery', SMJP_RSC_.'admin-event'),
+			SMJP_RSC_VERSION,
+			array(
+				'strategy' => 'defer',
+				'in_footer' => true,
+			)
+		);
 	}
 }
 endif;

@@ -6,6 +6,20 @@
 	display: block;
 }
 
+/* Common events start hidden. The checkbox script shows them again when cleared. */
+.rsc-table-list tr[disabled] {
+	display: none;
+}
+
+.rsc-calendar-style-area .rsc-calendar-style-caption {
+	display: block;
+	margin: 0 0 6px;
+	font-weight: 600;
+}
+.rsc-calendar-style-area .rsc-calendar-style-caption-post {
+	margin-top: 14px;
+}
+
 /* The relocated Publish box sits directly under the calendar title. */
 #post-body-content #submitdiv {
 	margin: 12px 0 16px;
@@ -38,7 +52,8 @@
 }
 
 @media only screen and (min-width: 851px){
-	#poststuff #post-body.columns-2.smjp-rsc-mc-no-side {
+	#poststuff #post-body.columns-2.smjp-rsc-mc-no-side,
+	#poststuff #post-body.columns-2:not(:has(#postbox-container-1 .postbox)) {
 		margin-right: 0;
 	}
 	#postbox-container-1:not(:has(.postbox)) {

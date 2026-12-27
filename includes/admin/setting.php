@@ -23,7 +23,6 @@ class setting{
 	function __construct(){
 		
 		add_action('admin_init', array($this, 'init'));
-		// add_action('admin_head', array($this, 'admin_head'));
 	}
 	
 	function init(){
@@ -55,7 +54,6 @@ class setting{
 			return;
 		}
 		
-		// $this->set_panels();
 		$this->panel = $this->get_panel($panel_name);
 		if(empty($this->panel)){
 			$this->_error_message = __('Can\'t to find your requested panel.', 'really-simple-calendar');

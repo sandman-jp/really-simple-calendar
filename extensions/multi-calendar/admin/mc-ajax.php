@@ -80,7 +80,6 @@ class mc_ajax{
 				
 				$params['has_style'] = 1;
 				$this->params = $params;
-				// add_filter('smjp_rsc_merge_calendar_params', array($this, 'merge_calendar_params'), 11);
 				
 				$style = isset($params[SMJP_RS_CALENDAR.'_style']) ? $params[SMJP_RS_CALENDAR.'_style'] : '';
 				$style_post = isset($params[SMJP_RS_CALENDAR.'_style_post']) ? $params[SMJP_RS_CALENDAR.'_style_post'] : '';

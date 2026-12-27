@@ -246,8 +246,6 @@ class widget extends \WP_Widget{
 	// Updating widget replacing old instances with new
 	function update( $new_instance, $old_instance ) {
 		
-		// $this->_locked
-		
 		$instance = array();
 		
 		$fields = array(

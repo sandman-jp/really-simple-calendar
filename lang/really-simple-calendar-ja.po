@@ -137,6 +137,9 @@ msgid "Radio Button"
 msgstr "ラジオボタン"
 
 #: extensions/custom-label/fields/select.php:18
+msgid "Dropdown"
+msgstr "プルダウン"
+
 #: includes/admin/parts/panel/shortcode.php:27
 msgid "Select"
 msgstr "選択"
@@ -209,6 +212,14 @@ msgstr "表示"
 #: includes/admin/panels/view.php:282
 msgid "Hide"
 msgstr "非表示"
+
+#: extensions/multi-calendar/admin/mc-setting.php:448
+msgid "General Settings"
+msgstr "一般設定"
+
+#: extensions/multi-calendar/admin/part-style.php:6
+msgid "For this post"
+msgstr "この記事用"
 
 #: extensions/multi-calendar/multi-calendar.php:64
 msgid "RS Multi Calendars"
@@ -530,8 +541,8 @@ msgid "Edit"
 msgstr "編集"
 
 #: includes/admin/panels/config.php:124
-msgid "Manage"
-msgstr "管理"
+msgid "Settings"
+msgstr "設定"
 
 #: includes/admin/panels/contact.php:22
 msgid "Contact"

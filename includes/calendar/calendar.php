@@ -37,12 +37,8 @@ class calendar {
 	}
 	
 	function enqueue_scripts() {
-		wp_enqueue_style(SMJP_RSC_.'css', SMJP_RSC_ASSETS_URL.'/rsc.css', array(), SMJP_RSC_VERSION);
-		
-		$style = smjp_rsc_get_style();
-		wp_add_inline_style(SMJP_RSC_.'css', $style);
-		
-		wp_enqueue_script(SMJP_RSC_.'js', SMJP_RSC_ASSETS_URL.'/rsc.js', array('jquery'), SMJP_RSC_VERSION, true);
+		smjp_rsc_enqueue_calendar_assets();
+		wp_add_inline_style(SMJP_RSC_.'css', smjp_rsc_get_style());
 	}
 	
 	function get_view($args=array()){

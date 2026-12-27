@@ -49,34 +49,20 @@ class admin{
 	
 	function admin_enqueue_scripts() {
 		
-		
-		// wp_enqueue_script( 'jquery-ui-tabs' );
-		
 		if(!smjp_rsc_is_plugin_screen()){
 			return;
 		}
 		
-		// wp_register_style('jquery-ui', '//code.jquery.com/ui/1.14.1/themes/base/jquery-ui.css');
-		// wp_enqueue_style( 'jquery-ui' );
-		// 
-		wp_enqueue_style(SMJP_RSC_.'css', SMJP_RSC_ASSETS_URL.'/rsc.css', array(), SMJP_RSC_VERSION);
+		smjp_rsc_enqueue_calendar_assets(array(
+			'strategy' => 'defer',
+			'in_footer' => true,
+		));
 		
 		$style = smjp_rsc_get_style();
 		
 		wp_add_inline_style(SMJP_RSC_.'css', $style);
 		
 		wp_enqueue_style(SMJP_RSC_.'admin', SMJP_RSC_ASSETS_URL.'/admin/rsc.css', array(), SMJP_RSC_VERSION);
-		
-		wp_enqueue_script(
-			SMJP_RSC_.'js',
-			SMJP_RSC_ASSETS_URL.'/rsc.js',
-			array('jquery'),
-			SMJP_RSC_VERSION,
-			array(
-				'strategy' => 'defer',
-				'in_footer' => true,
-			),
-		);
 		
 		wp_enqueue_script(
 			SMJP_RSC_.'admin', 
@@ -91,7 +77,7 @@ class admin{
 		wp_enqueue_script(
 			SMJP_RSC_.'admin-event', 
 			SMJP_RSC_ASSETS_URL.'/admin/event.js', 
-			array(), 
+			array('jquery', SMJP_RSC_.'admin'), 
 			SMJP_RSC_VERSION, 
 			array(
 				'strategy' => 'defer',
@@ -101,17 +87,13 @@ class admin{
 		wp_enqueue_script(
 			SMJP_RSC_.'admin-shortcode', 
 			SMJP_RSC_ASSETS_URL.'/admin/shortcode.js', 
-			array(), 
+			array('jquery', SMJP_RSC_.'admin'), 
 			SMJP_RSC_VERSION, 
 			array(
 				'strategy' => 'defer',
 				'in_footer' => true,
 			),
 		);
-		/*
-		wp_register_script(SMJP_RSC_.'admin-header');
-		wp_enqueue_script(SMJP_RSC_.'admin-header');
-		*/
 		//for localize text
 		wp_localize_script(
 			SMJP_RSC_.'admin',

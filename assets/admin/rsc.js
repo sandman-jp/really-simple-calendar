@@ -1,3 +1,4 @@
+(function($){
 function reloadCalendar(old_form, action='smjp_rsc_get_calendar'){
 			
 	let new_form = [];
@@ -73,11 +74,9 @@ function reloadCalendar(old_form, action='smjp_rsc_get_calendar'){
 }
 
 function toggleReadonly(e){
-	const $ = jQuery;
-	
-	$td = $(this).parents('tr').find('td');
-	$parent = $(this).parents('td');
-	if($parent){
+	let $td = $(this).parents('tr').find('td');
+	let $parent = $(this).parents('td');
+	if($parent.length){
 		$td = $td.not($parent.get(0));
 	}
 	
@@ -97,11 +96,6 @@ function toggleReadonly(e){
 	
 	var $target = $('input, button, select, textarea, .rsc-event-exclude-list', $td);
 	
-	// On a calendar post, the general stylesheet stays read-only.
-	if($('.rsc-calendar-style-post', $td).length){
-		$target = $target.not('.rsc-calendar-style-main');
-	}
-	
 	if($(this).prop('checked')){
 		$target.attr('readonly', true);
 	}else{
@@ -109,7 +103,10 @@ function toggleReadonly(e){
 	}
 }
 
-jQuery(function($){
+	SMJP_RSC.reloadCalendar = reloadCalendar;
+	SMJP_RSC.toggleReadonly = toggleReadonly;
+
+	$(function(){
 	
 	$('.rsc-reload-button').click(function(e){
 		e.preventDefault();
@@ -316,4 +313,5 @@ jQuery(function($){
 		}
 	});
 	
-});
+	});
+})(jQuery);
