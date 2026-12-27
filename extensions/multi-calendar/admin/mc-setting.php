@@ -100,6 +100,7 @@ class mc_setting extends smjp_rsc\Admin\setting{
 		add_filter('smjp_rsc_get_panel_fields', array($this, 'add_post_style_field'));
 		add_filter('smjp_rsc_option_fields', array($this, 'add_post_style_field'));
 		add_filter('smjp_rsc_before_style_text', array($this, 'locking_main_style_text'));
+		add_action('smjp_rsc_before_style_textarea', array($this, 'echo_main_style_label'));
 		add_action('smjp_rsc_after_style_text', array($this, 'append_style_text'));
 		
 		add_action('smjp_rsc_after_view_settings_fields', array($this, 'echo_view_common_events_field'));
@@ -110,8 +111,17 @@ class mc_setting extends smjp_rsc\Admin\setting{
 		if(!$this->_is_rsc_post){
 			return;
 		}
-		wp_enqueue_style('rsc-mc-admin', SMJP_RSC_MC_URL.'/assets/rsc-mc.css', array(), SMJP_RSC_VERSION);
-		wp_enqueue_script('rsc-mc-admin', SMJP_RSC_MC_URL.'/assets/rsc-mc.js', array('jquery'), SMJP_RSC_VERSION, true);
+		wp_enqueue_style('rsc-mc-admin', SMJP_RSC_MC_URL.'/assets/rsc-mc.css', array(SMJP_RSC_.'admin'), SMJP_RSC_VERSION);
+		wp_enqueue_script(
+			'rsc-mc-admin',
+			SMJP_RSC_MC_URL.'/assets/rsc-mc.js',
+			array('jquery', SMJP_RSC_.'admin', SMJP_RSC_.'admin-event'),
+			SMJP_RSC_VERSION,
+			array(
+				'strategy' => 'defer',
+				'in_footer' => true,
+			)
+		);
 	}
 	
 	function in_footer_scripts(){
@@ -432,6 +442,11 @@ class mc_setting extends smjp_rsc\Admin\setting{
 	function locking_main_style_text($is_locked_style){
 		$this->is_style_lock = $is_locked_style;
 		return 1;
+	}
+	function echo_main_style_label(){
+		?>
+		<label class="rsc-calendar-style-caption" for="rsc-calendar-style"><?php esc_html_e('General Settings', 'really-simple-calendar'); ?></label>
+		<?php
 	}
 	function append_style_text($settings){
 		$lock_mode = 0;

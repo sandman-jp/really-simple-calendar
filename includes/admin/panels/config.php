@@ -121,7 +121,7 @@ class config extends panel{
 					$cap_types = array(
 						'read' => __('Read', 'really-simple-calendar'),
 						'edit' => __('Edit', 'really-simple-calendar'),
-						'manage' => __('Manage', 'really-simple-calendar'),
+						'manage' => __('Settings', 'really-simple-calendar'),
 					);
 					$cap_types = apply_filters('smjp_rsc_get_capability_types', $cap_types, $kk);
 					unset($cap_types['full']);

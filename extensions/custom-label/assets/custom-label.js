@@ -38,13 +38,6 @@ jQuery(function($){
 	
 	function smjp_rsc_cl_select_image(e){
 		e.preventDefault();
-		/*
-		if (cl_uploader) {
-			cl_uploader.open();
-			return;
-		}
-		*/
-		
 		cl_uploader = wp.media({
 			title: "画像を選択してください",
 			library: {
@@ -56,7 +49,6 @@ jQuery(function($){
 			multiple: false
 		});
 		
-		// var id = $(this).data('event-id');
 		var id = $(this).closest('tr[data-time]').data('time');
 		
 		cl_uploader.on("select", function() {
@@ -67,12 +59,6 @@ jQuery(function($){
 				$('input[name="smjp_rs_calendar_event_label['+id+']"]').val(file.id);
 				$('#rsc-event-custom-label-image-'+id).attr('src', url);
 				$('#rsc-event-custom-label-image-'+id).parent().addClass('has-image');
-				/*
-				$("input:text[name=<?php echo $name; ?>]").val("");
-				$("#<?php echo $name; ?>_thumbnail").empty();
-				$("input:text[name=<?php echo $name; ?>]").val(file.attributes.sizes.full.url);
-				$("#<?php echo $name; ?>_thumbnail").append('<img src="'+file.attributes.sizes.full.url+'" />');
-				*/
 			});
 			
 		});

@@ -63,7 +63,7 @@ jQuery(function($){
 		
 		if($('#rsc-shortcode-attr-'+key).length){
 			$('#rsc-shortcode-attr-'+key).show();
-			val = $('#rsc-shortcode-attr-'+key).val();
+			let val = $('#rsc-shortcode-attr-'+key).val();
 			
 			if($('#rsc-shortcode-attr-'+key+'-'+val).length){
 				$('#rsc-shortcode-attr-'+key+'-'+val).show();
@@ -129,7 +129,7 @@ jQuery(function($){
 		
 		code = code.replace(']', ' '+key+'="'+val+'"]');
 		//additional attr
-		$strtof_week = $('#rsc-shortcode-attr [value="start_of_week"]');
+		let $strtof_week = $('#rsc-shortcode-attr [value="start_of_week"]');
 		
 		if(key == 'type' && val == 'day'){
 			//remove start day of week

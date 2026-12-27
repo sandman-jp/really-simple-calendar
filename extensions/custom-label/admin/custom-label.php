@@ -66,8 +66,6 @@ class custom_label extends event{
 		include SMJP_RSC_CL_DIR.'/admin/part-custom-label.php';
 		$template = ob_get_clean();
 		
-		// wp_register_script(SMJP_RSC_.'admin-event');
-		
 		wp_add_inline_script(SMJP_RSC_.'admin-event', $template, 'after');
 		
 		add_filter('script_loader_tag', array($this, 'replace_script_attributes'));
@@ -108,7 +106,6 @@ class custom_label extends event{
 			<tbody class="rsc-table-body">
 				<?php 
 				$i = 0;
-				// var_dump($repeats);
 				foreach($num as $n=>$v){
 					include SMJP_RSC_CL_DIR.'/admin/part-custom-label.php';
 					$i++;

@@ -41,6 +41,18 @@ function smjp_rsc_add_days($time, $days=1){
 	return (int)$date->format('U');
 }
 
+/*
+ * Enqueue the calendar stylesheet, and the front-end script unless $script is false.
+ * $script may also be the wp_enqueue_script() $args array.
+ */
+function smjp_rsc_enqueue_calendar_assets($script=true){
+	wp_enqueue_style(SMJP_RSC_.'css', SMJP_RSC_ASSETS_URL.'/rsc.css', array(), SMJP_RSC_VERSION);
+	if($script){
+		$args = is_array($script) ? $script : true;
+		wp_enqueue_script(SMJP_RSC_.'js', SMJP_RSC_ASSETS_URL.'/rsc.js', array('jquery'), SMJP_RSC_VERSION, $args);
+	}
+}
+
 function smjp_rsc_get_style($style=false){
 	if(!$style){
 		$style = get_option(SMJP_RS_CALENDAR.'_style', smjp_rsc_get_default_style());

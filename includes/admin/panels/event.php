@@ -267,8 +267,6 @@ class event extends panel{
 		include SMJP_RSC_ADMIN_DIR_INCLUDE_PARTS.'/panel/event.php';
 		$template = ob_get_clean();
 		
-		// wp_register_script(SMJP_RSC_.'admin-event');
-		
 		wp_add_inline_script(SMJP_RSC_.'admin-event', $template, 'after');
 		
 		add_filter('script_loader_tag', array($this, 'replace_script_attributes'));

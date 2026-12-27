@@ -16,8 +16,7 @@ class block{
 	}
 	
 	function enqueue_editor_assets(){
-		wp_enqueue_style(SMJP_RSC_.'css', SMJP_RSC_ASSETS_URL.'/rsc.css', array(), SMJP_RSC_VERSION);
-		wp_enqueue_script(SMJP_RSC_.'js', SMJP_RSC_ASSETS_URL.'/rsc.js', array('jquery'), SMJP_RSC_VERSION, true);
+		smjp_rsc_enqueue_calendar_assets();
 	}
 	
 	function register(){
@@ -54,30 +53,46 @@ class block{
 	}
 	
 	function render($attributes){
-		$calendar_id = isset($attributes['calendarId']) ? absint($attributes['calendarId']) : 0;
-		$args = array();
-		
-		if($calendar_id){
-			$calendar = get_post($calendar_id);
-			if(!$calendar || $calendar->post_type !== SMJP_RS_CALENDAR){
-				return '';
-			}
-			if($calendar->post_status !== 'publish' && !current_user_can('read_post', $calendar_id)){
-				return '';
-			}
-			$args['id'] = $calendar_id;
+		$args = $this->get_calendar_args($attributes);
+		if($args === false){
+			return '';
 		}
 		
 		if(!is_admin()){
-			wp_enqueue_style(SMJP_RSC_.'css', SMJP_RSC_ASSETS_URL.'/rsc.css', array(), SMJP_RSC_VERSION);
-			wp_enqueue_script(SMJP_RSC_.'js', SMJP_RSC_ASSETS_URL.'/rsc.js', array('jquery'), SMJP_RSC_VERSION, true);
+			smjp_rsc_enqueue_calendar_assets();
 		}
 		
-		if(!(defined('REST_REQUEST') && REST_REQUEST)){
-			return SMJP_RSC()->get_calendar($args);
+		if(defined('REST_REQUEST') && REST_REQUEST){
+			return $this->render_editor_preview($args);
 		}
 		
-		// The editor preview is server-side rendered, so the event CSS has to travel with the markup.
+		return SMJP_RSC()->get_calendar($args);
+	}
+	
+	/*
+	 * Returns the get_calendar() arguments for the block, or false when the calendar cannot be shown.
+	 */
+	private function get_calendar_args($attributes){
+		$calendar_id = isset($attributes['calendarId']) ? absint($attributes['calendarId']) : 0;
+		if(!$calendar_id){
+			return array();
+		}
+		
+		$calendar = get_post($calendar_id);
+		if(!$calendar || $calendar->post_type !== SMJP_RS_CALENDAR){
+			return false;
+		}
+		if($calendar->post_status !== 'publish' && !current_user_can('read_post', $calendar_id)){
+			return false;
+		}
+		
+		return array('id' => $calendar_id);
+	}
+	
+	/*
+	 * The editor preview is server-side rendered, so the event CSS has to travel with the markup.
+	 */
+	private function render_editor_preview($args){
 		$style = '';
 		$capture = function() use (&$style){
 			$key = SMJP_RS_CALENDAR.'_style';

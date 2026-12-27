@@ -1,12 +1,160 @@
 jQuery(function($){
 	//event settings
-	$('.rsc-event-class input').change(function(e){
-		let val = $(this).val();
-		if(val != ''){
-			$(this).parents('tr').find('[type="color"]').prop('disabled', true);
-		}else{
-			$(this).parents('tr').find('[type="color"]').prop('disabled', false);
+	function eventFieldLocked($field){
+		if(!$field.length){
+			return false;
 		}
+		
+		return $field.is('[readonly], :disabled') || $field.closest('tr').is('[disabled]');
+	}
+	
+	function isEmptyListSubmit($el){
+		let name = String($el.attr('name') || '');
+		if(!$el.is('input[type="hidden"]') || String($el.val() || '') !== ''){
+			return false;
+		}
+		
+		return name.indexOf('_event_repeat') !== -1 || name.indexOf('_event_exclude') !== -1;
+	}
+	
+	function setRestrictedControls($scope, restricted, $trigger){
+		let locked = eventFieldLocked($trigger);
+		
+		$scope.find('input, select, textarea, button').each(function(){
+			let $el = $(this);
+			
+			// Editable rows still submit empty repeat/exclude placeholders when Last is empty.
+			if(restricted && !locked && isEmptyListSubmit($el)){
+				$el.prop('disabled', false);
+				return;
+			}
+			
+			if(restricted || locked){
+				$el.prop('disabled', true);
+				return;
+			}
+			
+			if(!$el.is('[readonly]')){
+				$el.prop('disabled', false);
+			}
+		});
+	}
+	
+	function resetEventRepeatDays($td){
+		$td.find('.rsc-event-unit-repeat input[type="checkbox"]').prop('checked', false);
+	}
+	
+	function syncEventColorRestriction($td){
+		let $className = $td.find('.rsc-event-class-name');
+		let $color = $td.find('.rsc-event-unit-color');
+		
+		if(!$color.length){
+			return;
+		}
+		
+		let restricted = $className.length > 0 && String($className.val() || '') !== '';
+		$color.toggleClass('rsc-event-input-restricted', restricted);
+		setRestrictedControls($color, restricted, $className);
+	}
+	
+	function emptyEventExcludeList($td){
+		$td.find('.rsc-event-exclude-list .rsc-event-exclude-value').remove();
+	}
+	
+	function resetEventRepeatUnit($td){
+		let $repeat = $td.find('.rsc-event-unit-repeat');
+		
+		if(!$repeat.length){
+			return;
+		}
+		
+		$repeat.find('input').each(function(){
+			let $input = $(this);
+			let type = String($input.attr('type') || '').toLowerCase();
+			
+			if(type === 'checkbox' || type === 'radio'){
+				$input.prop('checked', false);
+			}else if(type !== 'hidden'){
+				$input.val('');
+			}
+		});
+		
+		emptyEventExcludeList($td);
+	}
+	
+	function syncEventRepeatRestriction($td){
+		let $last = $td.find('.rsc-calendar-event-last');
+		let $repeat = $td.find('.rsc-event-unit-repeat');
+		
+		if(!$repeat.length){
+			return;
+		}
+		
+		let restricted = !$last.length || String($last.val() || '') === '';
+		let $list = $repeat.find('.rsc-event-exclude-list');
+		
+		$repeat.toggleClass('rsc-event-input-restricted', restricted);
+		setRestrictedControls($repeat, restricted, $last);
+		
+		if(restricted || eventFieldLocked($last)){
+			$list.attr('disabled', 'disabled');
+		}else if(!$list.is('[readonly]')){
+			$list.removeAttr('disabled');
+		}
+		
+		if(restricted){
+			emptyEventExcludeList($td);
+			if(!eventFieldLocked($last)){
+				resetEventRepeatDays($td);
+			}
+		}
+	}
+	
+	function syncEventRowRestrictions($row){
+		$row.find('td').each(function(){
+			let $td = $(this);
+			syncEventColorRestriction($td);
+			syncEventRepeatRestriction($td);
+			$td.find('.rsc-calendar-event-last').each(function(){
+				$(this).data('rscLastWasEmpty', String($(this).val() || '') === '');
+			});
+		});
+	}
+	
+	function syncEventListRestrictions($list){
+		$list.find('tr').each(function(){
+			syncEventRowRestrictions($(this));
+		});
+	}
+	
+	$(document).on('input change', '.rsc-event-class-name', function(){
+		syncEventColorRestriction($(this).closest('td'));
+	});
+	
+	$(document).on('input change', '.rsc-calendar-event-last', function(){
+		let $last = $(this);
+		let $td = $last.closest('td');
+		let wasEmpty = $last.data('rscLastWasEmpty');
+		let isEmpty = String($last.val() || '') === '';
+		
+		if(typeof wasEmpty === 'undefined'){
+			wasEmpty = isEmpty;
+		}
+		
+		if(wasEmpty && !isEmpty){
+			syncEventRepeatRestriction($td);
+			resetEventRepeatUnit($td);
+		}else if(isEmpty){
+			emptyEventExcludeList($td);
+			resetEventRepeatDays($td);
+		}
+		
+		$last.data('rscLastWasEmpty', isEmpty);
+		syncEventRepeatRestriction($td);
+	});
+	
+	$(document).on('change', '.rsc-lock-inputs input', function(){
+		syncEventRowRestrictions($(this).closest('tr'));
 	});
 	
 	function setEventLowerOpen($toggle, open, animate){
@@ -81,6 +229,7 @@ jQuery(function($){
 				$(this).val('');
 			});
 			$tr.find('.rsc-event-exclude-value').remove();
+			syncEventRowRestrictions($tr);
 		}
 		
 		//番号振り直し
@@ -127,10 +276,9 @@ jQuery(function($){
 			return false;
 		}
 		
-		// let time = $elm.data('time');
 		let $item = $('<span class="rsc-event-exclude-value"></span>');
 		let $list = $('tr[data-time="'+time+'"] .rsc-event-exclude-list');
-		let attr = $list.attr('disabled') ? 'disabled="disabled"' : '';
+		let attr = ($list.attr('disabled') || $list.attr('readonly')) ? 'disabled="disabled"' : '';
 		
 		let exists = false;
 		$list.find('input').each(function(){
@@ -169,6 +317,11 @@ jQuery(function($){
 		// use the row's time, so that copied rows add to their own list.
 		let time = $(this).closest('tr').attr('data-time');
 		
+		if($(this).prop('disabled')){
+			$(this).val('');
+			return;
+		}
+		
 		addExcludeDate(time, $(this).val());
 		$(this).val('');
 	}
@@ -190,6 +343,8 @@ jQuery(function($){
 		initExcludeList(rsc_event_exclude_list);
 	}
 	
+	syncEventListRestrictions($('.rsc-table-body'));
+	
 	$(document).on('click', '.rsc-col-delete', removeEventColumn);
 	
 	$(document).on('click', '.rsc-event-lower-toggle-button', function(e){
@@ -197,13 +352,12 @@ jQuery(function($){
 		setEventLowerOpen($(this), $(this).attr('aria-expanded') !== 'true', true);
 	});
 	
-	function visibleInput($tr){
-		return $tr.find('input[name*="smjp_rs_calendar_event_visible"], input[name*="smjp_rs_calendar_custom_label_visible"]').first();
+	function visibleInput($btn){
+		return $btn.siblings('input[type="hidden"]').first();
 	}
 
-	function setEventVisible($tr, visible){
-		let $input = visibleInput($tr);
-		let $btn = $tr.find('.rsc-col-visible');
+	function setEventVisible($btn, visible){
+		let $input = visibleInput($btn);
 		let $icon = $btn.find('.dashicons');
 		let label = visible ? $btn.attr('data-hide-label') : $btn.attr('data-show-label');
 		
@@ -222,9 +376,8 @@ jQuery(function($){
 			return;
 		}
 		
-		let $tr = $(this).closest('tr');
-		let visible = visibleInput($tr).val() !== '0';
-		setEventVisible($tr, !visible);
+		let visible = visibleInput($(this)).val() !== '0';
+		setEventVisible($(this), !visible);
 	});
 	
 	function filterEventList(e){
@@ -265,11 +418,9 @@ jQuery(function($){
 			if(res.success && res.data && typeof res.data.html != 'undefined'){
 				$list.html(res.data.html);
 				initExcludeList(res.data.excludes || {});
-				$list.find('.rsc-lock-inputs input').off('change').change(toggleReadonly);
+				$list.find('.rsc-lock-inputs input').off('change').change(SMJP_RSC.toggleReadonly);
+				syncEventListRestrictions($list);
 				$('#event-settings').trigger('rscFilteredEventList', [$list]);
-				if($('#rsc-hide-general-events').prop('checked')){
-					$('.rsc-table-list tr[disabled]').hide();
-				}
 			}else{
 				window.alert((res && res.data) ? res.data : (SMJP_RSC.EVENT_FILTER_FAILED || 'Filter failed'));
 			}
@@ -315,6 +466,7 @@ jQuery(function($){
 		});
 		
 		closeEventLower($copy);
+		syncEventRowRestrictions($copy);
 		
 		$('#event-settings').trigger('rscAddEventItem', [[$copy, index]]);
 		
@@ -332,7 +484,7 @@ jQuery(function($){
 		// data is array($tr, time) 
 		let $copy = data[0];
 		
-		$('.rsc-lock-inputs input', $copy).change(toggleReadonly);
+		$('.rsc-lock-inputs input', $copy).change(SMJP_RSC.toggleReadonly);
 		
 	});
 	
@@ -362,6 +514,7 @@ jQuery(function($){
 		});
 		
 		closeEventLower($new_tr);
+		syncEventRowRestrictions($new_tr);
 		revealCopiedRow($new_tr);
 	});
 });

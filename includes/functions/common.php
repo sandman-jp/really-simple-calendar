@@ -590,3 +590,122 @@ function smjp_rsc_default_setting_panel($post_id=0){
 	
 	return $first;
 }
+
+/*
+ * Custom label chosen for one event. Empty when the event uses the default text.
+ * Global selections come from get_option(); a calendar being rendered is merged in.
+ */
+function smjp_rsc_event_custom_label_id($event_key){
+	
+	$selected = get_option(SMJP_RS_CALENDAR.'_event_custom_label_selected');
+	if(!is_array($selected)){
+		$selected = array();
+	}
+	
+	$user_selected = smjp_rsc_get_option(SMJP_RS_CALENDAR.'_event_custom_label_selected');
+	if(is_array($user_selected)){
+		$selected += $user_selected;
+	}
+	
+	if(!isset($selected[$event_key])){
+		return '';
+	}
+	
+	return (string)$selected[$event_key];
+}
+
+/*
+ * Saved type of a custom label. Empty when the definition is missing.
+ */
+function smjp_rsc_custom_label_type($cl_id){
+	
+	if($cl_id === '' || $cl_id === 'simple'){
+		return '';
+	}
+	
+	$types = get_option(SMJP_RS_CALENDAR.'_custom_label_type');
+	if(!is_array($types) || !isset($types[$cl_id])){
+		return '';
+	}
+	
+	return (string)$types[$cl_id];
+}
+
+/*
+ * Attachment ID when the label is a positive integer that is an image.
+ */
+function smjp_rsc_label_attachment_image_id($label){
+	
+	if(!is_scalar($label)){
+		return 0;
+	}
+	
+	$label = (string)$label;
+	if(!preg_match('/^[1-9][0-9]*$/', $label)){
+		return 0;
+	}
+	
+	$id = (int)$label;
+	if(!wp_attachment_is_image($id)){
+		return 0;
+	}
+	
+	return $id;
+}
+
+function smjp_rsc_image_label_html($attachment_id){
+	
+	$attachment_id = (int)$attachment_id;
+	if($attachment_id <= 0){
+		return '';
+	}
+	
+	$image = wp_get_attachment_image($attachment_id, 'full');
+	if($image === ''){
+		return '';
+	}
+	
+	return '<div class="rsc-event-custom-label-image">'.$image.'</div>';
+}
+
+/*
+ * An image custom label stores the attachment ID as the display name.
+ * After plugin data is deleted, the custom label definition is gone, but the
+ * event still has the selected label and the attachment ID.
+ */
+function smjp_rsc_event_label_is_image($label, $event_key){
+	
+	if(!smjp_rsc_label_attachment_image_id($label)){
+		return false;
+	}
+	
+	$cl_id = smjp_rsc_event_custom_label_id($event_key);
+	if($cl_id === '' || $cl_id === 'simple'){
+		return false;
+	}
+	
+	$cl_type = smjp_rsc_custom_label_type($cl_id);
+	return ($cl_type === '' || $cl_type === 'image');
+}
+
+/*
+ * If rendering left the stored attachment ID unchanged, draw the image.
+ * A filter that already replaced the label, including a hidden image, is kept.
+ */
+function smjp_rsc_image_label_html_if_unresolved($rendered, $label, $event_key){
+	
+	if(!is_string($rendered) || !is_scalar($label)){
+		return '';
+	}
+	
+	$label = (string)$label;
+	if($rendered !== $label && $rendered !== nl2br($label)){
+		return '';
+	}
+	
+	if(!smjp_rsc_event_label_is_image($label, $event_key)){
+		return '';
+	}
+	
+	return smjp_rsc_image_label_html(smjp_rsc_label_attachment_image_id($label));
+}

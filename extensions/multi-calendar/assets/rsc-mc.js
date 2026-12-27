@@ -50,7 +50,16 @@ jQuery(function($){
 	}
 	
 	$('#rsc-hide-general-events').on('click change', toggleGeneralEvents);
+	$('#event-settings').on('rscFilteredEventList', toggleGeneralEvents);
 	toggleGeneralEvents();
+	
+	// On a calendar post, the shared stylesheet stays read-only after the lock is toggled.
+	$(document).on('change', '.rsc-lock-inputs input', function(){
+		let $td = $(this).closest('tr').find('td');
+		if($('.rsc-calendar-style-post', $td).length){
+			$('.rsc-calendar-style-main', $td).attr('readonly', true);
+		}
+	});
 	
 	$('.rsc-reload-button').click(function(e){
 		let old_form = $('#post').serializeArray();
@@ -63,7 +72,7 @@ jQuery(function($){
 			}
 		}
 		
-		reloadCalendar(form, 'smjp_rsc_mc_get_calendar');
+		SMJP_RSC.reloadCalendar(form, 'smjp_rsc_mc_get_calendar');
 	});
 
 })

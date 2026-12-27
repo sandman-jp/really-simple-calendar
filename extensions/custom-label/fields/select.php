@@ -15,14 +15,12 @@ class select extends smjp_rsc_cl\field {
 	public $has_choice = true;
 	
 	function __construct(){
-		$this->name = esc_html__('Select', 'really-simple-calendar');
+		$this->name = esc_html__('Dropdown', 'really-simple-calendar');
 		$this->type = 'select';
 	}
 	
 	function get_field($n, $label_value = '', $cl_choice = '', $sanitized_attr = ''){
 		ob_start();
-		
-		// $choice = 
 		?>
 		<label><?php esc_html_e('Label', 'really-simple-calendar'); ?><span class="dashicons dashicons-editor-help" title="<?php esc_html_e('This is the name which will appear on pages.', 'really-simple-calendar'); ?>"></span> : </label>
 		<?php 

@@ -281,6 +281,10 @@ class event extends setting{
 			
 			$value = nl2br($label);
 			$value = apply_filters('smjp_rsc_render_event_label', $value, $k);
+			$image_html = smjp_rsc_image_label_html_if_unresolved($value, $label, $k);
+			if($image_html !== ''){
+				$value = $image_html;
+			}
 			$title = apply_filters('smjp_rsc_event_label_title', $label, $k);
 			
 			$allowed = wp_kses_allowed_html('post');

@@ -5,7 +5,7 @@ Tags: calendar, events, widget, shortcode, schedule
 Requires at least: 6.7
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 0.6.4
+Stable tag: 0.6.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -22,13 +22,13 @@ On the settings screen you can:
 * Choose Monthly, Weekly, or Daily view, the start point, the display period, and the first day of the week.
 * Edit the calendar CSS.
 * Lock a view setting so shortcodes and widgets cannot override it.
-* Give each user role Read, Edit, or Manage access.
+* Give each user role Read, Edit, or Settings access.
 
 An administrator can enable these bundled extensions from Configuration:
 
-* Multi Calendar adds the RS Multi Calendars menu. Each calendar is a separate post with its own events and settings. Display it with `[rsc id="POST_ID"]`.
-* Custom Label adds field types for the event display name: Text Field, Text Area, Radio Button, Select, Email Field, and Image File.
-* Visual Editor adds the Really Simple Calendar block. In the block editor, a user with the required access can open an event on the calendar and change its display name.
+* Multi Calendar adds the RS Multi Calendars menu. Each calendar is a separate post with its own events and settings. Display it with `[rsc id="POST_ID"]`. On that calendar's Style Sheet panel, General Settings is the shared CSS and For this post is the CSS for that calendar.
+* Custom Label adds field types for the event display name: Text Field, Text Area, Radio Button, Dropdown, Email Field, and Image File.
+* Visual Editor adds the Really Simple Calendar block. In the block editor, a user with the required access can open an event on the calendar and change its display name. A locked event cannot have its display name changed there, including by the user who locked it. An event hidden from the calendar cannot have its display name changed there either.
 
 Common events are the events saved on the main Really Simple Calendar settings screen. The main calendar always shows them. When Multi Calendar is enabled, each extra calendar can show or hide those common events.
 
@@ -48,7 +48,7 @@ Common events are the events saved on the main Really Simple Calendar settings s
 
 = Where do I change the calendar settings? =
 
-Open **Really Simple Calendar** in the admin menu. Use the tabs on that page. **Configuration** appears only for administrators. **Custom Label** appears only when that extension is enabled and your role has Manage access for it.
+Open **Really Simple Calendar** in the admin menu. Use the tabs on that page. **Configuration** appears only for administrators. **Custom Label** appears only when that extension is enabled and your role has Settings access for it.
 
 = I changed the preview, but the public calendar did not change. Why? =
 
@@ -56,7 +56,7 @@ Open **Really Simple Calendar** in the admin menu. Use the tabs on that page. **
 
 = Why can I not change a setting? =
 
-An administrator can lock Calendar Type, Start From, Display Period, Start day of week, Show common events, the style sheet, and individual events. A locked setting cannot be changed by other users, and a shortcode or widget cannot override a locked view setting.
+An administrator can lock Calendar Type, Start From, Display Period, Start day of week, Show common events, the style sheet, and individual events. A locked setting cannot be changed by other users, and a shortcode or widget cannot override a locked view setting. A locked event also cannot have its display name changed in the Visual Editor, including by the user who locked it. An event hidden from the calendar cannot have its display name changed there either.
 
 = The calendar does not appear on the site. What should I check? =
 
@@ -77,6 +77,15 @@ When you delete the plugin from the Plugins screen in the browser, WordPress ask
 
 == Changelog ==
 
+= 0.6.5 =
+
+* The highest assignable capability is now labeled Settings.
+* The Custom Label field type Select is now labeled Dropdown.
+* On a Multi Calendar post, Style Sheet labels the shared CSS General Settings and that calendar's CSS For this post.
+* Locked, hidden, or deleted events cannot have their display names changed in the Visual Editor.
+* Source code was reviewed and refactored.
+* Other bug fixes.
+
 = 0.6.4 =
 
 * Fix: event styles were not applied to the calendar in the block editor.
@@ -95,6 +104,10 @@ When you delete the plugin from the Plugins screen in the browser, WordPress ask
 * Uninstall asks whether to delete plugin data.
 
 == Upgrade Notice ==
+
+= 0.6.5 =
+
+The capability label Manage is now Settings, the Custom Label type Select is now Dropdown, and locked, hidden, or deleted events cannot have their display names changed in the Visual Editor.
 
 = 0.6.3 =
 
