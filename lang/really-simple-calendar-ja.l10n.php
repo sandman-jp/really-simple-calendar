@@ -67,6 +67,9 @@ return array (
     'Saving…' => '保存しています…',
     'Saved.' => '保存しました。',
     'Select an image' => '画像を選択してください',
+    'Where should this change be applied?' => '変更の適用範囲を選んでください。',
+    'This event only' => 'この予定のみ',
+    'All events' => 'すべての予定',
     'Really Simple Calendar Events' => 'Really Simple Calendar Events',
     'Really Simple Calendar Event' => 'Really Simple Calendar Event',
     'Very Simple Single Calendar' => 'とてもシンプルなシングルカレンダー',
@@ -163,5 +166,7 @@ return array (
     'Publish' => '公開',
     'Save Draft' => '下書き保存',
     'Very Simple Calendar for multiple purpose.' => '必要最低限のカレンダーです。',
+    'Please enter a display name for the event.' => 'イベントの表示名を入力してください。',
+    'Please select an image for the event display name.' => 'イベントの表示名に使う画像を選択してください。',
   ),
 );

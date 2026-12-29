@@ -41,8 +41,8 @@ class textarea extends smjp_rsc_cl\field {
 	
 	function sanitize_ve_label($raw, $cl_choice = ''){
 		$label = sanitize_textarea_field(is_string($raw) ? $raw : '');
-		if($label === ''){
-			return $this->ve_save_error();
+		if($this->ve_is_blank($label)){
+			return $this->ve_empty_error();
 		}
 		
 		return $label;

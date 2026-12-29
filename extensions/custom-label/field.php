@@ -47,8 +47,8 @@ abstract class field {
 	 */
 	function sanitize_ve_label($raw, $cl_choice = ''){
 		$label = sanitize_text_field(is_string($raw) ? $raw : '');
-		if($label === ''){
-			return $this->ve_save_error();
+		if($this->ve_is_blank($label)){
+			return $this->ve_empty_error();
 		}
 		
 		return $label;
@@ -56,6 +56,14 @@ abstract class field {
 	
 	protected function ve_save_error(){
 		return new \WP_Error('label', esc_html__('The display name could not be saved.', 'really-simple-calendar'));
+	}
+	
+	protected function ve_is_blank($label){
+		return \sandmanjp\ReallySimpleCalendar\Application\SaveEvents::is_blank_label($label);
+	}
+	
+	protected function ve_empty_error(){
+		return new \WP_Error('empty_label', esc_html(\sandmanjp\ReallySimpleCalendar\Application\SaveEvents::label_error_message('empty_label')));
 	}
 	
 	/*
@@ -86,6 +94,9 @@ abstract class field {
 	protected function sanitize_ve_choice($raw, $cl_choice){
 		$label = sanitize_text_field(is_string($raw) ? $raw : '');
 		$choices = $this->ve_choices($cl_choice);
+		if(!empty($choices) && $this->ve_is_blank($label)){
+			return $this->ve_empty_error();
+		}
 		if($label === '' || empty($choices) || !isset($choices[$label])){
 			return $this->ve_save_error();
 		}

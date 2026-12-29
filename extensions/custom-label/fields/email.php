@@ -42,6 +42,9 @@ class email extends smjp_rsc_cl\field {
 	}
 	
 	function sanitize_ve_label($raw, $cl_choice = ''){
+		if($this->ve_is_blank($raw)){
+			return $this->ve_empty_error();
+		}
 		$label = sanitize_email(is_string($raw) ? $raw : '');
 		if($label === ''){
 			return $this->ve_save_error();

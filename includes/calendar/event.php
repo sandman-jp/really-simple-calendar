@@ -285,7 +285,7 @@ class event extends setting{
 			if($image_html !== ''){
 				$value = $image_html;
 			}
-			$title = apply_filters('smjp_rsc_event_label_title', $label, $k);
+			$title = smjp_rsc_get_event_label_title($label, $k);
 			
 			$allowed = wp_kses_allowed_html('post');
 			$allowed = array_merge($allowed, array(

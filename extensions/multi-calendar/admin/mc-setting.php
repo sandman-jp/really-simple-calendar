@@ -18,6 +18,7 @@ class mc_setting extends smjp_rsc\Admin\setting{
 	
 	private $_settings = array();
 	private $_post_data = array();
+	private $_label_error = '';
 	
 	public $panel = null;
 	
@@ -370,9 +371,16 @@ class mc_setting extends smjp_rsc\Admin\setting{
 					}
 					// 項目が送られていないときは今の値を残す。未設定は表示。
 					
-					$panels = SMJP_RSC_ADMIN()->get_panels();
-					foreach($panels as $p){
-						$p->save($settings, $this->_post_data);
+					$valid = smjp_rsc\Application\SaveEvents::validate_labels($this->_post_data, $post_id);
+					if(is_wp_error($valid)){
+						$this->_label_error = $valid->get_error_code();
+						add_filter('redirect_post_location', array($this, 'append_label_error'));
+					}else{
+						$this->_post_data = $valid;
+						$panels = SMJP_RSC_ADMIN()->get_panels();
+						foreach($panels as $p){
+							$p->save($settings, $this->_post_data);
+						}
 					}
 				}
 				
@@ -386,6 +394,13 @@ class mc_setting extends smjp_rsc\Admin\setting{
 		if($previous_post instanceof \WP_Post){
 			setup_postdata($previous_post);
 		}
+	}
+	
+	/*
+	 * Carry a rejected display name to the edit screen after the post is saved.
+	 */
+	function append_label_error($location){
+		return add_query_arg('rsc_saved', $this->_label_error, $location);
 	}
 	
 	/*

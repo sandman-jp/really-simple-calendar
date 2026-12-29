@@ -9,6 +9,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 if(!isset($is_event_locked[$n])){
 	$is_event_locked[$n] = 0;
 }
+if(isset($labels[$n])){
+	$labels[$n] = smjp_rsc_upgrade_image_label($labels[$n], $n);
+}
 $lock_name = SMJP_RS_CALENDAR.'_event_lock['.$n.']';
 $isnt_x = !($n=='x');
 
@@ -19,7 +22,7 @@ $sanitized_attr = ob_get_clean();
 ?>
 <tr data-time="<?php echo esc_attr($n); ?>" <?php smjp_rsc_echo_lock_attr( $sanitized_attr ); ?>>
 	<?php if($num[$n]): ?>
-	<td><input type="hidden" name="<?php echo esc_attr(SMJP_RS_CALENDAR); ?>_event_number[<?php echo esc_attr($n); ?>]" value="1" <?php smjp_rsc_echo_lock_attr( $sanitized_attr ); ?>><span class="rsc-col-index"><?php echo esc_html($i); ?></span></td>
+	<td><input type="hidden" name="<?php echo esc_attr(SMJP_RS_CALENDAR); ?>_event_number[<?php echo esc_attr($n); ?>]" value="<?php echo !empty($is_placeholder) ? '' : '1'; ?>" <?php smjp_rsc_echo_lock_attr( $sanitized_attr ); ?>><span class="rsc-col-index"><?php echo esc_html($i); ?></span></td>
 	<td>
 		<?php 
 		if($isnt_x){

@@ -105,6 +105,8 @@ class admin{
 				'CALENDAR_LOAD_SUCCESS' => esc_html__('The calendar updated. <strong>Save</strong> this parameters, if you\'d like to use this preview\'s calendar.', 'really-simple-calendar'),
 				'CALENDAR_LOAD_SUCCESS_SHORTCODE' => esc_html__('The calendar updated. <strong>Copy shortcode</strong> and paste on a post, if you\'d like to use this preview\'s calendar.', 'really-simple-calendar'),
 				'EVENT_FILTER_FAILED' => esc_html__('Filtering events failed. Please try it later.', 'really-simple-calendar'),
+				'EVENT_LABEL_REQUIRED' => \sandmanjp\ReallySimpleCalendar\Application\SaveEvents::label_error_message('empty_label'),
+				'EVENT_IMAGE_REQUIRED' => \sandmanjp\ReallySimpleCalendar\Application\SaveEvents::label_error_message('empty_image'),
 			)
 		);
 

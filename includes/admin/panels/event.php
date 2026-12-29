@@ -141,15 +141,23 @@ class event extends panel{
 		$bg_colors = !empty($settings[SMJP_RS_CALENDAR.'_event_bg_color']) ? $settings[SMJP_RS_CALENDAR.'_event_bg_color'] : array($now => '#999999');
 		
 		$num = $this->get_filtered_num($settings, $search_from, $search_to, $search_order);
+		$is_placeholder = false;
 		if(empty($num)){
 			// placeholder row when there is no event yet.
 			$num = array($now => 1);
+			$is_placeholder = true;
 		}
 		
 		$exclude_map = array();
+		$hidden_images = array();
+		$customs = defined('SMJP_RSC_CL_DIR') ? smjp_rsc_get_option(SMJP_RS_CALENDAR.'_event_custom_label_selected') : array();
+		$customs = is_array($customs) ? $customs : array();
 		ob_start();
 		$i = 0;
 		foreach($num as $n=>$v){
+			if(empty($v) && isset($customs[$n]) && smjp_rsc_custom_label_type((string)$customs[$n]) === 'image'){
+				$hidden_images[] = (string)$n;
+			}
 			if(!empty($v) && !empty($excludes[$n]) && is_array($excludes[$n])){
 				$exclude_map[(string)$n] = array_values($excludes[$n]);
 			}
@@ -160,6 +168,7 @@ class event extends panel{
 		return array(
 			'html' => ob_get_clean(),
 			'excludes' => $exclude_map,
+			'images' => $hidden_images,
 		);
 	}
 	
@@ -262,6 +271,7 @@ class event extends panel{
 		
 		$n = 'x';
 		$i = 'x';
+		$is_placeholder = false;
 		
 		ob_start();
 		include SMJP_RSC_ADMIN_DIR_INCLUDE_PARTS.'/panel/event.php';
@@ -319,6 +329,7 @@ class event extends panel{
 		ob_start();
 		?>
 			var rsc_event_exclude_list = <?php echo wp_json_encode($rows['excludes']); ?>;
+			SMJP_RSC.hiddenImageEvents = <?php echo wp_json_encode($rows['images']); ?>;
 		<?php
 		$event_js = ob_get_clean();
 		wp_add_inline_script(SMJP_RSC_.'admin', $event_js, 'after');

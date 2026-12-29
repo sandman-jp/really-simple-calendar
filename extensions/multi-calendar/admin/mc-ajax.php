@@ -78,6 +78,12 @@ class mc_ajax{
 			// var_dump($params);
 			if($is_vailed_post){
 				
+				$params = \sandmanjp\ReallySimpleCalendar\Application\SaveEvents::validate_labels($params, $preview_post_id);
+				if(is_wp_error($params)){
+					wp_send_json_error(esc_html($params->get_error_message()));
+					die();
+				}
+				
 				$params['has_style'] = 1;
 				$this->params = $params;
 				

@@ -392,6 +392,25 @@ function smjp_rsc_is_plugin_screen(){
 	return (bool)apply_filters('smjp_rsc_is_plugin_screen', $is_plugin_screen, $screen);
 }
 
+/*
+ * Widgets and Customizer screens, including REST calls that those editors make.
+ */
+function smjp_rsc_is_widgets_editor(){
+	$screen = function_exists('get_current_screen') ? get_current_screen() : null;
+	if(!empty($screen) && in_array($screen->id, array('widgets', 'customize'), true)){
+		return true;
+	}
+	
+	$referer = wp_get_referer();
+	if(!$referer){
+		return false;
+	}
+	
+	$path = (string)wp_parse_url($referer, PHP_URL_PATH);
+	
+	return (bool)preg_match('#/(widgets|customize)\.php$#', $path);
+}
+
 function smjp_rsc_get_basename($key){
 	return preg_replace('/^('.SMJP_RS_CALENDAR.'_[a-z]+)?_*.*/', '$1', $key);
 }
@@ -455,6 +474,14 @@ function smjp_rsc_sanitize_value($key, $val, $parent=null){
 	
 	if(!is_null($parent)){
 		$key = $parent;
+	}
+	
+	// Image events keep one img tag, even after Custom Label is gone.
+	if(!is_array($val) && smjp_rsc_is_event_label_key($key)){
+		$image_label = smjp_rsc_sanitize_image_label($val);
+		if($image_label !== ''){
+			return $image_label;
+		}
 	}
 	
 	if(is_array($val)){
@@ -710,9 +737,166 @@ function smjp_rsc_image_label_html_if_unresolved($rendered, $label, $event_key){
 		return '';
 	}
 	
+	$image_label = smjp_rsc_sanitize_image_label($label);
+	if($image_label !== ''){
+		return '<div class="rsc-event-custom-label-image">'.$image_label.'</div>';
+	}
+	
 	if(!smjp_rsc_event_label_is_image($label, $event_key)){
 		return '';
 	}
 	
 	return smjp_rsc_image_label_html(smjp_rsc_label_attachment_image_id($label));
+}
+
+/*
+ * True for the event label field, with or without the event key suffix
+ * that the preview requests send (smjp_rs_calendar_event_label[123]).
+ */
+function smjp_rsc_is_event_label_key($key){
+	
+	if(!is_string($key)){
+		return false;
+	}
+	
+	$field = SMJP_RS_CALENDAR.'_event_label';
+	return $key === $field || preg_match('/^'.preg_quote($field, '/').'\[(\d+|x)\]$/', $key) === 1;
+}
+
+/*
+ * Read a display name that is exactly one img tag.
+ *
+ * @return array{src:string, alt:string, id:int}|null
+ */
+function smjp_rsc_parse_image_label($label){
+	
+	if(!is_string($label)){
+		return null;
+	}
+	
+	$label = trim($label);
+	if(!preg_match('/^<img\s[^<>]*>$/i', $label)){
+		return null;
+	}
+	
+	$tags = new WP_HTML_Tag_Processor($label);
+	if(!$tags->next_tag('img')){
+		return null;
+	}
+	
+	$src = $tags->get_attribute('src');
+	$src = is_string($src) ? esc_url_raw(trim($src), array('http', 'https')) : '';
+	if($src === '' || !preg_match('#^https?://#i', $src) || !wp_parse_url($src, PHP_URL_HOST)){
+		return null;
+	}
+	
+	$alt = $tags->get_attribute('alt');
+	$alt = is_string($alt) ? sanitize_text_field($alt) : '';
+	
+	$class = $tags->get_attribute('class');
+	$id = (is_string($class) && preg_match('/(?:^|\s)wp-image-([1-9][0-9]*)(?:\s|$)/', $class, $m)) ? (int)$m[1] : 0;
+	
+	return array(
+		'src' => $src,
+		'alt' => $alt,
+		'id' => $id,
+	);
+}
+
+/*
+ * Build the img tag stored as an image event's display name.
+ */
+function smjp_rsc_build_image_label($src, $alt='', $attachment_id=0){
+	
+	$src = esc_url_raw((string)$src, array('http', 'https'));
+	if($src === ''){
+		return '';
+	}
+	
+	$class = ((int)$attachment_id > 0) ? ' class="wp-image-'.(int)$attachment_id.'"' : '';
+	
+	return '<img src="'.esc_url($src).'" alt="'.esc_attr(sanitize_text_field((string)$alt)).'"'.$class.'>';
+}
+
+/*
+ * Clean img tag for a display name, or '' when the value is not one img tag.
+ */
+function smjp_rsc_sanitize_image_label($label){
+	
+	$image = smjp_rsc_parse_image_label($label);
+	if(null === $image){
+		return '';
+	}
+	
+	return smjp_rsc_build_image_label($image['src'], $image['alt'], $image['id']);
+}
+
+/*
+ * img tag for a media library image.
+ */
+function smjp_rsc_attachment_image_label($attachment_id){
+	
+	$attachment_id = smjp_rsc_label_attachment_image_id($attachment_id);
+	if(!$attachment_id){
+		return '';
+	}
+	
+	$src = wp_get_attachment_image_url($attachment_id, 'full');
+	if(!$src){
+		return '';
+	}
+	
+	$alt = get_post_meta($attachment_id, '_wp_attachment_image_alt', true);
+	
+	return smjp_rsc_build_image_label($src, is_string($alt) ? $alt : '', $attachment_id);
+}
+
+/*
+ * Media library ID of an image display name. Accepts the img tag and the
+ * plain attachment ID that older versions saved.
+ */
+function smjp_rsc_image_label_attachment_id($label){
+	
+	$image = smjp_rsc_parse_image_label($label);
+	if(null === $image){
+		return smjp_rsc_label_attachment_image_id($label);
+	}
+	
+	$id = $image['id'] ? smjp_rsc_label_attachment_image_id($image['id']) : 0;
+	if(!$id){
+		$id = smjp_rsc_label_attachment_image_id(attachment_url_to_postid($image['src']));
+	}
+	
+	return $id;
+}
+
+/*
+ * Replace an older attachment ID with its img tag while the event still
+ * points to its image custom label, so the next save keeps the image.
+ */
+function smjp_rsc_upgrade_image_label($label, $event_key){
+	
+	if(!smjp_rsc_event_label_is_image($label, $event_key)){
+		return $label;
+	}
+	
+	$image_label = smjp_rsc_attachment_image_label($label);
+	
+	return $image_label !== '' ? $image_label : $label;
+}
+
+/*
+ * Tooltip text of an event. An img tag uses its alt text.
+ */
+function smjp_rsc_get_event_label_title($label, $event_key){
+	
+	$title = apply_filters('smjp_rsc_event_label_title', $label, $event_key);
+	if($title === $label){
+		$image = smjp_rsc_parse_image_label($label);
+		if(null !== $image){
+			return $image['alt'];
+		}
+	}
+	
+	return $title;
 }

@@ -46,6 +46,8 @@ class cl_ajax{
 		$cl_type = isset($types[$cl_id]) ? $types[$cl_id] : '';
 		
 		if(empty($cl_type)){
+			$n = $id;
+			$sanitized_attr = '';
 			ob_start(); 
 			include SMJP_RSC_ADMIN_DIR_INCLUDE_PARTS.'/panel/event-label-field.php';
 			$label_field = ob_get_clean(); 
