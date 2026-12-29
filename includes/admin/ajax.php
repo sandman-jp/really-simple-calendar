@@ -73,6 +73,26 @@ class ajax{
 			add_filter('smjp_rsc_is_disabled', array($this, 'filter_events_is_disabled'), 10, 2);
 		}
 		
+		// Reveal one event hidden by the period filter.
+		$event_key = isset($_POST['event_key']) ? sanitize_text_field(wp_unslash($_POST['event_key'])) : '';
+		if($event_key !== ''){
+			$number_field = SMJP_RS_CALENDAR.'_event_number';
+			if(!preg_match('/^\d+$/', $event_key) || !isset($settings[$number_field][$event_key])){
+				wp_send_json_error(esc_html__('Filtering events failed. Please try it later.', 'really-simple-calendar'));
+				die();
+			}
+			$settings[$number_field] = array($event_key => '1');
+			$search_from = '';
+			$search_to = '';
+			if($post_id && !isset($this->_filter_global_event_keys[$event_key])){
+				$revealed = $this->_with_calendar_post($panel, $settings, $post_id);
+				remove_filter('smjp_rsc_is_disabled', array($this, 'filter_events_is_disabled'), 10);
+				$this->_filter_global_event_keys = null;
+				wp_send_json_success($revealed);
+				die();
+			}
+		}
+		
 		$rows = $panel->render_event_rows($settings, $search_from, $search_to, $search_order);
 		
 		if($post_id){
@@ -82,6 +102,22 @@ class ajax{
 		
 		wp_send_json_success($rows);
 		die();
+	}
+	
+	/*
+	 * Render a calendar's event row with that calendar as the current post,
+	 * so its custom label selection is found.
+	 */
+	private function _with_calendar_post(Panel\event $panel, $settings, $post_id){
+		global $post;
+		$previous = $post;
+		$post = get_post($post_id);
+		setup_postdata($post);
+		$rows = $panel->render_event_rows($settings, '', '', '');
+		wp_reset_postdata();
+		$post = $previous;
+		
+		return $rows;
 	}
 	
 	/*
@@ -266,6 +302,12 @@ class ajax{
 				die();
 			}
 			$params['id'] = $preview_post_id;
+		}
+		
+		$params = \sandmanjp\ReallySimpleCalendar\Application\SaveEvents::validate_labels($params, isset($params['id']) ? $params['id'] : 0);
+		if(is_wp_error($params)){
+			wp_send_json_error(esc_html($params->get_error_message()));
+			die();
 		}
 		
 		$params['has_style'] = 1;

@@ -172,6 +172,99 @@ class event_writer {
 	}
 	
 	/*
+	 * Create one event and confirm that every field was stored.
+	 * $fields is array(field name => value).
+	 * When a field cannot be stored, the new event is removed.
+	 *
+	 * return true on success.
+	 */
+	function create_event($key, $fields){
+		$cache = $this->_store->load();
+		if(isset($cache['posts'][$key])){
+			return false;
+		}
+		
+		$this->save_field(SMJP_RS_CALENDAR.'_event_number', array($key => '1'), false);
+		$cache = $this->_store->load();
+		if(!isset($cache['posts'][$key])){
+			return false;
+		}
+		$pid = (int)$cache['posts'][$key];
+		
+		foreach($fields as $field=>$value){
+			$this->save_field($field, array($key => $value), false);
+		}
+		
+		wp_cache_delete($pid, 'post_meta');
+		$stored = (string)get_post_meta($pid, event_store::KEY_META, true) === (string)$key;
+		foreach($fields as $field=>$value){
+			if(!$stored){
+				break;
+			}
+			if(event_fields::is_array_field($field)){
+				$stored = event_fields::normalize_list($field, get_post_meta($pid, $field, false)) === event_fields::normalize_list($field, $value);
+			}else{
+				$stored = event_fields::normalize_value($field, get_post_meta($pid, $field, true)) === event_fields::normalize_value($field, $value);
+			}
+		}
+		
+		if(!$stored){
+			$this->delete_event($key);
+			return false;
+		}
+		
+		return true;
+	}
+	
+	/*
+	 * Add one excluded date without rewriting the other excluded dates.
+	 *
+	 * return true when the date is stored.
+	 */
+	function add_exclude_date($key, $day){
+		$cache = $this->_store->load();
+		if(!isset($cache['posts'][$key]) || !event_fields::is_date($day)){
+			return false;
+		}
+		
+		$pid = (int)$cache['posts'][$key];
+		$field = SMJP_RS_CALENDAR.'_event_exclude';
+		$meta_id = add_post_meta($pid, $field, wp_slash($day));
+		if(!$meta_id){
+			return false;
+		}
+		
+		wp_cache_delete($pid, 'post_meta');
+		$excludes = event_fields::normalize_list($field, get_post_meta($pid, $field, false));
+		if(!in_array($day, $excludes, true)){
+			delete_metadata_by_mid('post', $meta_id);
+			return false;
+		}
+		
+		$cache['fields'][$field][$key] = $excludes;
+		$this->_store->set_cache($cache);
+		
+		return true;
+	}
+	
+	/*
+	 * Delete one event of the store.
+	 */
+	function delete_event($key){
+		$cache = $this->_store->load();
+		if(!isset($cache['posts'][$key])){
+			return;
+		}
+		
+		wp_delete_post((int)$cache['posts'][$key], true);
+		unset($cache['posts'][$key]);
+		foreach($cache['fields'] as $f=>$v){
+			unset($cache['fields'][$f][$key]);
+		}
+		$this->_store->set_cache($cache);
+	}
+	
+	/*
 	 * Delete all events of the store.
 	 */
 	function delete_all(){

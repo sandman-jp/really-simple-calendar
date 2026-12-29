@@ -31,7 +31,8 @@ class image extends smjp_rsc_cl\field {
 			return '';
 		}
 
-		if($label_value != (int)$label_value){
+		$is_tag = smjp_rsc_parse_image_label($label_value) !== null;
+		if(!$is_tag && !smjp_rsc_label_attachment_image_id($label_value)){
 			return '';
 		}
 
@@ -42,16 +43,37 @@ class image extends smjp_rsc_cl\field {
 
 		/*
 		 * Export keeps the event, but uninstall deletes custom label definitions.
-		 * A restored image event still has the attachment ID as its display name.
+		 * A restored image event still has its image as the display name.
 		 */
-		if($cl_type === '' && wp_attachment_is_image((int)$label_value)){
+		if($cl_type === ''){
 			return $cl_id;
 		}
 
 		return '';
 	}
+
+	/*
+	 * Preview URL of the image saved in a display name.
+	 */
+	private function preview_url($label_value){
+		$id = smjp_rsc_image_label_attachment_id($label_value);
+		if($id){
+			$url = wp_get_attachment_image_url($id, 'thumbnail');
+			if($url){
+				return $url;
+			}
+		}
+
+		$image = smjp_rsc_parse_image_label($label_value);
+		return null !== $image ? $image['src'] : '';
+	}
 	
 	function get_field($n, $label_value = '', $cl_choice = '', $sanitized_attr = ''){
+		$legacy = smjp_rsc_attachment_image_label($label_value);
+		if($legacy !== ''){
+			$label_value = $legacy;
+		}
+		$label_url = $this->preview_url($label_value);
 		ob_start();
 		?>
 		<label><?php esc_html_e('Label', 'really-simple-calendar'); ?><span class="dashicons dashicons-editor-help" title="<?php esc_html_e('This is the name which will appear on pages.', 'really-simple-calendar'); ?>"></span> : </label>
@@ -63,9 +85,8 @@ class image extends smjp_rsc_cl\field {
 			<?php smjp_rsc_echo_lock_attr( $sanitized_attr ); ?>
 			>
 		
-		<?php $label_url = wp_get_attachment_image_src($label_value); ?>
-		<figure class="rsc-event-custom-label-image-wrap <?php if(!empty($label_url)):?>has-image<?php endif; ?>">
-			<img id="rsc-event-custom-label-image-<?php echo esc_attr($n); ?>" <?php if(!empty($label_url)):?>src="<?php echo esc_url($label_url[0]); ?>" <?php endif; ?> alt="" class="rsc-event-custom-label-image" />
+		<figure class="rsc-event-custom-label-image-wrap <?php if($label_url !== ''):?>has-image<?php endif; ?>">
+			<img id="rsc-event-custom-label-image-<?php echo esc_attr($n); ?>" <?php if($label_url !== ''):?>src="<?php echo esc_url($label_url); ?>" <?php endif; ?> alt="" class="rsc-event-custom-label-image" />
 			<button 
 				data-event-id="<?php echo esc_attr($n); ?>" 
 				class="rsc-event-custom-label-image-remove"
@@ -80,14 +101,16 @@ class image extends smjp_rsc_cl\field {
 	}
 	
 	function get_ve_field($n, $label_value = '', $cl_choice = ''){
-		$image = $label_value !== '' ? wp_get_attachment_image_src((int)$label_value, 'thumbnail') : false;
+		$id = smjp_rsc_image_label_attachment_id($label_value);
+		$image = $id ? wp_get_attachment_image_url($id, 'thumbnail') : '';
+		$value = $id ? smjp_rsc_attachment_image_label($id) : '';
 		
 		ob_start();
 		?>
 		<span class="rsc-ve-image<?php echo $image ? ' has-image' : ''; ?>">
-			<img class="rsc-ve-image-preview" src="<?php echo $image ? esc_url($image[0]) : ''; ?>" alt="">
+			<img class="rsc-ve-image-preview" src="<?php echo $image ? esc_url($image) : ''; ?>" alt="">
 			<button type="button" class="rsc-ve-image-remove" aria-label="<?php esc_attr_e('Remove image', 'really-simple-calendar'); ?>"><span class="dashicons dashicons-dismiss"></span></button>
-			<input type="hidden" class="rsc-ve-input" value="<?php echo esc_attr($label_value); ?>">
+			<input type="hidden" class="rsc-ve-input" value="<?php echo esc_attr($value); ?>">
 		</span>
 		<button type="button" class="button rsc-ve-image-button"><?php esc_html_e('Select image', 'really-simple-calendar'); ?></button>
 		<?php
@@ -95,11 +118,17 @@ class image extends smjp_rsc_cl\field {
 	}
 	
 	function sanitize_ve_label($raw, $cl_choice = ''){
-		$label = (string)absint(is_string($raw) ? $raw : '');
-		if($label === '0'){
-			return '';
+		$raw = is_string($raw) ? $raw : '';
+		if(\sandmanjp\ReallySimpleCalendar\Application\SaveEvents::is_blank_label($raw) || $raw === '0'){
+			return new \WP_Error('empty_image', esc_html(\sandmanjp\ReallySimpleCalendar\Application\SaveEvents::label_error_message('empty_image')));
 		}
-		if(!wp_attachment_is_image((int)$label) || !current_user_can('read_post', (int)$label)){
+		$id = smjp_rsc_image_label_attachment_id($raw);
+		if(!$id || !current_user_can('read_post', $id)){
+			return $this->ve_save_error();
+		}
+		
+		$label = smjp_rsc_attachment_image_label($id);
+		if($label === ''){
 			return $this->ve_save_error();
 		}
 		
@@ -112,9 +141,14 @@ class image extends smjp_rsc_cl\field {
 			return $label_value;
 		}
 
-		// A hidden image label should not print the attachment ID on the calendar.
+		// A hidden image label should not print the image on the calendar.
 		if(smjp_rsc_cl_is_hidden($cl_id)){
 			return '';
+		}
+
+		$image_label = smjp_rsc_sanitize_image_label($label_value);
+		if($image_label !== ''){
+			return '<div class="rsc-event-custom-label-image">'.$image_label.'</div>';
 		}
 
 		$label = '<div class="rsc-event-custom-label-image">'.wp_get_attachment_image($label_value, 'full').'</div>';

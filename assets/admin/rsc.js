@@ -1,6 +1,166 @@
 (function($){
+/*
+ * Keys of events that were locked when the list was shown.
+ */
+var lockedEvents = {};
+
+function rememberLockedEvents(){
+	lockedEvents = {};
+	$('[name^="smjp_rs_calendar_event_number["]').each(function(){
+		let match = String(this.name).match(/\[(\d+)\]$/);
+		if(match && this.hasAttribute('readonly') && !this.disabled){
+			lockedEvents[match[1]] = true;
+		}
+	});
+}
+
+function eventLabelErrorNotice(message){
+	return $('<div class="error rsc-event-label-error" role="alert"></div>').append($('<p></p>').text(message));
+}
+
+function blankLabel(label){
+	return String(label || '').replace(/[\s\u3000\u00a0]+/g, '') === '';
+}
+
+/*
+ * Matches SaveEvents::row_is_started() for the starter row and a cleared last row.
+ */
+function unusedEventRow(fields){
+	if(fields.number !== ''){
+		return false;
+	}
+	for(let name of ['label', 'date', 'last', 'class', 'repeat', 'exclude']){
+		let values = [].concat(fields[name] || []);
+		if(values.some(function(v){ return !blankLabel(v); })){
+			return false;
+		}
+	}
+	let custom = fields.custom_label_selected || '';
+	if(custom !== '' && custom !== 'simple'){
+		return false;
+	}
+	let text = String(fields.text_color || '').toLowerCase();
+	let bg = String(fields.bg_color || '').toLowerCase();
+	if((text !== '' && text !== '#ffffff') || (bg !== '' && bg !== '#999999')){
+		return false;
+	}
+	if(fields.visible === '0' || (fields.lock && fields.lock !== '0')){
+		return false;
+	}
+	return true;
+}
+
+function showEventLabelError(key, message){
+	let $field = $('#event-settings tr[data-time="'+key+'"]');
+	let $image = $field.find('.rsc-event-custom-label-image-button');
+	let $target = $image.length ? $image.first() : $field.find('[name="smjp_rs_calendar_event_label['+key+']"]').first();
+	let field = $target.get(0);
+	if(!field){
+		let $notice = $('.error.rsc-event-label-error');
+		if($notice.length && typeof $notice.get(0).scrollIntoView === 'function'){
+			$notice.get(0).scrollIntoView({block: 'center'});
+		}
+		return;
+	}
+	$target.closest('.rsc-event-unit').find('.rsc-event-label-error-inline').remove();
+	$target.closest('.rsc-event-unit').append(
+		$('<p class="rsc-event-label-error rsc-event-label-error-inline" role="alert"></p>').text(message)
+	);
+	field.focus();
+	if(typeof field.scrollIntoView === 'function'){
+		field.scrollIntoView({block: 'center'});
+	}
+}
+
+/*
+ * Check that each editable event has a display name.
+ * The server repeats this check for previews and saves.
+ */
+function validateEventLabels(form, preview){
+	let keys = [];
+	let events = {};
+	
+	$('.rsc-event-label-error').remove();
+	
+	for(let i=0; i<form.length; i++){
+		let match = String(form[i].name || '').match(/^smjp_rs_calendar_event_([a-z_]+)\[(\d+)\](\[\])?$/);
+		if(!match){
+			continue;
+		}
+		let name = match[1];
+		let key = match[2];
+		events[key] = events[key] || {};
+		if(name === 'number'){
+			keys.push(key);
+		}
+		if(match[3]){
+			events[key][name] = [].concat(events[key][name] || [], String(form[i].value || ''));
+		}else{
+			events[key][name] = String(form[i].value || '');
+		}
+	}
+	
+	for(let i=0; i<keys.length; i++){
+		let key = keys[i];
+		let fields = events[key];
+		if(lockedEvents[key] && (typeof fields.lock === 'undefined' || (fields.lock !== '' && fields.lock !== '0'))){
+			continue;
+		}
+		if(unusedEventRow(fields)){
+			continue;
+		}
+		
+		let label = fields.label || '';
+		let $row = $('#event-settings tr[data-time="'+key+'"]');
+		let hidden = !$row.children('td').length;
+		let isImage = hidden
+			? (SMJP_RSC.hiddenImageEvents || []).indexOf(key) !== -1
+			: $row.find('.rsc-event-custom-label-image-button').length > 0;
+		let message = '';
+		
+		if(isImage){
+			if(!/^<img\s[^<>]*>$/i.test(label.trim()) && !/^[1-9][0-9]*$/.test(label)){
+				message = SMJP_RSC.EVENT_IMAGE_REQUIRED;
+			}
+		}else if(blankLabel(label)){
+			message = SMJP_RSC.EVENT_LABEL_REQUIRED;
+		}
+		
+		if(message === ''){
+			continue;
+		}
+		
+		let $notice = eventLabelErrorNotice(message);
+		if(preview){
+			$('#rsc-calendar-message').empty().append($notice);
+		}else{
+			$notice.insertBefore($('.rsc-general-setting > .nav-tab-wrapper').first());
+		}
+		
+		let $panel = $('#event-settings');
+		if($panel.length && !$panel.is(':visible')){
+			$('.rsc-general-setting .nav-tab[href="#event-settings"]').trigger('click');
+		}
+		
+		if(hidden && SMJP_RSC.revealEventRow){
+			SMJP_RSC.revealEventRow(key, fields).always(function(){
+				showEventLabelError(key, message);
+			});
+		}else{
+			showEventLabelError(key, message);
+		}
+		
+		return false;
+	}
+	
+	return true;
+}
+
 function reloadCalendar(old_form, action='smjp_rsc_get_calendar'){
-			
+	if(!validateEventLabels(old_form, true)){
+		return;
+	}
+	
 	let new_form = [];
 	
 	let value_arr = {};
@@ -104,12 +264,19 @@ function toggleReadonly(e){
 }
 
 	SMJP_RSC.reloadCalendar = reloadCalendar;
+	SMJP_RSC.validateEventLabels = validateEventLabels;
 	SMJP_RSC.toggleReadonly = toggleReadonly;
 
 	$(function(){
 	
 	$('.rsc-reload-button').click(function(e){
 		e.preventDefault();
+	});
+	
+	rememberLockedEvents();
+	$('#event-settings').on('rscFilteredEventList', rememberLockedEvents);
+	$(document).on('input change', '[name^="smjp_rs_calendar_event_label["], .rsc-event-custom-label-select', function(){
+		$(this).closest('tr').find('.rsc-event-label-error-inline').remove();
 	});
 	
 	
@@ -142,6 +309,11 @@ function toggleReadonly(e){
 	//view settings
 	$('.rsc-calendar-form').submit(function(e){
 		let $form = $(this);
+		
+		if($form.find('[name^="smjp_rs_calendar_event_number"]').length && !validateEventLabels($form.serializeArray(), false)){
+			e.preventDefault();
+			return false;
+		}
 		
 		// Keep large event lists under max_input_vars by posting one JSON field.
 		if($form.find('[name^="smjp_rs_calendar_event_number"]').length){

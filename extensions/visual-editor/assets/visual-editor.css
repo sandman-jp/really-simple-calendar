@@ -52,6 +52,26 @@
 	margin: 10px auto 0 auto;
 }
 
+.rsc-ve-repeat-confirm {
+	display: block;
+	margin-top: 10px;
+}
+
+.rsc-ve-repeat-confirm[hidden] {
+	display: none;
+}
+
+.rsc-ve-repeat-confirm-text {
+	display: block;
+	margin-bottom: 8px;
+}
+
+.rsc-ve-repeat-confirm .button {
+	display: block;
+	width: fit-content;
+	margin: 6px auto 0 auto;
+}
+
 .rsc-ve-editor .rsc-ve-status {
 	display: inline-block;
 	margin: 6px 0 0 6px;

@@ -224,6 +224,32 @@ jQuery(function($){
 	function finishRemoveEventColumn($list, $tr){
 		if($tr.index()){
 			$tr.remove();
+		}else if($tr.find('[name^="smjp_rs_calendar_event_number["]').length){
+			$tr.find('input').each(function(){
+				let $input = $(this);
+				let type = String($input.attr('type') || '').toLowerCase();
+				let name = String($input.attr('name') || '');
+				if($input.closest('.rsc-lock-inputs').length || name.indexOf('smjp_rs_calendar_event_visible') === 0){
+					return;
+				}
+				if(type === 'checkbox' || type === 'radio'){
+					$input.prop('checked', false);
+				}else if(type === 'color'){
+					$input.val(name.indexOf('_event_bg_color') !== -1 ? '#999999' : '#ffffff');
+				}else{
+					$input.val('');
+				}
+			});
+			$tr.find('textarea').val('');
+			$tr.find('select[name^="smjp_rs_calendar_event_label["]').prop('selectedIndex', -1);
+			$tr.find('.rsc-event-label-error-inline').remove();
+			let $visible = $tr.find('[name^="smjp_rs_calendar_event_visible["]');
+			if($visible.val() === '0'){
+				$tr.find('.rsc-col-visible').trigger('click');
+			}
+			$tr.trigger('rscClearEventItem');
+			$tr.find('.rsc-event-exclude-value').remove();
+			syncEventRowRestrictions($tr);
 		}else{
 			$tr.find('input').each(function(i){
 				$(this).val('');
@@ -417,6 +443,7 @@ jQuery(function($){
 		}).then(function(res){
 			if(res.success && res.data && typeof res.data.html != 'undefined'){
 				$list.html(res.data.html);
+				SMJP_RSC.hiddenImageEvents = res.data.images || [];
 				initExcludeList(res.data.excludes || {});
 				$list.find('.rsc-lock-inputs input').off('change').change(SMJP_RSC.toggleReadonly);
 				syncEventListRestrictions($list);
@@ -432,6 +459,66 @@ jQuery(function($){
 	}
 	
 	$(document).on('click', '.rsc-event-filter-button', filterEventList);
+	
+	// Show one event hidden by the period filter without reloading the other rows.
+	SMJP_RSC.revealEventRow = function(key, fields){
+		let $list = $('#event-settings .rsc-table-body');
+		let $stash = $list.children('tr[data-time="'+key+'"]');
+		let deferred = $.Deferred();
+		if(!$stash.length){
+			return deferred.reject().promise();
+		}
+		
+		$.ajax({
+			url: ajaxurl,
+			type: 'post',
+			dataType: 'json',
+			data: {
+				action: (typeof SMJP_RSC != 'undefined' && SMJP_RSC.SMJP_RSC_FILTER_EVENTS) ? SMJP_RSC.SMJP_RSC_FILTER_EVENTS : 'smjp_rsc_filter_events',
+				_nonce_val: $('#smjp_rsc_save_settings_nonce').val(),
+				post_ID: $('#post_ID').val() || '',
+				event_key: key
+			}
+		}).then(function(res){
+			let $row = res.success && res.data ? $($.parseHTML(res.data.html)).filter('tr').first() : $();
+			if(!$row.length || !$stash.closest('body').length || $stash.children('td').length){
+				deferred.reject();
+				return;
+			}
+			
+			let $wrapper = $('#event-settings .rsc-table-list-wrapper');
+			$wrapper.find('input[type="hidden"][name$="['+key+']"], input[type="hidden"][name$="['+key+'][]"]').filter(function(){
+				return !$(this).closest('td').length;
+			}).remove();
+			$stash.replaceWith($row);
+			
+			let start = fields.date || fields.last || '';
+			let end = fields.last || fields.date || '';
+			let $from = $('#rsc-search-from');
+			let $to = $('#rsc-search-to');
+			if(start && $from.val() && start < $from.val()){
+				$from.val(start);
+			}
+			if(end && $to.val() && end > $to.val()){
+				$to.val(end);
+			}
+			
+			initExcludeList(res.data.excludes || {});
+			$row.find('.rsc-lock-inputs input').change(SMJP_RSC.toggleReadonly);
+			closeEventLower($row);
+			syncEventRowRestrictions($row);
+			$list.children('tr').each(function(i){
+				$(this).find('.rsc-col-index').text(i);
+			});
+			SMJP_RSC.hiddenImageEvents = (SMJP_RSC.hiddenImageEvents || []).filter(function(k){ return k !== key; });
+			$row.trigger('rscRevealEventItem');
+			deferred.resolve($row);
+		}, function(){
+			deferred.reject();
+		});
+		
+		return deferred.promise();
+	};
 	
 	$('.rsc-add-button').click(function(e){
 		e.preventDefault();
@@ -503,6 +590,7 @@ jQuery(function($){
 		});
 		
 		$new_tr.attr('data-time', now);
+		$new_tr.find('[name^="smjp_rs_calendar_event_number["]').val('1');
 		$tr.after($new_tr);
 		
 		$('#event-settings').trigger('rscAddEventCopy', [[$new_tr, now, time]]);

@@ -24,6 +24,13 @@ $settings = $this->get_settings();
 $settings = smjp_rsc_merge_params($settings, $this->lock_fields);
 
 $settings[SMJP_RS_CALENDAR.'_style'] = get_option(SMJP_RS_CALENDAR.'_style');
+
+// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display of the save result after redirect.
+$rsc_saved = isset($_GET['rsc_saved']) ? sanitize_text_field(wp_unslash($_GET['rsc_saved'])) : '';
+$rsc_label_error = \sandmanjp\ReallySimpleCalendar\Application\SaveEvents::label_error_message($rsc_saved);
+if($rsc_label_error !== ''){
+	echo '<div class="error"><p>'.esc_html($rsc_label_error).'</p></div>';
+}
 ?>
 <?php do_action('smjp_rsc_before_view_panel'); ?>
 

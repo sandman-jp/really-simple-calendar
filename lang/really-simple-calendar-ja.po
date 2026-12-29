@@ -296,6 +296,18 @@ msgstr "保存しました。"
 msgid "Select an image"
 msgstr "画像を選択してください"
 
+#: extensions/visual-editor/includes/preview.php:603
+msgid "Where should this change be applied?"
+msgstr "変更の適用範囲を選んでください。"
+
+#: extensions/visual-editor/includes/preview.php:604
+msgid "This event only"
+msgstr "この予定のみ"
+
+#: extensions/visual-editor/includes/preview.php:605
+msgid "All events"
+msgstr "すべての予定"
+
 #: includes/Persistence/Event/event-post-types.php:30
 msgid "Really Simple Calendar Events"
 msgstr "Really Simple Calendar Events"
@@ -742,6 +754,14 @@ msgstr ""
 #. Description of the plugin/theme
 msgid "Very Simple Calendar for multiple purpose."
 msgstr "必要最低限のカレンダーです。"
+
+#: includes/Application/SaveEvents.php:187
+msgid "Please enter a display name for the event."
+msgstr "イベントの表示名を入力してください。"
+
+#: includes/Application/SaveEvents.php:190
+msgid "Please select an image for the event display name."
+msgstr "イベントの表示名に使う画像を選択してください。"
 
 #. Author of the plugin/theme
 msgid "sandman.jp"

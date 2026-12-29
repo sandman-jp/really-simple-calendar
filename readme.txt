@@ -5,7 +5,7 @@ Tags: calendar, events, widget, shortcode, schedule
 Requires at least: 6.7
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 0.6.6
+Stable tag: 0.6.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -28,7 +28,7 @@ An administrator can enable these bundled extensions from Configuration:
 
 * Multi Calendar adds the RS Multi Calendars menu. Each calendar is a separate post with its own events and settings. Display it with `[rsc id="POST_ID"]`. On that calendar's Style Sheet panel, General Settings is the shared CSS and For this post is the CSS for that calendar.
 * Custom Label adds field types for the event display name: Text Field, Text Area, Radio Button, Dropdown, Email Field, and Image File.
-* Visual Editor adds the Really Simple Calendar block. In the block editor, a user with the required access can open an event on the calendar and change its display name. A locked event cannot have its display name changed there, including by the user who locked it. An event hidden from the calendar cannot have its display name changed there either.
+* Visual Editor adds the Really Simple Calendar block to posts and pages. The widgets screen keeps the classic widget, and does not use Visual Editor. In the block editor, a user with the required access can open an event on the calendar and change its display name. A locked event cannot have its display name changed there, including by the user who locked it. An event hidden from the calendar cannot have its display name changed there either. When the event repeats, or covers more than one day, saving offers This event only and All events. This event only excludes that day and creates a new single-day event with the new display name. All events changes the display name of every occurrence.
 
 Common events are the events saved on the main Really Simple Calendar settings screen. The main calendar always shows them. When Multi Calendar is enabled, each extra calendar can show or hide those common events.
 
@@ -60,7 +60,7 @@ An administrator can lock Calendar Type, Start From, Display Period, Start day o
 
 = The calendar does not appear on the site. What should I check? =
 
-The plugin does not create a public calendar page by itself. Add `[rsc]` to a post or page, or add the Really Simple Calendar widget. If you use Multi Calendar, use the shortcode shown on that calendar, in the form `[rsc id="POST_ID"]`. The Really Simple Calendar block is available only when Visual Editor is enabled.
+The plugin does not create a public calendar page by itself. Add `[rsc]` to a post or page, or add the Really Simple Calendar widget. If you use Multi Calendar, use the shortcode shown on that calendar, in the form `[rsc id="POST_ID"]`. The Really Simple Calendar block is available only when Visual Editor is enabled, and only in the post editor.
 
 = What happens to calendar data when I delete the plugin? =
 
@@ -76,6 +76,13 @@ When you delete the plugin from the Plugins screen in the browser, WordPress ask
 6. Monthly calendar on the public site.
 
 == Changelog ==
+
+= 0.6.7 =
+
+* Saving a repeating event, or an event that covers more than one day, in the Visual Editor now offers This event only and All events.
+* Choosing an image for an image custom label now saves an img tag in the event display name, so the image still appears when Custom Label is unavailable.
+* The widgets screen uses the classic Really Simple Calendar widget again. Selecting it shows the settings, and leaving it shows the calendar. Visual Editor is not used on the widgets screen.
+* The event display name is now required. Previewing or saving with an empty display name shows an error.
 
 = 0.6.6 =
 

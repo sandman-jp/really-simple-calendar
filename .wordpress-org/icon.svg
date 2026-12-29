@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 481.89 481.89">
+<svg id="_レイヤー_2" data-name="レイヤー 2" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 481.89 481.89">
   <defs>
     <style>
       .cls-1 {
@@ -7,74 +7,100 @@
       }
 
       .cls-2 {
-        fill: #bdddb0;
+        filter: url(#drop-shadow-3);
       }
 
       .cls-3 {
+        filter: url(#drop-shadow-2);
+      }
+
+      .cls-4 {
+        filter: url(#drop-shadow-4);
+      }
+
+      .cls-5 {
+        fill: #bdddb0;
+      }
+
+      .cls-6 {
         fill: none;
         stroke: #cecece;
         stroke-miterlimit: 10;
         stroke-width: 4px;
       }
 
-      .cls-4 {
+      .cls-7 {
         fill: #fff;
       }
 
-      .cls-5 {
+      .cls-8 {
         fill: #e5b85c;
       }
 
-      .cls-6 {
+      .cls-9 {
         fill: #f5b7d0;
       }
 
-      .cls-7 {
+      .cls-10 {
         fill: #79c6df;
       }
     </style>
-    <filter id="drop-shadow-1" x="29.79" y="55.95" width="452.64" height="378" filterUnits="userSpaceOnUse">
+    <filter id="drop-shadow-1" x="23.99" y="17.31" width="461.76" height="455.52" filterUnits="userSpaceOnUse">
       <feOffset dx="11.34" dy="11.34"/>
       <feGaussianBlur result="blur" stdDeviation="5.67"/>
       <feFlood flood-color="#231815" flood-opacity=".1"/>
       <feComposite in2="blur" operator="in"/>
       <feComposite in="SourceGraphic"/>
     </filter>
+    <filter id="drop-shadow-2" x="-.69" y="132.27" width="228.48" height="116.16" filterUnits="userSpaceOnUse">
+      <feOffset dx="5.67" dy="5.67"/>
+      <feGaussianBlur result="blur-2" stdDeviation="5.67"/>
+      <feFlood flood-color="#231815" flood-opacity=".2"/>
+      <feComposite in2="blur-2" operator="in"/>
+      <feComposite in="SourceGraphic"/>
+    </filter>
+    <filter id="drop-shadow-3" x="190.83" y="207.15" width="291.12" height="124.8" filterUnits="userSpaceOnUse">
+      <feOffset dx="11.34" dy="11.34"/>
+      <feGaussianBlur result="blur-3" stdDeviation="5.67"/>
+      <feFlood flood-color="#231815" flood-opacity=".2"/>
+      <feComposite in2="blur-3" operator="in"/>
+      <feComposite in="SourceGraphic"/>
+    </filter>
+    <filter id="drop-shadow-4" x="32.67" y="276.03" width="238.08" height="116.88" filterUnits="userSpaceOnUse">
+      <feOffset dx="5.67" dy="5.67"/>
+      <feGaussianBlur result="blur-4" stdDeviation="5.67"/>
+      <feFlood flood-color="#231815" flood-opacity=".2"/>
+      <feComposite in2="blur-4" operator="in"/>
+      <feComposite in="SourceGraphic"/>
+    </filter>
   </defs>
-  <g id="_レイヤー_1" data-name="レイヤー 1">
+  <g>
+    <g class="cls-1">
+      <path class="cls-7" d="M427.3,444.05l-378.79-43.13c-10.34-1.18-18.61-12.1-18.61-24.41V93.19c0-12.31,8.27-23.17,18.61-24.28L427.3,28.29c16.45-1.76,30.01,9.64,30.01,25.49v364.97C457.31,434.61,443.75,445.92,427.3,444.05Z"/>
+      <path class="cls-8" d="M457.31,99.33V35.29c0-7.53-6.46-12.92-14.36-12.06L38.67,67.3c-4.86.53-8.77,5.69-8.77,11.53v49.72L457.31,99.33Z"/>
+    </g>
     <g>
-      <g class="cls-1">
-        <rect class="cls-4" x="35.54" y="64.6" width="418.27" height="340.77" rx="23.16" ry="23.16"/>
-        <path class="cls-5" d="M453.81,124.51v-51.67c0-6.07-4.92-10.99-10.99-10.99H46.53c-6.07,0-10.99,4.92-10.99,10.99v51.67"/>
-      </g>
-      <g>
-        <path class="cls-3" d="M446.35,80.3v294.44c0,12.8-10.37,23.17-23.17,23.17H51.24c-12.79,0-23.16-10.37-23.16-23.17V80.3"/>
-        <path class="cls-3" d="M446.35,117.05v-51.67c0-6.07-4.92-10.99-10.99-10.99H39.07c-6.07,0-10.99,4.92-10.99,10.99v51.67"/>
-      </g>
-      <g>
-        <line class="cls-3" x1="28.08" y1="117.05" x2="446.35" y2="117.05"/>
-        <line class="cls-3" x1="28.08" y1="210.67" x2="446.35" y2="210.67"/>
-        <line class="cls-3" x1="28.08" y1="304.29" x2="446.35" y2="304.29"/>
-      </g>
-      <g>
-        <line class="cls-3" x1="341.78" y1="117.05" x2="341.78" y2="397.91"/>
-        <line class="cls-3" x1="237.21" y1="117.05" x2="237.21" y2="397.91"/>
-        <line class="cls-3" x1="132.65" y1="117.05" x2="132.65" y2="397.91"/>
-      </g>
+      <path class="cls-6" d="M447.53,45.48v363.1c0,15.78-13.41,27.1-29.7,25.33l-375.37-40.92c-10.25-1.12-18.46-11.95-18.46-24.21V86.58"/>
+      <path class="cls-6" d="M447.53,90.79V27.08c0-7.49-6.39-12.83-14.21-11.94L32.7,60.76c-4.81.55-8.7,5.7-8.7,11.52v49.52"/>
+    </g>
+    <g>
+      <line class="cls-6" x1="24" y1="121.8" x2="447.53" y2="90.79"/>
+      <line class="cls-6" x1="24" y1="211.52" x2="447.53" y2="206.25"/>
+      <line class="cls-6" x1="24" y1="301.25" x2="447.53" y2="321.7"/>
+    </g>
+    <g>
+      <line class="cls-6" x1="320.41" y1="100.1" x2="320.41" y2="423.29"/>
+      <line class="cls-6" x1="209.22" y1="108.24" x2="209.22" y2="411.17"/>
+      <line class="cls-6" x1="111.15" y1="115.42" x2="111.15" y2="400.48"/>
     </g>
   </g>
-  <g id="_レイヤー_2" data-name="レイヤー 2">
-    <g>
-      <rect class="cls-7" x="11.16" y="148.4" width="221.78" height="56.35" rx="28.17" ry="28.17"/>
-      <polygon class="cls-7" points="122.05 225.57 134.07 204.75 110.03 204.75 122.05 225.57"/>
-    </g>
-    <g>
-      <rect class="cls-6" x="242.42" y="216.03" width="221.78" height="56.35" rx="28.17" ry="28.17"/>
-      <polygon class="cls-6" points="353.31 293.2 365.33 272.38 341.29 272.38 353.31 293.2"/>
-    </g>
-    <g>
-      <rect class="cls-2" x="53.41" y="288.2" width="221.78" height="56.35" rx="28.17" ry="28.17"/>
-      <polygon class="cls-2" points="164.3 365.37 176.32 344.55 152.28 344.55 164.3 365.37"/>
-    </g>
+  <g class="cls-3">
+    <path class="cls-10" d="M177.5,143.74l-144.58,7.64c-12.29.65-22.11,13.15-22.11,27.93h0c0,14.78,9.82,26.6,22.11,26.4l58.52-.95,10.41,20.83,10.56-21.18,65.09-1.06c15.06-.24,27.47-14.02,27.47-30.76h0C204.97,155.85,192.56,142.94,177.5,143.74Z"/>
+  </g>
+  <g class="cls-2">
+    <path class="cls-9" d="M416.41,212.98l-191.01,1.71c-16,.15-28.74,13.91-28.74,30.75h0c0,16.83,12.74,30.83,28.74,31.27l76.68,2.11,13.73,24.52,13.95-23.75,86.65,2.39c20.2.55,36.9-14.73,36.9-34.16h0C453.31,228.39,436.61,212.8,416.41,212.98Z"/>
+  </g>
+  <g class="cls-4">
+    <path class="cls-5" d="M219.05,293.21l-151.7-5.74c-12.86-.48-23.13,11.38-23.13,26.5h0c0,15.12,10.27,28.14,23.13,29.09l61.32,4.56,10.93,22.33,11.07-20.69,68.38,5.09c15.84,1.18,28.9-11.77,28.9-28.95h0C247.95,308.23,234.89,293.81,219.05,293.21Z"/>
   </g>
 </svg>

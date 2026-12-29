@@ -129,6 +129,102 @@ jQuery(function($){
 		event.style.transition = '';
 	}
 	
+	function occurrenceTime($wrapper){
+		let time = $wrapper.closest('td').attr('data-time');
+		return time ? String(time) : '';
+	}
+	
+	function hideRepeatConfirm($editor){
+		$('.rsc-ve-repeat-confirm', $editor).attr('hidden', true);
+		$('.rsc-ve-save', $editor).show();
+	}
+	
+	function showRepeatConfirm($editor){
+		$('.rsc-ve-save', $editor).hide();
+		$('.rsc-ve-repeat-confirm', $editor).removeAttr('hidden');
+		containEventInTable($editor.closest('.rsc-calendar-event'));
+	}
+	
+	function replaceSplitEvents($wrapper, data){
+		let key = $wrapper.attr('data-rsc-ve-key');
+		let calendar = $wrapper.attr('data-rsc-ve-calendar');
+		let time = occurrenceTime($wrapper);
+		
+		$('.rsc-calendar-event-wrapper[data-rsc-ve-key="'+key+'"]').each(function(){
+			let $target = $(this);
+			let targetCalendar = $target.attr('data-rsc-ve-calendar');
+			if(occurrenceTime($target) !== time){
+				return;
+			}
+			if(data.store === 'calendar' && targetCalendar !== calendar){
+				return;
+			}
+			
+			let $replacement = $(data.eventHtml.trim());
+			$replacement.attr('data-rsc-ve-calendar', targetCalendar);
+			$target.replaceWith($replacement);
+		});
+	}
+	
+	function saveEditor($editor, split){
+		let $event = $editor.closest('.rsc-calendar-event');
+		let $wrapper = $event.closest('.rsc-calendar-event-wrapper');
+		let $status = $('.rsc-ve-status', $editor);
+		let $buttons = $('.rsc-ve-save, .rsc-ve-split, .rsc-ve-save-all', $editor);
+		
+		if($editor.data('rsc-ve-saving')){
+			return;
+		}
+		$editor.data('rsc-ve-saving', true);
+		$buttons.prop('disabled', true);
+		$status.text(SMJP_RSC_VE.saving);
+		
+		$.ajax({
+			url: SMJP_RSC_VE.ajaxUrl || ajaxurl,
+			type: 'post',
+			dataType: 'json',
+			data: {
+				action: 'smjp_rsc_ve_save_event_label',
+				nonce: SMJP_RSC_VE.nonce,
+				event_key: $wrapper.data('rsc-ve-key'),
+				calendar_id: $wrapper.data('rsc-ve-calendar') || 0,
+				label: fieldValue($editor),
+				split: split ? '1' : '0',
+				event_time: occurrenceTime($wrapper),
+			},
+		}).then(function(res){
+			if(!res.success){
+				$status.text(res.data || SMJP_RSC_VE.failed);
+				$editor.data('rsc-ve-saving', false);
+				$buttons.prop('disabled', false);
+				hideRepeatConfirm($editor);
+				return;
+			}
+			
+			if(res.data.split && res.data.eventHtml){
+				replaceSplitEvents($wrapper, res.data);
+				return;
+			}
+			
+			$status.text(SMJP_RSC_VE.saved);
+			syncEventForm(res.data.inputName, res.data.label);
+			
+			let key = $wrapper.data('rsc-ve-key');
+			$('.rsc-calendar-event-wrapper[data-rsc-ve-key="'+key+'"] .rsc-calendar-event').each(function(){
+				updateEventTitle($(this), res.data.html);
+			});
+			
+			window.setTimeout(function(){
+				closeSavedEvents(key);
+			}, 1500);
+		}).fail(function(){
+			$status.text(SMJP_RSC_VE.failed);
+			$editor.data('rsc-ve-saving', false);
+			$buttons.prop('disabled', false);
+			hideRepeatConfirm($editor);
+		});
+	}
+	
 	function loadEditor($event){
 		let $wrapper = $event.closest('.rsc-calendar-event-wrapper');
 		let key = $wrapper.data('rsc-ve-key');
@@ -201,43 +297,24 @@ jQuery(function($){
 		e.stopPropagation();
 		
 		let $editor = $(this).closest('.rsc-ve-editor');
-		let $event = $editor.closest('.rsc-calendar-event');
-		let $wrapper = $event.closest('.rsc-calendar-event-wrapper');
-		let $status = $('.rsc-ve-status', $editor);
+		if($editor.attr('data-rsc-ve-repeating') === '1'){
+			showRepeatConfirm($editor);
+			return;
+		}
 		
-		$status.text(SMJP_RSC_VE.saving);
-		
-		$.ajax({
-			url: SMJP_RSC_VE.ajaxUrl || ajaxurl,
-			type: 'post',
-			dataType: 'json',
-			data: {
-				action: 'smjp_rsc_ve_save_event_label',
-				nonce: SMJP_RSC_VE.nonce,
-				event_key: $wrapper.data('rsc-ve-key'),
-				calendar_id: $wrapper.data('rsc-ve-calendar') || 0,
-				label: fieldValue($editor),
-			},
-		}).then(function(res){
-			if(!res.success){
-				$status.text(res.data || SMJP_RSC_VE.failed);
-				return;
-			}
-			
-			$status.text(SMJP_RSC_VE.saved);
-			syncEventForm(res.data.inputName, res.data.label);
-			
-			let key = $wrapper.data('rsc-ve-key');
-			$('.rsc-calendar-event-wrapper[data-rsc-ve-key="'+key+'"] .rsc-calendar-event').each(function(){
-				updateEventTitle($(this), res.data.html);
-			});
-			
-			window.setTimeout(function(){
-				closeSavedEvents(key);
-			}, 1500);
-		}).fail(function(){
-			$status.text(SMJP_RSC_VE.failed);
-		});
+		saveEditor($editor, false);
+	});
+	
+	$(document).on('click', '.rsc-ve-split', function(e){
+		e.preventDefault();
+		e.stopPropagation();
+		saveEditor($(this).closest('.rsc-ve-editor'), true);
+	});
+	
+	$(document).on('click', '.rsc-ve-save-all', function(e){
+		e.preventDefault();
+		e.stopPropagation();
+		saveEditor($(this).closest('.rsc-ve-editor'), false);
 	});
 	
 	$(document).on('click', '.rsc-ve-image-button', function(e){
@@ -259,7 +336,12 @@ jQuery(function($){
 		frame.on('select', function(){
 			let file = frame.state().get('selection').first();
 			let url = file.get('sizes') && file.get('sizes').thumbnail ? file.get('sizes').thumbnail.url : file.get('url');
-			$('.rsc-ve-input', $editor).val(file.id);
+			let sizes = file.get('sizes') || {};
+			let img = document.createElement('img');
+			img.setAttribute('src', sizes.full ? sizes.full.url : file.get('url'));
+			img.setAttribute('alt', file.get('alt') || '');
+			img.setAttribute('class', 'wp-image-'+file.id);
+			$('.rsc-ve-input', $editor).val(img.outerHTML);
 			$('.rsc-ve-image-preview', $editor).attr('src', url);
 			$('.rsc-ve-image', $editor).addClass('has-image');
 			let $event = $editor.closest('.rsc-calendar-event');

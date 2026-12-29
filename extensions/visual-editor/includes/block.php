@@ -13,10 +13,106 @@ class block{
 	function __construct(){
 		add_action('init', array($this, 'register'));
 		add_action('enqueue_block_editor_assets', array($this, 'enqueue_editor_assets'));
+		add_filter('allowed_block_types_all', array($this, 'hide_from_widgets_editor'), 10, 2);
+		add_action('widgets_init', array($this, 'restore_calendar_widgets'), 20);
 	}
 	
 	function enqueue_editor_assets(){
 		smjp_rsc_enqueue_calendar_assets();
+	}
+	
+	/*
+	 * The widgets screen keeps the classic widget. The post block stays in the post editor.
+	 */
+	function hide_from_widgets_editor($allowed, $context){
+		$name = (is_object($context) && isset($context->name)) ? $context->name : '';
+		if(!in_array($name, array('core/edit-widgets', 'core/customize-widgets'), true)){
+			return $allowed;
+		}
+		
+		if(true === $allowed){
+			$allowed = array_keys(\WP_Block_Type_Registry::get_instance()->get_all_registered());
+		}
+		if(!is_array($allowed)){
+			return $allowed;
+		}
+		
+		return array_values(array_diff($allowed, array('really-simple-calendar/calendar')));
+	}
+	
+	/*
+	 * A widgets-area placement that is only the main calendar block becomes the classic widget again.
+	 * A multi-calendar block stays, because the classic widget cannot show that calendar.
+	 */
+	function restore_calendar_widgets(){
+		$blocks = get_option('widget_block');
+		$sidebars = get_option('sidebars_widgets');
+		if(!is_array($blocks) || !is_array($sidebars)){
+			return;
+		}
+		
+		$instances = get_option('widget_'.SMJP_RS_CALENDAR);
+		if(!is_array($instances)){
+			$instances = array('_multiwidget' => 1);
+		}
+		
+		$changed = false;
+		foreach($sidebars as $sidebar_id => $widget_ids){
+			if(!is_array($widget_ids) || 'array_version' === $sidebar_id){
+				continue;
+			}
+			
+			foreach($widget_ids as $index => $widget_id){
+				if(!is_string($widget_id) || !preg_match('/^block-(\d+)$/', $widget_id, $matches)){
+					continue;
+				}
+				
+				$number = (int)$matches[1];
+				if(empty($blocks[$number]['content']) || !$this->is_main_calendar_block_widget($blocks[$number]['content'])){
+					continue;
+				}
+				
+				$next = $this->next_calendar_widget_number($instances);
+				$instances[$next] = array();
+				$sidebars[$sidebar_id][$index] = SMJP_RS_CALENDAR.'-'.$next;
+				unset($blocks[$number]);
+				$changed = true;
+			}
+		}
+		
+		if(!$changed){
+			return;
+		}
+		
+		$instances['_multiwidget'] = 1;
+		$blocks['_multiwidget'] = 1;
+		update_option('widget_'.SMJP_RS_CALENDAR, $instances);
+		update_option('widget_block', $blocks);
+		update_option('sidebars_widgets', $sidebars);
+	}
+	
+	private function is_main_calendar_block_widget($content){
+		$parsed = array_values(array_filter(parse_blocks((string)$content), function($block){
+			return !empty($block['blockName']);
+		}));
+		if(count($parsed) !== 1 || 'really-simple-calendar/calendar' !== $parsed[0]['blockName']){
+			return false;
+		}
+		
+		$calendar_id = isset($parsed[0]['attrs']['calendarId']) ? absint($parsed[0]['attrs']['calendarId']) : 0;
+		
+		return 0 === $calendar_id;
+	}
+	
+	private function next_calendar_widget_number($instances){
+		$next = 2;
+		foreach($instances as $key => $instance){
+			if(is_numeric($key) && (int)$key >= $next){
+				$next = (int)$key + 1;
+			}
+		}
+		
+		return $next;
 	}
 	
 	function register(){

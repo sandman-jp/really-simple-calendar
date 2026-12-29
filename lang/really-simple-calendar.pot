@@ -297,6 +297,18 @@ msgstr ""
 msgid "Select an image"
 msgstr ""
 
+#: extensions/visual-editor/includes/preview.php:603
+msgid "Where should this change be applied?"
+msgstr ""
+
+#: extensions/visual-editor/includes/preview.php:604
+msgid "This event only"
+msgstr ""
+
+#: extensions/visual-editor/includes/preview.php:605
+msgid "All events"
+msgstr ""
+
 #: includes/Persistence/Event/event-post-types.php:30
 msgid "Really Simple Calendar Events"
 msgstr ""
@@ -735,4 +747,12 @@ msgstr ""
 
 #. Author of the plugin/theme
 msgid "sandman.jp"
+msgstr ""
+
+#: includes/Application/SaveEvents.php:187
+msgid "Please enter a display name for the event."
+msgstr ""
+
+#: includes/Application/SaveEvents.php:190
+msgid "Please select an image for the event display name."
 msgstr ""

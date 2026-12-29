@@ -47,6 +47,12 @@ if($rsc_saved === '1'){
 		esc_html_e('The event data could not be read. Reload the page and try again.', 'really-simple-calendar');
 		echo '</p></div>';
 	});
+}else if(\sandmanjp\ReallySimpleCalendar\Application\SaveEvents::label_error_message($rsc_saved) !== ''){
+	add_action('smjp_rsc_before_view_panel', function() use ($rsc_saved){
+		echo '<div class="error"><p>';
+		echo esc_html(\sandmanjp\ReallySimpleCalendar\Application\SaveEvents::label_error_message($rsc_saved));
+		echo '</p></div>';
+	});
 }else if($rsc_saved === '0'){
 	add_action('smjp_rsc_before_view_panel', function(){
 		echo '<div class="error"><p>';

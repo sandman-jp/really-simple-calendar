@@ -22,6 +22,14 @@ jQuery(function($){
 		
 		let now = Date.now();
 		let values = $('#post').serializeArray();
+		if(!SMJP_RSC.validateEventLabels(values, false)){
+			e.preventDefault();
+			setTimeout(function(){
+				$('#publish, #save-post').removeClass('disabled');
+				$('#publishing-action .spinner, #minor-publishing .spinner, .smjp-rsc-mc-save-draft .spinner').removeClass('is-active');
+			}, 0);
+			return false;
+		}
 		let calendar_val = {update_time: now, data: []};
 		
 		for(let i=0; i<values.length; i++){
@@ -31,7 +39,8 @@ jQuery(function($){
 			}
 		}
 		
-		calendar_val = JSON.stringify(calendar_val);
+		// Keep img tags in labels away from WordPress's post_content filters.
+		calendar_val = JSON.stringify(calendar_val).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026');
 		
 		let $elm = $('<input type="hidden" name="post_content">');
 		$elm.val(calendar_val);

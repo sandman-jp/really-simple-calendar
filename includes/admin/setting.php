@@ -179,6 +179,10 @@ class setting{
 			$this->post_data = array();
 			$posted = $this->_read_posted_settings();
 			
+			if($panel_name === 'event' && !is_wp_error($posted)){
+				$posted = \sandmanjp\ReallySimpleCalendar\Application\SaveEvents::validate_labels($posted);
+			}
+			
 			if(is_wp_error($posted)){
 				$saved = $posted->get_error_code();
 			}else{
