@@ -30,7 +30,16 @@ class cl_ajax{
 			die();
 		}
 		
-		if(!smjp_rsc_current_user_can('edit') && !(defined('SMJP_RSC_MC') && smjp_rsc_current_user_can('edit', 'mc'))){
+		$post_id = isset($_POST['post_ID']) ? absint($_POST['post_ID']) : 0;
+		if($post_id){
+			if(!defined('SMJP_RSC_MC')
+				|| !smjp_rsc_current_user_can('manage', 'mc')
+				|| get_post_type($post_id) !== SMJP_RS_CALENDAR
+				|| !current_user_can('edit_post', $post_id)){
+				wp_send_json_error(esc_html__('Sorry, you are not allowed to access this page.', 'really-simple-calendar'));
+				die();
+			}
+		}else if(!smjp_rsc_current_user_can('manage')){
 			wp_send_json_error(esc_html__('Sorry, you are not allowed to access this page.', 'really-simple-calendar'));
 			die();
 		}

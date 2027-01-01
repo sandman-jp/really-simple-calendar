@@ -5,7 +5,7 @@ Tags: calendar, events, widget, shortcode, schedule
 Requires at least: 6.7
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 0.6.8
+Stable tag: 0.6.9
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -77,10 +77,18 @@ When you delete the plugin from the Plugins screen in the browser, WordPress ask
 
 == Changelog ==
 
+= 0.6.9 =
+
+* The Custom Label field and event filter admin Ajax requests require Settings. The main calendar requires core Settings. A Multi Calendar requires Multi Calendar Settings, a calendar post, and edit_post for that post.
+* Shortcode previews on the main calendar and on a Multi Calendar require core Edit when the shortcode has no id. A Multi Calendar shortcode preview also requires Multi Calendar Edit, whether or not the shortcode has an id. A shortcode with a calendar id shows that calendar, and requires a calendar post that is not trash or auto-draft, read_post when the calendar is unpublished, and edit_post. An invalid calendar id is rejected. The main-calendar preview with an id also requires Multi Calendar to be enabled and Multi Calendar Edit.
+* A failed shortcode preview shows the existing load-failed message.
+
 = 0.6.8 =
 
 * After filtering the event list by period, Custom Label type changes and image buttons work on the rows shown by the filter.
 * Saving while a period filter is active keeps the hidden events, including their Custom Label selections.
+* On a Multi Calendar, after filtering the event list by period, Custom Label type changes and image buttons work on the rows shown by the filter.
+* Saving a Multi Calendar while a period filter is active keeps the hidden events, including their Custom Label selections.
 * A time custom field saves the start and end times and shows them as start ~ end.
 * A pair custom field saves two child fields and shows them as one display name. The second child is in parentheses unless it is an image.
 * A time custom field, including a time inside a pair, now rejects an end time earlier than the start time when saving or previewing.
