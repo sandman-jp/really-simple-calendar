@@ -42,11 +42,6 @@ class ajax{
 			die();
 		}
 		
-		if(!smjp_rsc_current_user_can('manage') && !(defined('SMJP_RSC_MC') && smjp_rsc_current_user_can('manage', 'mc'))){
-			wp_send_json_error(esc_html__('Sorry, you are not allowed to access this page.', 'really-simple-calendar'));
-			die();
-		}
-		
 		$search_from = isset($_POST['search_from'])
 			? Panel\event::sanitize_search_date(sanitize_text_field(wp_unslash($_POST['search_from'])))
 			: '';
@@ -57,8 +52,16 @@ class ajax{
 			? Panel\event::sanitize_search_order(sanitize_text_field(wp_unslash($_POST['search_order'])))
 			: '';
 		
-		$post_id = isset($_POST['post_ID']) ? (int)$_POST['post_ID'] : 0;
-		if($post_id && (!current_user_can('edit_post', $post_id) || get_post_type($post_id) !== SMJP_RS_CALENDAR)){
+		$post_id = isset($_POST['post_ID']) ? absint($_POST['post_ID']) : 0;
+		if($post_id){
+			if(!defined('SMJP_RSC_MC')
+				|| !smjp_rsc_current_user_can('manage', 'mc')
+				|| get_post_type($post_id) !== SMJP_RS_CALENDAR
+				|| !current_user_can('edit_post', $post_id)){
+				wp_send_json_error(esc_html__('Sorry, you are not allowed to access this page.', 'really-simple-calendar'));
+				die();
+			}
+		}else if(!smjp_rsc_current_user_can('manage')){
 			wp_send_json_error(esc_html__('Sorry, you are not allowed to access this page.', 'really-simple-calendar'));
 			die();
 		}
@@ -215,6 +218,11 @@ class ajax{
 		}
 		
 		$post_data = sanitize_text_field(wp_unslash($_POST[$key]));
+		if(!$this->_can_preview_shortcode_calendar($post_data)){
+			wp_send_json_error(esc_html__('Sorry, you are not allowed to access this page.', 'really-simple-calendar'));
+			die();
+		}
+		
 		SMJP_RSC()->set_style(1);
 		
 		ob_start();
@@ -228,6 +236,53 @@ class ajax{
 		}
 		wp_send_json_error(esc_html__('Loading the calendar failed.', 'really-simple-calendar'));
 		die();
+	}
+	
+	/*
+	 * The shortcode preview may name a calendar. Only that calendar's editor may load it.
+	 * A missing id previews the core calendar only for a user with core Edit.
+	 * An invalid id must not fall back to the core calendar.
+	 * An id also requires Multi Calendar to be enabled and Multi Calendar Edit.
+	 * Trash, auto-draft, and unpublished calendars the user cannot read are rejected,
+	 * matching setup_calendar_post().
+	 */
+	private function _can_preview_shortcode_calendar($shortcode){
+		if(!preg_match('/'.get_shortcode_regex(array('rsc')).'/s', $shortcode, $match)){
+			return false;
+		}
+		
+		$atts = shortcode_parse_atts(isset($match[3]) ? $match[3] : '');
+		if(!is_array($atts) || !array_key_exists('id', $atts)){
+			return smjp_rsc_current_user_can('edit');
+		}
+		
+		if(!is_scalar($atts['id'])){
+			return false;
+		}
+		
+		if(!defined('SMJP_RSC_MC') || !smjp_rsc_current_user_can('edit', 'mc')){
+			return false;
+		}
+		
+		$calendar_id = absint($atts['id']);
+		if(!$calendar_id){
+			return false;
+		}
+		
+		$calendar = get_post($calendar_id);
+		if(!$calendar || $calendar->post_type !== SMJP_RS_CALENDAR){
+			return false;
+		}
+		
+		if(in_array($calendar->post_status, array('trash', 'auto-draft'), true)){
+			return false;
+		}
+		
+		if($calendar->post_status !== 'publish' && !current_user_can('read_post', $calendar->ID)){
+			return false;
+		}
+		
+		return current_user_can('edit_post', $calendar_id);
 	}
 	
 	function get_calendar(){

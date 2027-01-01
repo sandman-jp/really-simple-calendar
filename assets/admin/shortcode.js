@@ -20,6 +20,11 @@ jQuery(function($){
 			dataType: 'json',
 			type: 'post',
 		}).then(function(res){
+			if(!res || !res.success){
+				$('#rsc-calendar-message').html('<div class="error"><p>'+SMJP_RSC.CALENDAR_LOAD_FAILED+'</p></div>');
+				$('#rsc-calendar-wrap').css('opacity', 1);
+				return;
+			}
 			$('#rsc-calendar-message').html('<div class="updated"><p>'+SMJP_RSC.CALENDAR_LOAD_SUCCESS_SHORTCODE+'</p></div>');
 			$('#rsc-calendar-wrap').html(res.data);
 			$('#rsc-calendar-wrap').css('opacity', 1);

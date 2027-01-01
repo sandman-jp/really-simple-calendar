@@ -19,6 +19,7 @@ jQuery(function($){
 				action: action,
 				smjp_rsc_data: {type: type, id: id},
 				_nonce_val: val,
+				post_ID: $('#post_ID').val() || '',
 			},
 			dataType: 'json',
 			type: 'post',

@@ -6,3 +6,10 @@
 /.screenshots
 .DS_Store
 /.wordpress-org
+/tests
+/bin
+/vendor
+/composer.json
+/composer.lock
+/phpunit.xml.dist
+/.phpunit.result.cache

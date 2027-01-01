@@ -134,8 +134,6 @@ class mc_ajax{
 		
 		SMJP_RSC()->set_style(1);
 		
-		$post_data = preg_replace("/\sid=/", ' POST_id', $post_data);
-		
 		ob_start();
 		echo do_shortcode($post_data);
 		$cal = ob_get_clean();
@@ -151,6 +149,10 @@ class mc_ajax{
 	
 	/*
 	 * The shortcode preview may name a calendar. Only that calendar's editor may load it.
+	 * A missing id previews the core calendar only for a user with core Edit.
+	 * An invalid id must not fall back to the core calendar.
+	 * Trash, auto-draft, and unpublished calendars the user cannot read are rejected,
+	 * matching setup_calendar_post() and the core shortcode preview.
 	 */
 	private function _can_preview_shortcode_calendar($shortcode){
 		if(!preg_match('/'.get_shortcode_regex(array('rsc')).'/s', $shortcode, $match)){
@@ -158,14 +160,33 @@ class mc_ajax{
 		}
 		
 		$atts = shortcode_parse_atts(isset($match[3]) ? $match[3] : '');
-		if(!is_array($atts) || empty($atts['id'])){
-			return true;
+		if(!is_array($atts) || !array_key_exists('id', $atts)){
+			return smjp_rsc_current_user_can('edit');
+		}
+		
+		if(!is_scalar($atts['id'])){
+			return false;
 		}
 		
 		$calendar_id = absint($atts['id']);
-		return $calendar_id
-			&& get_post_type($calendar_id) === SMJP_RS_CALENDAR
-			&& current_user_can('edit_post', $calendar_id);
+		if(!$calendar_id){
+			return false;
+		}
+		
+		$calendar = get_post($calendar_id);
+		if(!$calendar || $calendar->post_type !== SMJP_RS_CALENDAR){
+			return false;
+		}
+		
+		if(in_array($calendar->post_status, array('trash', 'auto-draft'), true)){
+			return false;
+		}
+		
+		if($calendar->post_status !== 'publish' && !current_user_can('read_post', $calendar->ID)){
+			return false;
+		}
+		
+		return current_user_can('edit_post', $calendar_id);
 	}
 }
 
