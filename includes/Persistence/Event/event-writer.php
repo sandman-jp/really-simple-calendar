@@ -135,8 +135,23 @@ class event_writer {
 					
 					update_post_meta($pid, $field, wp_slash($new));
 					
-					if($field === SMJP_RS_CALENDAR.'_event_label' && get_post_field('post_title', $pid) !== $new){
-						wp_update_post(wp_slash(array('ID' => $pid, 'post_title' => $new)));
+					if($field === SMJP_RS_CALENDAR.'_event_label'){
+						$title = $new;
+						if(function_exists('smjp_rsc_cl_display_time_label')){
+							$time_title = smjp_rsc_cl_display_time_label($new);
+							if(null !== $time_title && $time_title !== ''){
+								$title = $time_title;
+							}
+						}
+						if(function_exists('smjp_rsc_cl_display_pair_label')){
+							$pair_title = smjp_rsc_cl_display_pair_label($new, $k);
+							if(null !== $pair_title && $pair_title !== ''){
+								$title = wp_strip_all_tags($pair_title);
+							}
+						}
+						if(get_post_field('post_title', $pid) !== $title){
+							wp_update_post(wp_slash(array('ID' => $pid, 'post_title' => $title)));
+						}
 					}
 				}
 				

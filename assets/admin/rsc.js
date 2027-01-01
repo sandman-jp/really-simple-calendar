@@ -22,6 +22,213 @@ function blankLabel(label){
 	return String(label || '').replace(/[\s\u3000\u00a0]+/g, '') === '';
 }
 
+function formatTimeLabel(start, end){
+	start = String(start || '');
+	end = String(end || '');
+	if(!start){
+		return '';
+	}
+	return end ? (start + ' ~ ' + end) : start;
+}
+
+function displayEventLabel(label){
+	let text = String(label || '');
+	try{
+		let data = JSON.parse(text);
+		if(data && typeof data === 'object'){
+			if(Array.isArray(data)){
+				return formatTimeLabel(data[0], data[1]);
+			}
+			if('pair_first' in data || 'pair_second' in data){
+				return formatPairLabel(data);
+			}
+			if('time_start' in data || 'time_end' in data){
+				return formatTimeLabel(data.time_start, data.time_end);
+			}
+		}
+	}catch(e){}
+	return text;
+}
+
+function formatPairChild(value){
+	if(value && typeof value === 'object'){
+		if('pair_first' in value || 'pair_second' in value){
+			return formatPairLabel(value);
+		}
+		if('time_start' in value || 'time_end' in value){
+			return formatTimeLabel(value.time_start, value.time_end);
+		}
+	}
+	return String(value || '');
+}
+
+function pairChildIsImage(value){
+	let text = String(value || '').trim();
+	return /^<img\s[^<>]*>$/i.test(text) || /^[1-9][0-9]*$/.test(text);
+}
+
+function formatPairLabel(data){
+	let first = formatPairChild(data.pair_first);
+	let second = formatPairChild(data.pair_second);
+	if(!first && !second){
+		return '';
+	}
+	if(!second){
+		return first;
+	}
+	if(!first){
+		return pairChildIsImage(data.pair_second) ? second : ('(' + second + ')');
+	}
+	if(pairChildIsImage(data.pair_second)){
+		return first + ' ' + second;
+	}
+	return first + ' (' + second + ')';
+}
+
+function timeEndBeforeStart(start, end){
+	start = String(start || '');
+	end = String(end || '');
+	return start !== '' && end !== '' && end < start;
+}
+
+/*
+ * Stored time label: JSON object, JSON list, or the older "HH:MM ~ HH:MM" string.
+ */
+function parseStoredTimeLabel(label){
+	let empty = {start: '', end: ''};
+	if(label && typeof label === 'object'){
+		if(Array.isArray(label)){
+			return {
+				start: String(label[0] || ''),
+				end: String(label[1] || ''),
+			};
+		}
+		if('time_start' in label || 'time_end' in label){
+			return {
+				start: String(label.time_start || ''),
+				end: String(label.time_end || ''),
+			};
+		}
+		return empty;
+	}
+	
+	let text = String(label || '').trim();
+	if(!text){
+		return empty;
+	}
+	
+	try{
+		let data = JSON.parse(text);
+		if(data && typeof data === 'object'){
+			return parseStoredTimeLabel(data);
+		}
+	}catch(e){}
+	
+	let match = text.match(/^(\d{2}:\d{2}(?::\d{2})?)\s*~\s*(\d{2}:\d{2}(?::\d{2})?)$/);
+	if(match){
+		return {start: match[1], end: match[2]};
+	}
+	match = text.match(/^(\d{2}:\d{2}(?::\d{2})?)$/);
+	if(match){
+		return {start: match[1], end: ''};
+	}
+	
+	return empty;
+}
+
+function clockMinute(value){
+	let match = String(value || '').match(/^(\d{2}:\d{2})/);
+	return match ? match[1] : '';
+}
+
+function storedTimeEndBeforeStart(label){
+	let parts = parseStoredTimeLabel(label);
+	return timeEndBeforeStart(clockMinute(parts.start), clockMinute(parts.end));
+}
+
+function pairChildTimeEndBeforeStart(value, config){
+	let type = config && config.type ? String(config.type) : '';
+	
+	if(type === 'pair' || (!type && value && typeof value === 'object' && ('pair_first' in value || 'pair_second' in value))){
+		let nested = value;
+		if(typeof value === 'string'){
+			try{
+				nested = JSON.parse(value);
+			}catch(e){
+				nested = null;
+			}
+		}
+		if(nested && typeof nested === 'object'){
+			return pairChildTimeEndBeforeStart(nested.pair_first, config && config.first)
+				|| pairChildTimeEndBeforeStart(nested.pair_second, config && config.second);
+		}
+		return false;
+	}
+	
+	if(type === 'time'){
+		return storedTimeEndBeforeStart(value);
+	}
+	
+	if(!type && value && typeof value === 'object' && ('time_start' in value || 'time_end' in value)){
+		return timeEndBeforeStart(value.time_start, value.time_end);
+	}
+	
+	return false;
+}
+
+function hiddenPairTypeTree(fields){
+	let clId = String((fields && fields.custom_label_selected) || '');
+	let types = SMJP_RSC.customLabelPairTypes || {};
+	return clId && types[clId] ? types[clId] : null;
+}
+
+function pairChildBlank(value){
+	if(value && typeof value === 'object'){
+		if('pair_first' in value || 'pair_second' in value){
+			return pairChildBlank(value.pair_first) || pairChildBlank(value.pair_second);
+		}
+		if('time_start' in value || 'time_end' in value){
+			return blankLabel(value.time_start);
+		}
+	}
+	let text = String(value || '');
+	if(pairChildIsImage(text)){
+		return false;
+	}
+	return blankLabel(text);
+}
+
+function readPairInputs($row, key){
+	let data = {pair_first: '', pair_second: ''};
+	if(!$row || !$row.length){
+		return data;
+	}
+	$row.find('[name^="smjp_rs_calendar_event_label['+key+']"]').each(function(){
+		let name = String(this.name || '');
+		let match = name.match(/^smjp_rs_calendar_event_label\[\d+\]((?:\[(?:pair_first|pair_second|time_start|time_end)\])+)$/);
+		if(!match){
+			return;
+		}
+		if(this.type === 'radio' && !this.checked){
+			return;
+		}
+		let path = match[1].match(/pair_first|pair_second|time_start|time_end/g) || [];
+		let cursor = data;
+		for(let i=0; i<path.length; i++){
+			let part = path[i];
+			if(i === path.length - 1){
+				cursor[part] = String(this.value || '');
+			}else{
+				if(!cursor[part] || typeof cursor[part] !== 'object'){
+					cursor[part] = {};
+				}
+				cursor = cursor[part];
+			}
+		}
+	});
+	return data;
+}
+
 /*
  * Matches SaveEvents::row_is_started() for the starter row and a cleared last row.
  */
@@ -53,7 +260,7 @@ function unusedEventRow(fields){
 function showEventLabelError(key, message){
 	let $field = $('#event-settings tr[data-time="'+key+'"]');
 	let $image = $field.find('.rsc-event-custom-label-image-button');
-	let $target = $image.length ? $image.first() : $field.find('[name="smjp_rs_calendar_event_label['+key+']"]').first();
+	let $target = $image.length ? $image.first() : $field.find('[name="smjp_rs_calendar_event_label['+key+']"], [name="smjp_rs_calendar_event_label['+key+'][time_start]"], [name^="smjp_rs_calendar_event_label['+key+']"]').first();
 	let field = $target.get(0);
 	if(!field){
 		let $notice = $('.error.rsc-event-label-error');
@@ -83,7 +290,7 @@ function validateEventLabels(form, preview){
 	$('.rsc-event-label-error').remove();
 	
 	for(let i=0; i<form.length; i++){
-		let match = String(form[i].name || '').match(/^smjp_rs_calendar_event_([a-z_]+)\[(\d+)\](\[\])?$/);
+		let match = String(form[i].name || '').match(/^smjp_rs_calendar_event_([a-z_]+)\[(\d+)\](?:\[((?:pair_first|pair_second|time_start|time_end)(?:\]\[(?:pair_first|pair_second|time_start|time_end))*)\])?(\[\])?$/);
 		if(!match){
 			continue;
 		}
@@ -93,10 +300,38 @@ function validateEventLabels(form, preview){
 		if(name === 'number'){
 			keys.push(key);
 		}
-		if(match[3]){
+		if(name === 'label' && match[3]){
+			events[key].label_tree = events[key].label_tree || {};
+			let path = match[3].split('][');
+			let cursor = events[key].label_tree;
+			for(let p=0; p<path.length; p++){
+				if(p === path.length - 1){
+					cursor[path[p]] = String(form[i].value || '');
+				}else{
+					cursor[path[p]] = cursor[path[p]] || {};
+					cursor = cursor[path[p]];
+				}
+			}
+		}else if(match[3] && !match[3].includes('pair_')){
+			events[key][match[3]] = String(form[i].value || '');
+		}else if(match[4]){
 			events[key][name] = [].concat(events[key][name] || [], String(form[i].value || ''));
 		}else{
 			events[key][name] = String(form[i].value || '');
+		}
+	}
+	
+	for(let key in events){
+		if(!Object.prototype.hasOwnProperty.call(events, key) || events[key].label){
+			continue;
+		}
+		if(events[key].label_tree && (events[key].label_tree.pair_first !== undefined || events[key].label_tree.pair_second !== undefined)){
+			events[key].label = JSON.stringify(events[key].label_tree);
+			events[key].pair = events[key].label_tree;
+		}else if(events[key].time_start || events[key].time_end){
+			events[key].label = formatTimeLabel(events[key].time_start, events[key].time_end);
+		}else if(events[key].label_tree && (events[key].label_tree.time_start || events[key].label_tree.time_end)){
+			events[key].label = formatTimeLabel(events[key].label_tree.time_start, events[key].label_tree.time_end);
 		}
 	}
 	
@@ -110,20 +345,63 @@ function validateEventLabels(form, preview){
 			continue;
 		}
 		
-		let label = fields.label || '';
 		let $row = $('#event-settings tr[data-time="'+key+'"]');
 		let hidden = !$row.children('td').length;
-		let isImage = hidden
+		let pairData = fields.pair || null;
+		if(!pairData && fields.label){
+			try{
+				let parsed = JSON.parse(String(fields.label));
+				if(parsed && typeof parsed === 'object' && ('pair_first' in parsed || 'pair_second' in parsed)){
+					pairData = parsed;
+				}
+			}catch(e){}
+		}
+		if(!pairData && !hidden && $row.find('.rsc-event-pair').length){
+			pairData = readPairInputs($row, key);
+		}
+		let label = pairData ? formatPairLabel(pairData) : displayEventLabel(fields.label || '');
+		let isPair = !!pairData || (!hidden && $row.find('.rsc-event-pair').length > 0);
+		let isImage = !isPair && (hidden
 			? (SMJP_RSC.hiddenImageEvents || []).indexOf(key) !== -1
-			: $row.find('.rsc-event-custom-label-image-button').length > 0;
+			: $row.find('.rsc-event-custom-label-image-button').length > 0);
 		let message = '';
 		
-		if(isImage){
+		if(isPair){
+			if(!pairData || pairChildBlank(pairData.pair_first) || pairChildBlank(pairData.pair_second)){
+				let imageMissing = false;
+				if(!hidden){
+					['first', 'second'].forEach(function(side){
+						let value = pairData ? (side === 'first' ? pairData.pair_first : pairData.pair_second) : '';
+						if(pairChildBlank(value) && $row.find('[data-rsc-pair-side="'+side+'"] .rsc-event-custom-label-image-button').length){
+							imageMissing = true;
+						}
+					});
+				}
+				message = imageMissing ? SMJP_RSC.EVENT_IMAGE_REQUIRED : SMJP_RSC.EVENT_LABEL_REQUIRED;
+			}
+		}else if(isImage){
 			if(!/^<img\s[^<>]*>$/i.test(label.trim()) && !/^[1-9][0-9]*$/.test(label)){
 				message = SMJP_RSC.EVENT_IMAGE_REQUIRED;
 			}
 		}else if(blankLabel(label)){
 			message = SMJP_RSC.EVENT_LABEL_REQUIRED;
+		}
+		
+		if(message === ''){
+			let endBeforeStart = false;
+			if(isPair){
+				let pairConfig = hidden ? hiddenPairTypeTree(fields) : null;
+				endBeforeStart = !!(pairData && pairChildTimeEndBeforeStart(pairData, pairConfig));
+			}else if(fields.time_start || fields.time_end){
+				endBeforeStart = timeEndBeforeStart(fields.time_start, fields.time_end);
+			}else if(fields.label_tree){
+				endBeforeStart = pairChildTimeEndBeforeStart(fields.label_tree);
+			}else if(hidden && (SMJP_RSC.hiddenTimeEvents || []).indexOf(key) !== -1){
+				endBeforeStart = storedTimeEndBeforeStart(fields.label);
+			}
+			if(endBeforeStart){
+				message = SMJP_RSC.EVENT_TIME_END_BEFORE_START;
+			}
 		}
 		
 		if(message === ''){

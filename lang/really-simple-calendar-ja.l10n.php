@@ -36,6 +36,10 @@ return array (
     'Select' => '選択',
     'Text Area' => 'テキストエリア',
     'Text Field' => 'テキスト',
+    'Time Field' => '時間',
+    'Pair Field' => 'ペアフィールド',
+    '①' => '①',
+    '②' => '②',
     'Invalid nonce. Loading the calendar failed.' => '不正なnonceです。カレンダーの読み込みに失敗しました。',
     'Loading the calendar failed.' => 'カレンダーの読み込みに失敗しました。',
     'Invalid post. Loading the calendar failed. error code E2' => 'カレンダーの読み込みに失敗しました。',
@@ -168,5 +172,6 @@ return array (
     'Very Simple Calendar for multiple purpose.' => '必要最低限のカレンダーです。',
     'Please enter a display name for the event.' => 'イベントの表示名を入力してください。',
     'Please select an image for the event display name.' => 'イベントの表示名に使う画像を選択してください。',
+    'Please enter an end time that is not earlier than the start time.' => '終了時刻は開始時刻より前にしないでください。',
   ),
 );

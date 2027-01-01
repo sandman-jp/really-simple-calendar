@@ -152,6 +152,24 @@ msgstr "テキストエリア"
 msgid "Text Field"
 msgstr "テキスト"
 
+#: extensions/custom-label/fields/time.php:19
+msgid "Time Field"
+msgstr "時間"
+
+#: extensions/custom-label/fields/pair.php:19
+msgid "Pair Field"
+msgstr "ペアフィールド"
+
+#: extensions/custom-label/fields/pair.php
+#: extensions/custom-label/admin/part-custom-label.php
+msgid "①"
+msgstr "①"
+
+#: extensions/custom-label/fields/pair.php
+#: extensions/custom-label/admin/part-custom-label.php
+msgid "②"
+msgstr "②"
+
 #: extensions/multi-calendar/admin/mc-ajax.php:27 includes/admin/ajax.php:160
 msgid "Invalid nonce. Loading the calendar failed."
 msgstr "不正なnonceです。カレンダーの読み込みに失敗しました。"
@@ -762,6 +780,10 @@ msgstr "イベントの表示名を入力してください。"
 #: includes/Application/SaveEvents.php:190
 msgid "Please select an image for the event display name."
 msgstr "イベントの表示名に使う画像を選択してください。"
+
+#: includes/Application/SaveEvents.php:222
+msgid "Please enter an end time that is not earlier than the start time."
+msgstr "終了時刻は開始時刻より前にしないでください。"
 
 #. Author of the plugin/theme
 msgid "sandman.jp"

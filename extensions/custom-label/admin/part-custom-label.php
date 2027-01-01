@@ -9,6 +9,48 @@ if(!isset($is_custom_label_locked[$n])){
 if(!isset($visibles) || !is_array($visibles)){
 	$visibles = array();
 }
+if(!isset($pairs) || !is_array($pairs)){
+	$pairs = array();
+}
+if(!function_exists('smjp_rsc_cl_echo_pair_settings')){
+	function smjp_rsc_cl_echo_pair_settings($n, $config, $depth, $name_prefix, $field_types, $sanitized_attr){
+		$config = function_exists('smjp_rsc_cl_sanitize_pair_config') ? smjp_rsc_cl_sanitize_pair_config($config, $depth) : array('first' => array('type' => 'textfield', 'choices' => ''), 'second' => array('type' => 'textfield', 'choices' => ''));
+		$max = function_exists('smjp_rsc_cl_pair_max_depth') ? smjp_rsc_cl_pair_max_depth() : 3;
+		foreach(array('first' => __('①', 'really-simple-calendar'), 'second' => __('②', 'really-simple-calendar')) as $side=>$label){
+			$child = isset($config[$side]) && is_array($config[$side]) ? $config[$side] : array('type' => 'textfield', 'choices' => '');
+			$child_type = isset($child['type']) ? (string)$child['type'] : 'textfield';
+			$child_choices = isset($child['choices']) ? (string)$child['choices'] : '';
+			$child_name = $name_prefix.'['.$side.']';
+			?>
+			<div class="rsc-custom-label-pair-child" data-pair-depth="<?php echo esc_attr($depth); ?>">
+				<div class="rsc-event-inputs">
+					<label><?php echo esc_html($label); ?> : </label>
+					<select name="<?php echo esc_attr($child_name); ?>[type]" class="rsc-custom-label-pair-type" <?php smjp_rsc_echo_lock_attr( $sanitized_attr ); ?>>
+						<?php foreach($field_types as $fl):
+							if($fl->get_type() === 'pair' && $depth >= $max){
+								continue;
+							}
+						?>
+						<option value="<?php echo esc_attr($fl->get_type()); ?>" <?php selected($child_type, $fl->get_type()); ?> <?php echo $fl->has_choice() ? esc_attr('data-has-choice="true"') : ''; ?>><?php echo esc_html($fl->get_name()); ?></option>
+						<?php endforeach; ?>
+					</select>
+				</div>
+				<div class="rsc-custom-label-pair-choices rsc-event-inputs">
+					<label><?php esc_html_e('Choices', 'really-simple-calendar'); ?> : </label>
+					<textarea name="<?php echo esc_attr($child_name); ?>[choices]" <?php smjp_rsc_echo_lock_attr( $sanitized_attr ); ?>><?php echo esc_textarea($child_choices); ?></textarea>
+				</div>
+				<div class="rsc-custom-label-pair-nested">
+					<?php
+					if($depth < $max){
+						smjp_rsc_cl_echo_pair_settings($n, $child_type === 'pair' ? $child : array(), $depth + 1, $child_name, $field_types, $sanitized_attr);
+					}
+					?>
+				</div>
+			</div>
+			<?php
+		}
+	}
+}
 $lock_name = SMJP_RS_CALENDAR.'_custom_label_lock['.$n.']';
 $isnt_x = !($n=='x');
 
@@ -64,6 +106,15 @@ $sanitized_attr = ob_get_clean();
 			</div>
 			
 			<div class="rsc-event-unit">
+				<div class="rsc-custom-label-pair rsc-event-inputs">
+					<?php
+					$pair_config = isset($pairs[$n]) ? $pairs[$n] : array();
+					smjp_rsc_cl_echo_pair_settings($n, $pair_config, 1, SMJP_RS_CALENDAR.'_custom_label_pair['.$n.']', $this->get_field_types(), $sanitized_attr);
+					?>
+				</div>
+			</div>
+			
+			<div class="rsc-event-unit">
 				
 			</div>
 			<div class="rsc-event-unit">
@@ -104,4 +155,5 @@ unset($names[$n]);
 unset($visibles[$n]);
 unset($types[$n]);
 unset($choices[$n]);
+unset($pairs[$n]);
 ?>

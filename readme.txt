@@ -5,7 +5,7 @@ Tags: calendar, events, widget, shortcode, schedule
 Requires at least: 6.7
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 0.6.7
+Stable tag: 0.6.8
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -27,7 +27,7 @@ On the settings screen you can:
 An administrator can enable these bundled extensions from Configuration:
 
 * Multi Calendar adds the RS Multi Calendars menu. Each calendar is a separate post with its own events and settings. Display it with `[rsc id="POST_ID"]`. On that calendar's Style Sheet panel, General Settings is the shared CSS and For this post is the CSS for that calendar.
-* Custom Label adds field types for the event display name: Text Field, Text Area, Radio Button, Dropdown, Email Field, and Image File.
+* Custom Label adds field types for the event display name: Text Field, Text Area, Radio Button, Dropdown, Email Field, Image File, Time Field, and Pair Field. A time field is shown as the start time, a tilde, and the end time. A pair field shows two child fields as one display name, with the second child in parentheses unless it is an image.
 * Visual Editor adds the Really Simple Calendar block to posts and pages. The widgets screen keeps the classic widget, and does not use Visual Editor. In the block editor, a user with the required access can open an event on the calendar and change its display name. A locked event cannot have its display name changed there, including by the user who locked it. An event hidden from the calendar cannot have its display name changed there either. When the event repeats, or covers more than one day, saving offers This event only and All events. This event only excludes that day and creates a new single-day event with the new display name. All events changes the display name of every occurrence.
 
 Common events are the events saved on the main Really Simple Calendar settings screen. The main calendar always shows them. When Multi Calendar is enabled, each extra calendar can show or hide those common events.
@@ -76,6 +76,14 @@ When you delete the plugin from the Plugins screen in the browser, WordPress ask
 6. Monthly calendar on the public site.
 
 == Changelog ==
+
+= 0.6.8 =
+
+* After filtering the event list by period, Custom Label type changes and image buttons work on the rows shown by the filter.
+* Saving while a period filter is active keeps the hidden events, including their Custom Label selections.
+* A time custom field saves the start and end times and shows them as start ~ end.
+* A pair custom field saves two child fields and shows them as one display name. The second child is in parentheses unless it is an image.
+* A time custom field, including a time inside a pair, now rejects an end time earlier than the start time when saving or previewing.
 
 = 0.6.7 =
 
