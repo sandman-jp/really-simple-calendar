@@ -1,7 +1,11 @@
 jQuery(function($){
 	
-	//replace label field
-	$('.rsc-event-custom-label-select').change(loadLabelField);
+	function bindCustomLabelControls($scope){
+		$scope = $scope && $scope.length ? $scope : $(document);
+		$scope.find('.rsc-event-custom-label-select').off('change', loadLabelField).on('change', loadLabelField);
+		$scope.find('.rsc-event-custom-label-image-button').off('click', smjp_rsc_cl_select_image).on('click', smjp_rsc_cl_select_image);
+		$scope.find('.rsc-event-custom-label-image-remove').off('click', smjp_rsc_cl_remove_image).on('click', smjp_rsc_cl_remove_image);
+	}
 	
 	function loadLabelField(e){
 		let type = $(this).val();
@@ -25,18 +29,14 @@ jQuery(function($){
 				$field.html(res.data);
 				// Empty display names are reported by SMJP_RSC.validateEventLabels.
 				$field.find('[required]').removeAttr('required');
-				$('.rsc-event-custom-label-image-button', $field).click(smjp_rsc_cl_select_image);
-				
-				$('.rsc-event-custom-label-image-remove', $field).click(smjp_rsc_cl_remove_image);
+				bindCustomLabelControls($field);
 			}
 		});
 	}
 	
 	//image uploader
 	var cl_uploader;
-	$('.rsc-event-custom-label-image-button').click(smjp_rsc_cl_select_image);
-	
-	$('.rsc-event-custom-label-image-remove').click(smjp_rsc_cl_remove_image);
+	bindCustomLabelControls($('#event-settings'));
 	
 	function smjp_rsc_cl_select_image(e){
 		e.preventDefault();
@@ -52,6 +52,8 @@ jQuery(function($){
 		});
 		
 		var id = $(this).closest('tr[data-time]').data('time');
+		var inputName = $(this).attr('data-input-name') || ('smjp_rs_calendar_event_label['+id+']');
+		var $wrap = $(this).closest('.rsc-event-pair-child, .rsc-event-unit, tr[data-time]');
 		
 		cl_uploader.on("select", function() {
 			var images = cl_uploader.state().get("selection");
@@ -63,9 +65,9 @@ jQuery(function($){
 				img.setAttribute('src', sizes.full ? sizes.full.url : file.attributes.url);
 				img.setAttribute('alt', file.attributes.alt || '');
 				img.setAttribute('class', 'wp-image-'+file.id);
-				$('input[name="smjp_rs_calendar_event_label['+id+']"]').val(img.outerHTML);
-				$('#rsc-event-custom-label-image-'+id).attr('src', url);
-				$('#rsc-event-custom-label-image-'+id).parent().addClass('has-image');
+				$('input[name="'+inputName+'"]').val(img.outerHTML);
+				$wrap.find('.rsc-event-custom-label-image').attr('src', url);
+				$wrap.find('.rsc-event-custom-label-image-wrap').addClass('has-image');
 				$('tr[data-time="'+id+'"] .rsc-event-label-error-inline').remove();
 			});
 			
@@ -75,16 +77,23 @@ jQuery(function($){
 	
 	function smjp_rsc_cl_remove_image(e){
 		e.preventDefault();
+		let inputName = $(this).attr('data-input-name') || '';
 		$(this).siblings().attr('src', '');
 		$(this).parent().removeClass('has-image');
-		$(this).closest('tr[data-time]').find('input[name^="smjp_rs_calendar_event_label["]').val('');
+		if(inputName){
+			$('input[name="'+inputName+'"]').val('');
+		}else{
+			$(this).closest('tr[data-time]').find('input[name^="smjp_rs_calendar_event_label["]').val('');
+		}
 	}
 	
 	$(document).on('rscRevealEventItem', 'tr[data-time]', function(){
-		let $row = $(this);
-		$row.find('.rsc-event-custom-label-select').change(loadLabelField);
-		$row.find('.rsc-event-custom-label-image-button').click(smjp_rsc_cl_select_image);
-		$row.find('.rsc-event-custom-label-image-remove').click(smjp_rsc_cl_remove_image);
+		bindCustomLabelControls($(this));
+	});
+	
+	// Filter replaces the event list HTML, so the new rows need the same controls.
+	$('#event-settings').on('rscFilteredEventList', function(e, $list){
+		bindCustomLabelControls($list && $list.length ? $list : $(this));
 	});
 	
 	// The first event row is cleared in place when it is deleted.
@@ -112,7 +121,7 @@ jQuery(function($){
 		
 		$('[data-id]', $tr).attr('data-id', now);
 		
-		$('.rsc-event-custom-label-select', $tr).change(loadLabelField);
+		bindCustomLabelControls($tr);
 	});
 	
 	

@@ -54,8 +54,70 @@
 
 .rsc-event-custom-label-select {
 	@media screen and (max-width: 1024px) {
-		width: 100%;
+		width: 100% !important;
 		height: 40px;
 		margin: 0;
 	}
+}
+
+.rsc-custom-label-pair {
+	display: none;
+	flex-direction: column;
+	gap: 8px;
+	width: 100%;
+}
+
+.rsc-event-unit:has(option[value="pair"]:checked) ~ .rsc-event-unit .rsc-custom-label-pair {
+	display: flex;
+}
+
+.rsc-custom-label-pair-child {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding: 6px 0 6px 8px;
+	border-left: 2px solid #dcdcde;
+}
+
+.rsc-custom-label-pair-choices,
+.rsc-custom-label-pair-nested {
+	display: none;
+}
+
+.rsc-custom-label-pair-child:has(> .rsc-event-inputs option[data-has-choice]:checked) > .rsc-custom-label-pair-choices {
+	display: flex;
+}
+
+.rsc-custom-label-pair-child:has(> .rsc-event-inputs option[value="pair"]:checked) > .rsc-custom-label-pair-nested {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.rsc-event-pair {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 16px;
+	align-items: flex-start;
+	border: 1px solid #8c8f94;
+	border-radius: 5px;
+	padding: 5px 5px 5px 8px;
+	width: 100%;
+	margin-left: 5px;
+	
+	@media screen and (max-width: 1024px) {
+		width: auto;
+	}
+}
+
+.rsc-event-pair-child {
+	display: flex;
+	flex-wrap: nowrap;
+	align-items: center;
+	gap: 10px;
+}
+
+.rsc-event-pair-child-label {
+	font-weight: 600;
+	white-space: nowrap;
 }

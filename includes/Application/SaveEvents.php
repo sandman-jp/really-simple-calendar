@@ -15,6 +15,7 @@ class SaveEvents {
 	
 	const EMPTY_LABEL = 'empty_label';
 	const EMPTY_IMAGE = 'empty_image';
+	const END_BEFORE_START = 'end_before_start';
 	
 	/**
 	 * Save one event field map: array(event key => value).
@@ -55,6 +56,12 @@ class SaveEvents {
 		
 		$numbers = (isset($data[$number_field]) && is_array($data[$number_field])) ? $data[$number_field] : array();
 		$labels = (isset($data[$label_field]) && is_array($data[$label_field])) ? $data[$label_field] : array();
+		if(function_exists('smjp_rsc_cl_normalize_label_value')){
+			foreach($labels as $key=>$label){
+				$labels[$key] = smjp_rsc_cl_normalize_label_value($label);
+			}
+			$data[$label_field] = $labels;
+		}
 		$locks = (isset($data[$lock_field]) && is_array($data[$lock_field])) ? $data[$lock_field] : array();
 		$customs = (isset($data[$custom_field]) && is_array($data[$custom_field])) ? $data[$custom_field] : array();
 		
@@ -95,6 +102,28 @@ class SaveEvents {
 			if($custom_labels && $cl_id !== '' && smjp_rsc_custom_label_type($cl_id) === 'image'){
 				if(!smjp_rsc_parse_image_label($label) && !smjp_rsc_label_attachment_image_id($label)){
 					return new \WP_Error(self::EMPTY_IMAGE, self::label_error_message(self::EMPTY_IMAGE));
+				}
+				continue;
+			}
+			
+			if($custom_labels && $cl_id !== '' && smjp_rsc_custom_label_type($cl_id) === 'time' && function_exists('smjp_rsc_cl_time_label_error')){
+				$error = smjp_rsc_cl_time_label_error($label);
+				if($error !== ''){
+					return new \WP_Error($error, self::label_error_message($error));
+				}
+				continue;
+			}
+			
+			if($custom_labels && $cl_id !== '' && smjp_rsc_custom_label_type($cl_id) === 'pair' && function_exists('smjp_rsc_cl_pair_label_error')){
+				$error = smjp_rsc_cl_pair_label_error($label, smjp_rsc_cl_pair_config($cl_id));
+				if($error === self::EMPTY_IMAGE){
+					return new \WP_Error(self::EMPTY_IMAGE, self::label_error_message(self::EMPTY_IMAGE));
+				}
+				if($error === self::END_BEFORE_START){
+					return new \WP_Error(self::END_BEFORE_START, self::label_error_message(self::END_BEFORE_START));
+				}
+				if($error !== ''){
+					return new \WP_Error(self::EMPTY_LABEL, self::label_error_message(self::EMPTY_LABEL));
 				}
 				continue;
 			}
@@ -188,6 +217,9 @@ class SaveEvents {
 		}
 		if($code === self::EMPTY_IMAGE){
 			return __('Please select an image for the event display name.', 'really-simple-calendar');
+		}
+		if($code === self::END_BEFORE_START){
+			return __('Please enter an end time that is not earlier than the start time.', 'really-simple-calendar');
 		}
 		
 		return '';

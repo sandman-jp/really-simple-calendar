@@ -270,22 +270,10 @@ class setting{
 				continue;
 			}
 			
-			if(preg_match('/^('.SMJP_RS_CALENDAR.'_.+)?\[(\d+|x)\](\[\])?$/', $key, $m)){
+			if(preg_match('/^('.SMJP_RS_CALENDAR.'_.+)?\[(\d+|x)\](?:\[(?:pair_first|pair_second|time_start|time_end)\])*(\[\])?$/', $key, $m)){
 				$field = $m[1];
 				$event_key = $m[2];
-				
-				if(!isset($post_data[$field]) || !is_array($post_data[$field])){
-					$post_data[$field] = array();
-				}
-				
-				if(isset($m[3])){
-					if(!isset($post_data[$field][$event_key]) || !is_array($post_data[$field][$event_key])){
-						$post_data[$field][$event_key] = array();
-					}
-					$post_data[$field][$event_key][] = smjp_rsc_sanitize_value($field, $val);
-				}else{
-					$post_data[$field][$event_key] = smjp_rsc_sanitize_value($field, $val);
-				}
+				smjp_rsc_store_posted_event_value($post_data, $field, $event_key, $key, smjp_rsc_sanitize_value($field, $val), isset($m[3]));
 			}else{
 				$post_data[$key] = smjp_rsc_sanitize_value($key, $val);
 			}

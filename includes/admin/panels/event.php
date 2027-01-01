@@ -119,7 +119,7 @@ class event extends panel{
 	
 	/*
 	 * HTML of the event rows (visible + hidden stash).
-	 * @return array{html:string,excludes:array}
+	 * @return array{html:string,excludes:array,images:array,times:array}
 	 */
 	function render_event_rows($settings, $search_from, $search_to, $search_order){
 		
@@ -150,13 +150,19 @@ class event extends panel{
 		
 		$exclude_map = array();
 		$hidden_images = array();
-		$customs = defined('SMJP_RSC_CL_DIR') ? smjp_rsc_get_option(SMJP_RS_CALENDAR.'_event_custom_label_selected') : array();
+		$hidden_times = array();
+		$customs = defined('SMJP_RSC_CL_DIR') ? smjp_rsc_event_custom_label_selected() : array();
 		$customs = is_array($customs) ? $customs : array();
 		ob_start();
 		$i = 0;
 		foreach($num as $n=>$v){
-			if(empty($v) && isset($customs[$n]) && smjp_rsc_custom_label_type((string)$customs[$n]) === 'image'){
-				$hidden_images[] = (string)$n;
+			if(empty($v) && isset($customs[$n])){
+				$hidden_type = smjp_rsc_custom_label_type((string)$customs[$n]);
+				if($hidden_type === 'image'){
+					$hidden_images[] = (string)$n;
+				}elseif($hidden_type === 'time'){
+					$hidden_times[] = (string)$n;
+				}
 			}
 			if(!empty($v) && !empty($excludes[$n]) && is_array($excludes[$n])){
 				$exclude_map[(string)$n] = array_values($excludes[$n]);
@@ -169,7 +175,58 @@ class event extends panel{
 			'html' => ob_get_clean(),
 			'excludes' => $exclude_map,
 			'images' => $hidden_images,
+			'times' => $hidden_times,
 		);
+	}
+	
+	/*
+	 * Pair child types, keyed by custom label id. Used to read a hidden pair row.
+	 *
+	 * @return array
+	 */
+	function pair_label_types(){
+		$map = array();
+		if(!defined('SMJP_RSC_CL_DIR') || !function_exists('smjp_rsc_cl_pair_config')){
+			return $map;
+		}
+		
+		$types = get_option(SMJP_RS_CALENDAR.'_custom_label_type');
+		if(!is_array($types)){
+			return $map;
+		}
+		
+		foreach($types as $cl_id=>$type){
+			if((string)$type !== 'pair'){
+				continue;
+			}
+			$map[(string)$cl_id] = $this->pair_type_tree(smjp_rsc_cl_pair_config((string)$cl_id));
+		}
+		
+		return $map;
+	}
+	
+	/*
+	 * Child types of one pair definition, without choices.
+	 *
+	 * @return array{first:array,second:array}
+	 */
+	function pair_type_tree($config){
+		$config = is_array($config) ? $config : array();
+		$tree = array();
+		
+		foreach(array('first', 'second') as $side){
+			$child = isset($config[$side]) && is_array($config[$side]) ? $config[$side] : array();
+			$type = isset($child['type']) ? (string)$child['type'] : 'textfield';
+			$node = array('type' => $type);
+			if($type === 'pair'){
+				$nested = $this->pair_type_tree($child);
+				$node['first'] = $nested['first'];
+				$node['second'] = $nested['second'];
+			}
+			$tree[$side] = $node;
+		}
+		
+		return $tree;
 	}
 	
 	function update($key, $post_data){
@@ -330,6 +387,8 @@ class event extends panel{
 		?>
 			var rsc_event_exclude_list = <?php echo wp_json_encode($rows['excludes']); ?>;
 			SMJP_RSC.hiddenImageEvents = <?php echo wp_json_encode($rows['images']); ?>;
+			SMJP_RSC.hiddenTimeEvents = <?php echo wp_json_encode($rows['times']); ?>;
+			SMJP_RSC.customLabelPairTypes = <?php echo wp_json_encode($this->pair_label_types()); ?>;
 		<?php
 		$event_js = ob_get_clean();
 		wp_add_inline_script(SMJP_RSC_.'admin', $event_js, 'after');

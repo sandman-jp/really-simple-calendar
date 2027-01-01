@@ -335,24 +335,11 @@ class mc_setting extends smjp_rsc\Admin\setting{
 							continue;
 						}
 						
-						if(preg_match('/^('.SMJP_RS_CALENDAR.'_event_.+)?\[(\d+)\](\[\])?$/', $key, $m)){
+						if(preg_match('/^('.SMJP_RS_CALENDAR.'_event_.+)?\[(\d+)\](?:\[(?:pair_first|pair_second|time_start|time_end)\])*(\[\])?$/', $key, $m)){
 							//イベントの場合
 							$k = $m[1];
 							$val = smjp_rsc_sanitize_value($k, $val);
-							
-							if(!isset($this->_post_data[$k])){
-								$this->_post_data[$k] = array();
-							}
-							if(isset($m[3])){
-								//配列なら(repeats & excludes)
-								if(!isset($this->_post_data[$k][$m[2]])){
-									$this->_post_data[$k][$m[2]] = array();
-								}
-								$this->_post_data[$k][$m[2]][] = $val;
-								
-							}else{
-								$this->_post_data[$k][$m[2]] = $val;
-							}
+							smjp_rsc_store_posted_event_value($this->_post_data, $k, $m[2], $key, $val, isset($m[3]));
 						}else{
 							//イベント以外
 							$this->_post_data[$key] = smjp_rsc_sanitize_value($key, $val);

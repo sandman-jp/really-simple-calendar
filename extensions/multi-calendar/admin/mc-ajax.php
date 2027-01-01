@@ -46,15 +46,7 @@ class mc_ajax{
 									$params[$kk] = array();
 								}
 								
-								if(substr($key, -2) === '[]'){
-									//several values. (repeat & exclude)
-									if(!isset($params[$kk][$m[2]]) || !is_array($params[$kk][$m[2]])){
-										$params[$kk][$m[2]] = array();
-									}
-									$params[$kk][$m[2]][] = $value;
-								}else{
-									$params[$kk][$m[2]] = $value;
-								}
+								smjp_rsc_store_posted_event_value($params, $kk, $m[2], $key, $value, substr($key, -2) === '[]');
 							}else{
 								$params[$key] = $value;
 							}

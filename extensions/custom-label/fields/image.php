@@ -68,32 +68,35 @@ class image extends smjp_rsc_cl\field {
 		return null !== $image ? $image['src'] : '';
 	}
 	
-	function get_field($n, $label_value = '', $cl_choice = '', $sanitized_attr = ''){
+	function get_field($n, $label_value = '', $cl_choice = '', $sanitized_attr = '', $input_name = ''){
 		$legacy = smjp_rsc_attachment_image_label($label_value);
 		if($legacy !== ''){
 			$label_value = $legacy;
 		}
 		$label_url = $this->preview_url($label_value);
+		$input_name = $input_name !== '' ? $input_name : SMJP_RS_CALENDAR.'_event_label['.$n.']';
+		$image_id = 'rsc-event-custom-label-image-'.preg_replace('/[^a-zA-Z0-9_-]/', '-', $input_name);
 		ob_start();
 		?>
 		<label><?php esc_html_e('Label', 'really-simple-calendar'); ?><span class="dashicons dashicons-editor-help" title="<?php esc_html_e('This is the name which will appear on pages.', 'really-simple-calendar'); ?>"></span> : </label>
 		
 		<input 
 			type="hidden" 
-			name="<?php echo esc_attr(SMJP_RS_CALENDAR); ?>_event_label[<?php echo esc_attr($n); ?>]" 
+			name="<?php echo esc_attr($input_name); ?>" 
 			value="<?php echo esc_attr($label_value); ?>"
 			<?php smjp_rsc_echo_lock_attr( $sanitized_attr ); ?>
 			>
 		
 		<figure class="rsc-event-custom-label-image-wrap <?php if($label_url !== ''):?>has-image<?php endif; ?>">
-			<img id="rsc-event-custom-label-image-<?php echo esc_attr($n); ?>" <?php if($label_url !== ''):?>src="<?php echo esc_url($label_url); ?>" <?php endif; ?> alt="" class="rsc-event-custom-label-image" />
+			<img id="<?php echo esc_attr($image_id); ?>" <?php if($label_url !== ''):?>src="<?php echo esc_url($label_url); ?>" <?php endif; ?> alt="" class="rsc-event-custom-label-image" />
 			<button 
 				data-event-id="<?php echo esc_attr($n); ?>" 
+				data-input-name="<?php echo esc_attr($input_name); ?>"
 				class="rsc-event-custom-label-image-remove"
 				<?php smjp_rsc_echo_lock_attr( $sanitized_attr ); ?>
 				><span class="dashicons dashicons-dismiss"></span></button>
 		</figure>
-		<button class="rsc-event-custom-label-image-button button" data-event-id="<?php echo esc_attr($n); ?>" <?php smjp_rsc_echo_lock_attr( $sanitized_attr ); ?>>画像を選択</button>
+		<button class="rsc-event-custom-label-image-button button" data-event-id="<?php echo esc_attr($n); ?>" data-input-name="<?php echo esc_attr($input_name); ?>" <?php smjp_rsc_echo_lock_attr( $sanitized_attr ); ?>>画像を選択</button>
 			
 		
 		<?php

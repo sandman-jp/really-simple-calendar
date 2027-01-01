@@ -85,7 +85,7 @@ class ajax{
 			$search_from = '';
 			$search_to = '';
 			if($post_id && !isset($this->_filter_global_event_keys[$event_key])){
-				$revealed = $this->_with_calendar_post($panel, $settings, $post_id);
+				$revealed = $this->_with_calendar_post($panel, $settings, $post_id, $search_from, $search_to, $search_order);
 				remove_filter('smjp_rsc_is_disabled', array($this, 'filter_events_is_disabled'), 10);
 				$this->_filter_global_event_keys = null;
 				wp_send_json_success($revealed);
@@ -93,7 +93,11 @@ class ajax{
 			}
 		}
 		
-		$rows = $panel->render_event_rows($settings, $search_from, $search_to, $search_order);
+		if($post_id){
+			$rows = $this->_with_calendar_post($panel, $settings, $post_id, $search_from, $search_to, $search_order);
+		}else{
+			$rows = $panel->render_event_rows($settings, $search_from, $search_to, $search_order);
+		}
 		
 		if($post_id){
 			remove_filter('smjp_rsc_is_disabled', array($this, 'filter_events_is_disabled'), 10);
@@ -105,15 +109,15 @@ class ajax{
 	}
 	
 	/*
-	 * Render a calendar's event row with that calendar as the current post,
+	 * Render calendar event rows with that calendar as the current post,
 	 * so its custom label selection is found.
 	 */
-	private function _with_calendar_post(Panel\event $panel, $settings, $post_id){
+	private function _with_calendar_post(Panel\event $panel, $settings, $post_id, $search_from='', $search_to='', $search_order=''){
 		global $post;
 		$previous = $post;
 		$post = get_post($post_id);
 		setup_postdata($post);
-		$rows = $panel->render_event_rows($settings, '', '', '');
+		$rows = $panel->render_event_rows($settings, $search_from, $search_to, $search_order);
 		wp_reset_postdata();
 		$post = $previous;
 		
@@ -273,15 +277,7 @@ class ajax{
 								$params[$kk] = array();
 							}
 							
-							if(substr($key, -2) === '[]'){
-								//several values. (repeat & exclude)
-								if(!isset($params[$kk][$m[2]]) || !is_array($params[$kk][$m[2]])){
-									$params[$kk][$m[2]] = array();
-								}
-								$params[$kk][$m[2]][] = $value;
-							}else{
-								$params[$kk][$m[2]] = $value;
-							}
+							smjp_rsc_store_posted_event_value($params, $kk, $m[2], $key, $value, substr($key, -2) === '[]');
 						}else{
 							$params[$key] = $value;
 						}

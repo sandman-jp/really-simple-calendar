@@ -66,6 +66,9 @@ class cl_ajax{
 			$choices = array();
 		}
 		$cl_choice = isset($choices[$cl_id]) ? $choices[$cl_id] : '';
+		if($cl_type === 'pair' && function_exists('smjp_rsc_cl_pair_config')){
+			$cl_choice = wp_json_encode(smjp_rsc_cl_pair_config($cl_id));
+		}
 		
 		require_once SMJP_RSC_CL_DIR.'/fields/'.$cl_type.'.php';
 		

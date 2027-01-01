@@ -444,6 +444,7 @@ jQuery(function($){
 			if(res.success && res.data && typeof res.data.html != 'undefined'){
 				$list.html(res.data.html);
 				SMJP_RSC.hiddenImageEvents = res.data.images || [];
+				SMJP_RSC.hiddenTimeEvents = res.data.times || [];
 				initExcludeList(res.data.excludes || {});
 				$list.find('.rsc-lock-inputs input').off('change').change(SMJP_RSC.toggleReadonly);
 				syncEventListRestrictions($list);
@@ -511,6 +512,7 @@ jQuery(function($){
 				$(this).find('.rsc-col-index').text(i);
 			});
 			SMJP_RSC.hiddenImageEvents = (SMJP_RSC.hiddenImageEvents || []).filter(function(k){ return k !== key; });
+			SMJP_RSC.hiddenTimeEvents = (SMJP_RSC.hiddenTimeEvents || []).filter(function(k){ return k !== key; });
 			$row.trigger('rscRevealEventItem');
 			deferred.resolve($row);
 		}, function(){

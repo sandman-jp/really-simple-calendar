@@ -136,3 +136,11 @@ span.rsc-ve-image.has-image {
 .rsc-ve-editor .rsc-ve-image.has-image + .rsc-ve-image-button {
 	display: none;
 }
+.rsc-ve-pair {
+	display: flex;
+	flex-direction: column;
+}
+.rsc-ve-pair-child {
+	display: inline-block;
+	margin: 3px 0;
+}

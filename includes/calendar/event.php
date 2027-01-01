@@ -284,6 +284,16 @@ class event extends setting{
 			$image_html = smjp_rsc_image_label_html_if_unresolved($value, $label, $k);
 			if($image_html !== ''){
 				$value = $image_html;
+			}else{
+				$time_text = smjp_rsc_time_label_text_if_unresolved($value, $label);
+				if($time_text !== ''){
+					$value = $time_text;
+				}else{
+					$pair_html = smjp_rsc_pair_label_html_if_unresolved($value, $label, $k);
+					if($pair_html !== ''){
+						$value = $pair_html;
+					}
+				}
 			}
 			$title = smjp_rsc_get_event_label_title($label, $k);
 			

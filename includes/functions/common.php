@@ -484,6 +484,15 @@ function smjp_rsc_sanitize_value($key, $val, $parent=null){
 		}
 	}
 	
+	// Time and pair custom labels post nested values, and are stored as JSON.
+	if(is_array($val) && smjp_rsc_is_event_label_key($key) && (isset($val['time_start']) || isset($val['time_end']) || isset($val['pair_first']) || isset($val['pair_second'])) && function_exists('smjp_rsc_cl_normalize_label_value')){
+		return smjp_rsc_cl_normalize_label_value($val);
+	}
+	
+	if(!is_array($val) && smjp_rsc_is_event_label_key($key) && function_exists('smjp_rsc_cl_is_pair_label_json') && smjp_rsc_cl_is_pair_label_json($val)){
+		return smjp_rsc_cl_normalize_label_value($val);
+	}
+	
 	if(is_array($val)){
 		foreach($val as $k=>$v){
 			$val[$k] = smjp_rsc_sanitize_value($k, $v, $key);
@@ -626,10 +635,10 @@ function smjp_rsc_default_setting_panel($post_id=0){
 }
 
 /*
- * Custom label chosen for one event. Empty when the event uses the default text.
+ * Custom label selections for the event list.
  * Global selections come from get_option(); a calendar being rendered is merged in.
  */
-function smjp_rsc_event_custom_label_id($event_key){
+function smjp_rsc_event_custom_label_selected(){
 	
 	$selected = get_option(SMJP_RS_CALENDAR.'_event_custom_label_selected');
 	if(!is_array($selected)){
@@ -640,6 +649,17 @@ function smjp_rsc_event_custom_label_id($event_key){
 	if(is_array($user_selected)){
 		$selected += $user_selected;
 	}
+	
+	return $selected;
+}
+
+/*
+ * Custom label chosen for one event. Empty when the event uses the default text.
+ * Global selections come from get_option(); a calendar being rendered is merged in.
+ */
+function smjp_rsc_event_custom_label_id($event_key){
+	
+	$selected = smjp_rsc_event_custom_label_selected();
 	
 	if(!isset($selected[$event_key])){
 		return '';
@@ -760,7 +780,60 @@ function smjp_rsc_is_event_label_key($key){
 	}
 	
 	$field = SMJP_RS_CALENDAR.'_event_label';
-	return $key === $field || preg_match('/^'.preg_quote($field, '/').'\[(\d+|x)\]$/', $key) === 1;
+	return $key === $field || preg_match('/^'.preg_quote($field, '/').'\[(\d+|x)\](?:\[(?:pair_first|pair_second|time_start|time_end)\])*$/', $key) === 1;
+}
+
+/*
+ * Store one posted event input. Time custom labels use a nested start/end pair.
+ */
+function smjp_rsc_store_posted_event_value(&$fields, $field, $event_key, $input_name, $value, $is_list=false){
+	
+	if(!isset($fields[$field]) || !is_array($fields[$field])){
+		$fields[$field] = array();
+	}
+	
+	if(preg_match('/^\Q'.SMJP_RS_CALENDAR.'_event_label\E\[(?:\d+|x)\]((?:\[(?:pair_first|pair_second|time_start|time_end)\])+)$/', (string)$input_name, $m)){
+		preg_match_all('/\[(pair_first|pair_second|time_start|time_end)\]/', $m[1], $keys);
+		$path = $keys[1];
+		if(!isset($fields[$field][$event_key]) || !is_array($fields[$field][$event_key])){
+			$fields[$field][$event_key] = array();
+		}
+		$cursor = &$fields[$field][$event_key];
+		$last = count($path) - 1;
+		foreach($path as $i=>$part){
+			if($i === $last){
+				$cursor[$part] = $value;
+				break;
+			}
+			if(!isset($cursor[$part]) || !is_array($cursor[$part])){
+				$cursor[$part] = array();
+			}
+			$cursor = &$cursor[$part];
+		}
+		unset($cursor);
+		return;
+	}
+	
+	if(preg_match('/\[(time_start|time_end)\]$/', (string)$input_name, $m)){
+		if(!isset($fields[$field][$event_key]) || !is_array($fields[$field][$event_key])){
+			$fields[$field][$event_key] = array(
+				'time_start' => '',
+				'time_end' => '',
+			);
+		}
+		$fields[$field][$event_key][$m[1]] = $value;
+		return;
+	}
+	
+	if($is_list){
+		if(!isset($fields[$field][$event_key]) || !is_array($fields[$field][$event_key])){
+			$fields[$field][$event_key] = array();
+		}
+		$fields[$field][$event_key][] = $value;
+		return;
+	}
+	
+	$fields[$field][$event_key] = $value;
 }
 
 /*
@@ -896,7 +969,59 @@ function smjp_rsc_get_event_label_title($label, $event_key){
 		if(null !== $image){
 			return $image['alt'];
 		}
+		
+		$time_text = smjp_rsc_time_label_text_if_unresolved($label, $label);
+		if($time_text !== ''){
+			return $time_text;
+		}
+		
+		$pair_text = smjp_rsc_pair_label_text_if_unresolved($label, $label, $event_key);
+		if($pair_text !== ''){
+			return wp_strip_all_tags($pair_text);
+		}
 	}
 	
 	return $title;
+}
+
+/*
+ * If rendering left a stored time JSON value unchanged, show "{start} ~ {end}".
+ */
+function smjp_rsc_time_label_text_if_unresolved($rendered, $label){
+	
+	if(!is_string($rendered) || !is_string($label) || !function_exists('smjp_rsc_cl_display_time_label')){
+		return '';
+	}
+	
+	if($rendered !== $label && $rendered !== nl2br($label)){
+		return '';
+	}
+	
+	$display = smjp_rsc_cl_display_time_label($label);
+	
+	return null !== $display ? $display : '';
+}
+
+/*
+ * If rendering left a stored pair JSON value unchanged, show the pair display.
+ */
+function smjp_rsc_pair_label_html_if_unresolved($rendered, $label, $event_key){
+	
+	if(!is_string($rendered) || !is_string($label) || !function_exists('smjp_rsc_cl_display_pair_label')){
+		return '';
+	}
+	
+	if($rendered !== $label && $rendered !== nl2br($label)){
+		return '';
+	}
+	
+	$display = smjp_rsc_cl_display_pair_label($label, $event_key);
+	
+	return null !== $display ? $display : '';
+}
+
+function smjp_rsc_pair_label_text_if_unresolved($rendered, $label, $event_key){
+	$html = smjp_rsc_pair_label_html_if_unresolved($rendered, $label, $event_key);
+	
+	return $html !== '' ? $html : '';
 }

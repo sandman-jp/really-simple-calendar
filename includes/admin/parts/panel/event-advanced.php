@@ -27,7 +27,7 @@ global $wp_locale;
 	<label><?php esc_html_e('Period', 'really-simple-calendar'); ?> : </label>
 	<div class="rsc-event-inputs-nowrap">
 		<input type="date" name="<?php echo esc_attr(SMJP_RS_CALENDAR); ?>_event_date[<?php echo esc_attr($n); ?>]" value="<?php echo esc_attr($dates[$n]); ?>" class="text rsc-calendar-event-date" <?php smjp_rsc_echo_lock_attr( $sanitized_attr ); ?>>
-		<span style="padding: 0 10px;display: flex;align-items: center;"> ~ </span>
+		<span class="rsc-range-delimiter"> ~ </span>
 		<?php $lasts[$n] = empty($lasts[$n]) ? '' : $lasts[$n]; ?>
 		<input type="date" name="<?php echo esc_attr(SMJP_RS_CALENDAR); ?>_event_last[<?php echo esc_attr($n); ?>]" value="<?php echo esc_attr($lasts[$n]); ?>" class="text rsc-calendar-event-last" <?php smjp_rsc_echo_lock_attr( $sanitized_attr ); ?>>
 	</div>

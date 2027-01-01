@@ -128,6 +128,7 @@ class preview{
 				'saving' => esc_html__('Saving…', 'really-simple-calendar'),
 				'saved' => esc_html__('Saved.', 'really-simple-calendar'),
 				'failed' => esc_html__('The display name could not be saved.', 'really-simple-calendar'),
+				'timeEndBeforeStart' => \sandmanjp\ReallySimpleCalendar\Application\SaveEvents::label_error_message('end_before_start'),
 				'chooseImage' => esc_html__('Select image', 'really-simple-calendar'),
 				'chooseImageTitle' => esc_html__('Select an image', 'really-simple-calendar'),
 			)
@@ -153,10 +154,15 @@ class preview{
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is checked in read_event_request().
 		if(isset($_POST['label']) && is_string($_POST['label'])){
 			// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Nonce is checked in read_event_request(). smjp_rsc_sanitize_image_label() rebuilds one safe img tag.
-			$raw = smjp_rsc_sanitize_image_label(wp_unslash($_POST['label']));
-			if($raw === ''){
-				// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is checked in read_event_request().
-				$raw = sanitize_textarea_field(wp_unslash($_POST['label']));
+			$posted = wp_unslash($_POST['label']);
+			if(function_exists('smjp_rsc_cl_is_pair_label_json') && smjp_rsc_cl_is_pair_label_json($posted)){
+				$raw = $posted;
+			}else{
+				$raw = smjp_rsc_sanitize_image_label($posted);
+				if($raw === ''){
+					// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is checked in read_event_request().
+					$raw = sanitize_textarea_field($posted);
+				}
 			}
 		}
 		$label = $this->sanitize_label($raw, $event);
@@ -658,6 +664,9 @@ class preview{
 				if($field){
 					$choices = get_option(SMJP_RS_CALENDAR.'_custom_label_choices');
 					$choice = (is_array($choices) && isset($choices[$cl_id])) ? (string)$choices[$cl_id] : '';
+					if($cl_type === 'pair' && function_exists('smjp_rsc_cl_pair_config')){
+						$choice = wp_json_encode(smjp_rsc_cl_pair_config($cl_id));
+					}
 					$custom = array(
 						'field' => $field,
 						'choice' => $choice,
@@ -720,6 +729,16 @@ class preview{
 		$image_html = smjp_rsc_image_label_html_if_unresolved($value, $label, $key);
 		if($image_html !== ''){
 			$value = $image_html;
+		}else{
+			$time_text = smjp_rsc_time_label_text_if_unresolved($value, $label);
+			if($time_text !== ''){
+				$value = $time_text;
+			}else{
+				$pair_html = smjp_rsc_pair_label_html_if_unresolved($value, $label, $key);
+				if($pair_html !== ''){
+					$value = $pair_html;
+				}
+			}
 		}
 		
 		$allowed = wp_kses_allowed_html('post');

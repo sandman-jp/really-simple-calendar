@@ -107,6 +107,7 @@ class admin{
 				'EVENT_FILTER_FAILED' => esc_html__('Filtering events failed. Please try it later.', 'really-simple-calendar'),
 				'EVENT_LABEL_REQUIRED' => \sandmanjp\ReallySimpleCalendar\Application\SaveEvents::label_error_message('empty_label'),
 				'EVENT_IMAGE_REQUIRED' => \sandmanjp\ReallySimpleCalendar\Application\SaveEvents::label_error_message('empty_image'),
+				'EVENT_TIME_END_BEFORE_START' => \sandmanjp\ReallySimpleCalendar\Application\SaveEvents::label_error_message('end_before_start'),
 			)
 		);
 

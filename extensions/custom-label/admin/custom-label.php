@@ -22,6 +22,7 @@ class custom_label extends event{
 		SMJP_RS_CALENDAR.'_custom_label_name',
 		SMJP_RS_CALENDAR.'_custom_label_type',
 		SMJP_RS_CALENDAR.'_custom_label_choices',
+		SMJP_RS_CALENDAR.'_custom_label_pair',
 	);
 	
 	public $lock_fields = array(
@@ -58,6 +59,7 @@ class custom_label extends event{
 		$visibles = array('x' => '1');
 		$types = array('x' => '');
 		$choices = array('x' => '');
+		$pairs = array('x' => array());
 		
 		$n = 'x';
 		$i = 'x';
@@ -90,6 +92,9 @@ class custom_label extends event{
 			: array();
 		$types = !empty($settings[SMJP_RS_CALENDAR.'_custom_label_type']) ? $settings[SMJP_RS_CALENDAR.'_custom_label_type'] : $default_empty;
 		$choices = !empty($settings[SMJP_RS_CALENDAR.'_custom_label_choices']) ? $settings[SMJP_RS_CALENDAR.'_custom_label_choices'] : $default_empty;
+		$pairs = !empty($settings[SMJP_RS_CALENDAR.'_custom_label_pair']) && is_array($settings[SMJP_RS_CALENDAR.'_custom_label_pair'])
+			? $settings[SMJP_RS_CALENDAR.'_custom_label_pair']
+			: array();
 		
 		?>
 		
@@ -127,7 +132,19 @@ class custom_label extends event{
 	
 	function admin_add_textfield($is_textarea){
 		$is_textarea[] = SMJP_RS_CALENDAR.'_custom_label_choices';
+		$is_textarea[] = SMJP_RS_CALENDAR.'_custom_label_pair';
 		return $is_textarea;
+	}
+	
+	function save($settings, $post_data){
+		$key = SMJP_RS_CALENDAR.'_custom_label_pair';
+		if(isset($post_data[$key]) && is_array($post_data[$key]) && function_exists('smjp_rsc_cl_sanitize_pair_config')){
+			foreach($post_data[$key] as $cl_id=>$config){
+				$post_data[$key][$cl_id] = smjp_rsc_cl_sanitize_pair_config($config, 1);
+			}
+		}
+		
+		return parent::save($settings, $post_data);
 	}
 	
 	

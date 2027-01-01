@@ -159,6 +159,11 @@ $sanitized_attr = ob_get_clean();
 	<?php 
 		endforeach; 
 	endif;
+	if(defined('SMJP_RSC_CL_DIR') && isset($customs) && is_array($customs) && array_key_exists($n, $customs)):
+	?>
+	<input type="hidden" name="<?php echo esc_attr(SMJP_RS_CALENDAR); ?>_event_custom_label_selected[<?php echo esc_attr($n); ?>]" value="<?php echo esc_attr((string)$customs[$n]); ?>" <?php smjp_rsc_echo_lock_attr( $sanitized_attr ); ?>>
+	<?php
+	endif;
 	?>
 	
 	
