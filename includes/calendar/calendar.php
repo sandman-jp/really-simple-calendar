@@ -16,7 +16,6 @@ require_once SMJP_RSC_DIR_INCLUDES.'/calendar/style.php';
 
 class calendar {
 	
-	private $_params;
 	private $_view;
 	private $_event;
 	private $_style;
@@ -509,7 +508,6 @@ class calendar {
 			smjp_rsc_get_template_part('/'.$args[SMJP_RS_CALENDAR.'_type'].'/table', 'cell', $cell_args);
 			
 			$cells[$dw] = ob_get_clean();
-			// 
 			
 			//1日進める
 			$time_id = smjp_rsc_add_days($time_id, 1);

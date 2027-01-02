@@ -645,6 +645,21 @@
 				width: 100%;
 				min-width: 0;
 			}
+
+			&:has(> .rsc-event-label-error-inline) {
+				flex-wrap: wrap;
+
+				& > input,
+				& > select,
+				& > textarea {
+					flex: 1 1 0;
+					min-width: 0;
+				}
+			}
+
+			& > .rsc-event-label-error-inline {
+				flex: 0 0 100%;
+			}
 		}
 
 		label {

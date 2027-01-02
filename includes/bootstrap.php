@@ -48,7 +48,6 @@ if(!class_exists('sandmanjp\ReallySimpleCalendar\Admin\event_writer', false)){
 require_once $smjp_rsc_includes_dir.'/functions/template.php';
 require_once $smjp_rsc_includes_dir.'/functions/calendar.php';
 require_once $smjp_rsc_includes_dir.'/calendar/calendar.php';
-require_once $smjp_rsc_includes_dir.'/Presentation/CalendarHtml.php';
 require_once $smjp_rsc_includes_dir.'/Presentation/shortcode.php';
 
 if(!class_exists('sandmanjp\ReallySimpleCalendar\shortcode', false)){

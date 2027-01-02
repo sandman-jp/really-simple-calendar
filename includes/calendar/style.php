@@ -11,8 +11,6 @@ if(!class_exists('sandmanjp\ReallySimpleCalendar\Calendar\style')):
 
 class style extends setting {
 	
-	private $_params = false;
-	
 	public $options;
 	
 	function set_style($args){

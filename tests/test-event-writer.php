@@ -153,6 +153,26 @@ class Test_Event_Writer extends RSC_UnitTestCase {
 		$this->assertNull( get_post( $gone_id ) );
 	}
 
+	public function test_prune_deletes_every_event_when_the_number_map_is_empty() {
+		$writer = $this->global_writer();
+		$writer->save_field(
+			$this->field( 'number' ),
+			array(
+				'4101' => '1',
+				'4102' => '1',
+			)
+		);
+		$first_id = $this->reload_global_store()->load()['posts']['4101'];
+		$second_id = $this->reload_global_store()->load()['posts']['4102'];
+
+		$changed = $this->global_writer()->save_field( $this->field( 'number' ), array() );
+
+		$this->assertTrue( $changed );
+		$this->assertSame( array(), $this->reload_global_store()->load()['posts'] );
+		$this->assertNull( get_post( $first_id ) );
+		$this->assertNull( get_post( $second_id ) );
+	}
+
 	public function test_save_number_without_prune_keeps_missing_keys() {
 		$writer = $this->global_writer();
 		$writer->save_field(

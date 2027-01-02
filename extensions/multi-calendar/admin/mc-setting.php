@@ -153,7 +153,6 @@ class mc_setting extends smjp_rsc\Admin\setting{
 		if(strpos($name, SMJP_RS_CALENDAR.'_event_lock') !== false && $name != SMJP_RS_CALENDAR.'_event_lock[x]'){
 			preg_match("/.+?\[(\d+)\]/", $name, $m);
 			$defaults = get_option(SMJP_RS_CALENDAR.'_event_number');
-			// var_dump($name);
 			return isset($defaults[$m[1]]);
 		}
 		
@@ -178,7 +177,6 @@ class mc_setting extends smjp_rsc\Admin\setting{
 			return;
 		}
 		$panels = apply_filters('smjp_rsc_get_setting_panels', $this->_panel_classes);
-		// var_dump($panels);
 		foreach($panels as $panel){
 			$this->add_setting_panel($panel);
 		}
@@ -346,7 +344,6 @@ class mc_setting extends smjp_rsc\Admin\setting{
 						}
 						
 					}
-					// var_dump($this->_post_data);
 					
 					$common_key = SMJP_RS_CALENDAR.'_view_common_events';
 					$common_lock = SMJP_RS_CALENDAR.'_view_common_events_lock';
@@ -358,12 +355,27 @@ class mc_setting extends smjp_rsc\Admin\setting{
 					}
 					// 項目が送られていないときは今の値を残す。未設定は表示。
 					
+					$number_field = SMJP_RS_CALENDAR.'_event_number';
+					$has_event_list = smjp_rsc_take_list_submitted($this->_post_data, 'event', $number_field);
+					if(!$has_event_list){
+						// Without the event list (for example, a removed event panel), saved events stay.
+						$this->_post_data = smjp_rsc_without_event_fields($this->_post_data);
+					}else if(!isset($this->_post_data[$number_field]) || !is_array($this->_post_data[$number_field])){
+						// Deleting every event row posts no event_number fields.
+						$this->_post_data[$number_field] = array();
+					}
+					
 					$valid = smjp_rsc\Application\SaveEvents::validate_labels($this->_post_data, $post_id);
 					if(is_wp_error($valid)){
 						$this->_label_error = $valid->get_error_code();
 						add_filter('redirect_post_location', array($this, 'append_label_error'));
 					}else{
-						$this->_post_data = $valid;
+						$this->_post_data = $has_event_list ? $valid : smjp_rsc_without_event_fields($valid);
+						
+						// The panel fields are not loaded while saving. The event panel needs
+						// the saved events to put locked rows back.
+						$saved_events = smjp_rsc\Persistence\Event\event_store::calendar_store($post_id)->load();
+						$settings = array_merge($settings, $saved_events['fields']);
 						$panels = SMJP_RSC_ADMIN()->get_panels();
 						foreach($panels as $p){
 							$p->save($settings, $this->_post_data);

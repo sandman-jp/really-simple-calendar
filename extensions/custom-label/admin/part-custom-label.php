@@ -85,7 +85,6 @@ $sanitized_attr = ob_get_clean();
 					<select id="rsc-custom-label-select" name="<?php echo esc_attr(SMJP_RS_CALENDAR); ?>_custom_label_type[<?php echo esc_attr($n); ?>]" <?php smjp_rsc_echo_lock_attr( $sanitized_attr ); ?>>
 						<?php 
 						$field_types = $this->get_field_types();
-						// var_dump($field_types);
 						foreach($field_types as $fl):
 						?>
 						<option 

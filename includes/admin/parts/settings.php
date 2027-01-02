@@ -53,7 +53,7 @@ if($rsc_saved === '1'){
 		echo esc_html(\sandmanjp\ReallySimpleCalendar\Application\SaveEvents::label_error_message($rsc_saved));
 		echo '</p></div>';
 	});
-}else if($rsc_saved === '0'){
+}else if($rsc_saved === '0' || $rsc_saved === 'missing_list'){
 	add_action('smjp_rsc_before_view_panel', function(){
 		echo '<div class="error"><p>';
 		esc_html_e('Parameters were not saved.', 'really-simple-calendar');

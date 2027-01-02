@@ -5,7 +5,7 @@ Tags: calendar, events, widget, shortcode, schedule
 Requires at least: 6.7
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 0.6.9
+Stable tag: 0.6.10
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -32,7 +32,7 @@ An administrator can enable these bundled extensions from Configuration:
 
 Common events are the events saved on the main Really Simple Calendar settings screen. The main calendar always shows them. When Multi Calendar is enabled, each extra calendar can show or hide those common events.
 
-**Important: this version is not compatible with earlier versions.** Events are now stored differently, so settings and events from earlier versions are not carried over. Back up your site before updating, and enter your settings and events again after the update.
+**Important: this version is not compatible with versions earlier than 0.6.** Events are stored differently since 0.6, so settings and events from versions earlier than 0.6 are not carried over. If you are updating from a version earlier than 0.6, back up your site before updating, and enter your settings and events again after the update.
 
 == Installation ==
 
@@ -76,6 +76,18 @@ When you delete the plugin from the Plugins screen in the browser, WordPress ask
 6. Monthly calendar on the public site.
 
 == Changelog ==
+
+= 0.6.10 =
+
+* On screens 1024 pixels wide or narrower, each display-name field in an event row places its label and control side by side and centers them vertically. An error message for that field appears below the control.
+* The first event row and the first custom label row can now be deleted.
+* Deleting every event on the main calendar or on a Multi Calendar now saves an empty list, including for users with Settings access. Deleting every event of a Multi Calendar keeps the common events. The event preview no longer shows deleted events from the saved list. Locked rows keep weekday, excluded dates, and colors in the preview when those fields are not posted.
+* Deleting every custom label now saves an empty custom label list.
+* Pressing the save button more than once submits the form only once. A submission that does not include the event list or the custom label list no longer deletes the saved items.
+* When a user with Settings access saves a Multi Calendar, its locked events are now always kept with their saved values. Previously they were deleted when there were no common events, or when no common event had a stored lock value. When common events had stored lock values, the server did not check the locks of that calendar's events.
+* Deleting a custom label that events use now asks for confirmation, shows how many events use it, and suggests hiding it instead.
+* Filtering the event list with unsaved changes now asks for confirmation.
+* Event Settings can be saved while the empty starter row is left untouched.
 
 = 0.6.9 =
 
@@ -134,6 +146,10 @@ When you delete the plugin from the Plugins screen in the browser, WordPress ask
 * Uninstall asks whether to delete plugin data.
 
 == Upgrade Notice ==
+
+= 0.6.10 =
+
+You can now delete the first row or every row of events and custom labels. Repeated saves are blocked, and deleting a custom label in use or filtering with unsaved changes asks for confirmation.
 
 = 0.6.5 =
 

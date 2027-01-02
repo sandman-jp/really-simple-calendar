@@ -37,11 +37,18 @@ class event extends setting{
 		if(isset($this->options[$key])){
 			
 			if(is_array($this->options[$key])){
-				foreach($this->options[$key] as $k=>$v){
-					if(!is_array($opt)){
-						$opt = array();
+				// Event preview keeps the rows still on the form, including an empty list.
+				// Locked rows do not post disabled weekday, exclude, and color fields,
+				// so those values stay from the saved list.
+				if(!empty($this->options['preview_event_list']) && strpos($key, SMJP_RS_CALENDAR.'_event') === 0){
+					$opt = $this->preview_event_field($key, $opt, $this->options);
+				}else{
+					foreach($this->options[$key] as $k=>$v){
+						if(!is_array($opt)){
+							$opt = array();
+						}
+						$opt[$k] = $v;
 					}
-					$opt[$k] = $v;
 				}
 			}else{
 				$opt = $this->options[$key];
@@ -49,6 +56,34 @@ class event extends setting{
 		}
 		
 		return $opt;
+	}
+	
+	/*
+	 * Posted preview values for rows that remain, with saved values for fields the form did not send.
+	 */
+	private function preview_event_field($key, $saved, $posted){
+		$number_field = SMJP_RS_CALENDAR.'_event_number';
+		$nums = (isset($posted[$number_field]) && is_array($posted[$number_field])) ? $posted[$number_field] : array();
+		
+		if($key === $number_field){
+			return $nums;
+		}
+		
+		if(!is_array($saved)){
+			$saved = array();
+		}
+		$posted_field = (isset($posted[$key]) && is_array($posted[$key])) ? $posted[$key] : array();
+		$merged = array();
+		
+		foreach($nums as $event_key=>$unused){
+			if(array_key_exists($event_key, $posted_field)){
+				$merged[$event_key] = $posted_field[$event_key];
+			}else if(array_key_exists($event_key, $saved)){
+				$merged[$event_key] = $saved[$event_key];
+			}
+		}
+		
+		return $merged;
 	}
 	
 	function set_events($args){

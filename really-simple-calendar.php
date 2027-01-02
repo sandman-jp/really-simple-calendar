@@ -3,7 +3,7 @@
 Plugin Name: Really Simple Calendar
 Plugin URI: https://note.com/sandman_jp/n/nb5f32db7279d
 Description: Very Simple Calendar for multiple purpose.
-Version: 0.6.9
+Version: 0.6.10
 Requires at least: 6.7
 Requires PHP: 8.2
 Author: sandman.jp
@@ -12,7 +12,7 @@ Text Domain: really-simple-calendar
 Domain Path: /lang
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
-Stable tag: 0.6.9
+Stable tag: 0.6.10
 */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 if (!class_exists('ReallySimpleCalendar')):
 
-define('SMJP_RSC_VERSION', '0.6.9');
+define('SMJP_RSC_VERSION', '0.6.10');
 
 //basename
 define('SMJP_RS_CALENDAR', 'smjp_rs_calendar');
@@ -49,7 +49,6 @@ class ReallySimpleCalendar {
 	private $_shortcode;
 	private $_widget;
 	private $_calendar;
-	private $_calendar_html;
 	private $_event_post_types;
 	private $_admin;
 	private $_panels = array('event', 'view', 'style');
@@ -65,7 +64,6 @@ class ReallySimpleCalendar {
 		$this->_event_post_types = new sandmanjp\ReallySimpleCalendar\Persistence\Event\event_post_types;
 		$this->_shortcode = new sandmanjp\ReallySimpleCalendar\Presentation\shortcode;
 		$this->_calendar = new sandmanjp\ReallySimpleCalendar\Calendar\calendar;
-		$this->_calendar_html = new sandmanjp\ReallySimpleCalendar\Presentation\CalendarHtml($this->_calendar);
 		
 		if(is_admin()){
 			$this->_admin = new sandmanjp\ReallySimpleCalendar\Admin\admin;
@@ -75,7 +73,6 @@ class ReallySimpleCalendar {
 	}
 	
 	function import_extensions(){
-		// import 
 		$extensions = get_option(SMJP_RS_CALENDAR.'_extensions');
 		
 		if($extensions){

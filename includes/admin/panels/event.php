@@ -247,7 +247,6 @@ class event extends panel{
 							//変更しない
 							$post_data[$kk] = $this->settings[$key][$kk];
 						}
-						//
 					}
 				}
 				
@@ -260,13 +259,13 @@ class event extends panel{
 			foreach($this->settings[$key] as $k=>$v){
 				
 				if(!isset($post_data[$k])){
-					//var_dump($k);
 					unset($this->settings[$key][$k]);
 				}
 			}
 			//save array
 			$this->updated[$key] = smjp_rsc_update_option($key, $this->settings[$key]);
-			$this->updated[SMJP_RS_CALENDAR.'_'.$this->name.'_lock'] = smjp_rsc_update_option(SMJP_RS_CALENDAR.'_'.$this->name.'_lock', $this->settings[SMJP_RS_CALENDAR.'_'.$this->name.'_lock']);
+			$lock_key = SMJP_RS_CALENDAR.'_'.$this->name.'_lock';
+			$this->updated[$lock_key] = smjp_rsc_update_option($lock_key, isset($this->settings[$lock_key]) ? $this->settings[$lock_key] : array());
 			
 		}else{
 			//for single value.
@@ -438,6 +437,8 @@ class event extends panel{
 		$list_navi = $this->_get_list_navi($search_from, $search_to, $search_order);
 		echo wp_kses($list_navi, $allowed); //remove script and style tags
 		?>
+<?php // Marks that this form carries the event list, so posting no rows means every row was deleted. ?>
+<input type="hidden" name="<?php echo esc_attr(SMJP_RS_CALENDAR); ?>_list_submitted" value="event">
 <div class="rsc-table-list-wrapper">
 	<table class="form-table rsc-table rsc-table-list widefat striped">
 		<thead>

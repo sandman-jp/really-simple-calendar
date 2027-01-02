@@ -789,6 +789,15 @@ msgstr "終了時刻は開始時刻より前にしないでください。"
 msgid "sandman.jp"
 msgstr ""
 
+#: includes/admin/admin.php:107
+msgid "You have unsaved changes to the event list. Filtering will discard them. Do you want to continue?"
+msgstr "イベント一覧に未保存の変更があります。絞り込むと変更は破棄されます。続けますか？"
+
+#. translators: %s: number of events that use the custom label.
+#: extensions/custom-label/admin/custom-label.php:108
+msgid "Events using this custom label: %s. If you delete it, those events may no longer display correctly. To keep the label and stop offering it for other events, hide it with the eye icon instead. Delete this custom label?"
+msgstr "このカスタムラベルを使っているイベント: %s 件。削除すると、それらのイベントが正しく表示されなくなることがあります。ラベルを残したまま新しく選べないようにするには、目のアイコンで非表示にしてください。このカスタムラベルを削除しますか？"
+
 #~ msgid "Radio"
 #~ msgstr "ラジオボタン"
 

@@ -778,3 +778,12 @@ msgstr ""
 #: includes/Application/SaveEvents.php:222
 msgid "Please enter an end time that is not earlier than the start time."
 msgstr ""
+
+#: includes/admin/admin.php:107
+msgid "You have unsaved changes to the event list. Filtering will discard them. Do you want to continue?"
+msgstr ""
+
+#. translators: %s: number of events that use the custom label.
+#: extensions/custom-label/admin/custom-label.php:108
+msgid "Events using this custom label: %s. If you delete it, those events may no longer display correctly. To keep the label and stop offering it for other events, hide it with the eye icon instead. Delete this custom label?"
+msgstr ""

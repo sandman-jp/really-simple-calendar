@@ -197,8 +197,13 @@ class multi_calendar extends smjp_rsc\extension {
 			return $locked;
 		}
 		
+		$event_lock = SMJP_RS_CALENDAR.'_event_lock';
 		foreach($locked as $k=>$v){
-			if(!$v){
+			if($k === $event_lock && get_post_type($post_id) === SMJP_RS_CALENDAR){
+				// Only this calendar's events are saved, so use their own lock values
+				// even when common events have lock values.
+				$locked[$k] = smjp_rsc_get_post_option($post_id, $k);
+			}else if(!$v){
 				$locked[$k] = smjp_rsc_get_post_option($post_id, $k);
 			}
 		}
@@ -223,7 +228,6 @@ class multi_calendar extends smjp_rsc\extension {
 			if(!$is_locked){
 				$is_locked = get_option($lock);
 			}
-			//
 			if(!$is_locked){
 				$meta = get_post_meta($post_id, $key, true);
 				if($meta !== false){
@@ -237,15 +241,43 @@ class multi_calendar extends smjp_rsc\extension {
 			if(empty($opt)){
 				$opt = array();
 			}
-			if(isset($this->ajax->params[$key])){
+			
+			$saved = smjp_rsc_get_post_option($post_id, $key);
+			if(!is_array($saved)){
+				$saved = array();
+			}
+			
+			$number_field = SMJP_RS_CALENDAR.'_event_number';
+			$preview_nums = null;
+			if(isset($this->ajax) && isset($this->ajax->params[$number_field]) && is_array($this->ajax->params[$number_field])){
+				$preview_nums = $this->ajax->params[$number_field];
+			}
+			
+			if($preview_nums !== null){
+				// Keep only the calendar rows still on the form.
+				// A locked row does not post disabled weekday, exclude, and color fields.
+				$posted = (isset($this->ajax->params[$key]) && is_array($this->ajax->params[$key]))
+					? $this->ajax->params[$key]
+					: array();
+				if($key === $number_field){
+					$meta = $preview_nums;
+				}else{
+					$meta = array();
+					foreach($preview_nums as $event_key=>$unused){
+						if(array_key_exists($event_key, $posted)){
+							$meta[$event_key] = $posted[$event_key];
+						}else if(array_key_exists($event_key, $saved)){
+							$meta[$event_key] = $saved[$event_key];
+						}
+					}
+				}
+			}else if(isset($this->ajax) && isset($this->ajax->params[$key])){
 				$meta = $this->ajax->params[$key];
 			}else{
-				$meta = smjp_rsc_get_post_option($post_id, $key);
+				$meta = $saved;
 			}
 			
 			if($meta && is_array($meta)){
-				// var_dump($opt);
-				
 				foreach($meta as $k=>$v){
 					$opt[$k] = $v;
 				}
@@ -270,13 +302,7 @@ class multi_calendar extends smjp_rsc\extension {
 			foreach($this->_lock_fields as $lock){
 				$key_name = str_replace('_lock', '', $lock);
 				if(strpos($lock_key, $key_name) !== false){
-					//var_dump($key);
-					$is_locked = false;
-					//$is_locked = get_post_meta($post_id, $lock, true);
-					if(!$is_locked){
-						$is_locked = get_option($lock);
-					}
-					//
+					$is_locked = get_option($lock);
 					if(!$is_locked){
 						
 						$meta = get_post_meta($post_id, $key, true);
