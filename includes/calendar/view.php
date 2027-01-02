@@ -14,8 +14,6 @@ if(!class_exists('sandmanjp\ReallySimpleCalendar\Calendar\view')):
 
 class view extends setting {
 	
-	private $_params = false;
-	
 	public $options;
 	
 	function get_view($args){
@@ -58,8 +56,6 @@ class view extends setting {
 		
 		//param for admin or front
 		$params = apply_filters('smjp_rsc_get_calendar_view', $params);
-		
-		$this->_params = $params;
 		
 		return $params;
 	}

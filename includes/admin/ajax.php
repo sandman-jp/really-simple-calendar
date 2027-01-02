@@ -326,7 +326,6 @@ class ajax{
 					if(strpos($key, SMJP_RS_CALENDAR) !== false){
 						
 						if(preg_match('/^'.SMJP_RS_CALENDAR.'_(.+)?\[(\d+)\]/', $key, $m)){
-							//var_dump($m);
 							$kk = SMJP_RS_CALENDAR.'_'.$m[1];
 							if(!isset($params[$kk])){
 								$params[$kk] = array();
@@ -355,10 +354,28 @@ class ajax{
 			$params['id'] = $preview_post_id;
 		}
 		
+		$has_event_list = smjp_rsc_take_list_submitted($params, 'event', SMJP_RS_CALENDAR.'_event_number');
+		
+		if($panel_name === 'event' && !$has_event_list){
+			$params = smjp_rsc_without_event_fields($params);
+		}
+		
 		$params = \sandmanjp\ReallySimpleCalendar\Application\SaveEvents::validate_labels($params, isset($params['id']) ? $params['id'] : 0);
 		if(is_wp_error($params)){
 			wp_send_json_error(esc_html($params->get_error_message()));
 			die();
+		}
+		
+		if($panel_name === 'event' && !$has_event_list){
+			$params = smjp_rsc_without_event_fields($params);
+		}else if($panel_name === 'event'){
+			// Deleting every event row posts no event fields. Missing fields are filled later from saved rows that remain.
+			foreach(event_fields::get_fields() as $field){
+				if(!isset($params[$field]) || !is_array($params[$field])){
+					$params[$field] = array();
+				}
+			}
+			$params['preview_event_list'] = 1;
 		}
 		
 		$params['has_style'] = 1;

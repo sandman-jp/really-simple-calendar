@@ -91,10 +91,6 @@ class setting{
 		return $message;
 	}
 	
-	function get_post_data(){
-		return $this->post_data;
-	}
-	
 	function add_setting_panel($class){
 		
 		$class = 'sandmanjp\ReallySimpleCalendar\Admin\Panel\\'.$class;
@@ -179,8 +175,24 @@ class setting{
 			$this->post_data = array();
 			$posted = $this->_read_posted_settings();
 			
-			if($panel_name === 'event' && !is_wp_error($posted)){
-				$posted = \sandmanjp\ReallySimpleCalendar\Application\SaveEvents::validate_labels($posted);
+			if(!is_wp_error($posted)){
+				if($panel_name === 'event'){
+					$number_field = SMJP_RS_CALENDAR.'_event_number';
+					if(smjp_rsc_take_list_submitted($posted, 'event', $number_field)){
+						// Deleting every event row posts no event_number fields.
+						$posted = $this->_posted_list_or_empty($posted, $number_field);
+						$posted = \sandmanjp\ReallySimpleCalendar\Application\SaveEvents::validate_labels($posted);
+					}else{
+						$posted = new \WP_Error('invalid', 'invalid');
+					}
+				}else if($panel_name === 'custom_label'){
+					if(smjp_rsc_take_list_submitted($posted, 'custom_label', SMJP_RS_CALENDAR.'_custom_label_number')){
+						// Deleting every custom label row posts no custom_label_number fields.
+						$posted = $this->_posted_custom_label_lists_or_empty($posted);
+					}else{
+						$posted = new \WP_Error('missing_list', 'missing_list');
+					}
+				}
 			}
 			
 			if(is_wp_error($posted)){
@@ -280,6 +292,43 @@ class setting{
 		}
 		
 		return $post_data;
+	}
+	
+	/*
+	 * Use the posted list, or an empty list when every row was deleted.
+	 */
+	function _posted_list_or_empty($posted, $field){
+		if(!isset($posted[$field]) || !is_array($posted[$field])){
+			$posted[$field] = array();
+		}
+		
+		return $posted;
+	}
+	
+	/*
+	 * Custom Label save with no remaining rows posts none of the list fields.
+	 */
+	function _posted_custom_label_lists_or_empty($posted){
+		$number_field = SMJP_RS_CALENDAR.'_custom_label_number';
+		if(isset($posted[$number_field]) && is_array($posted[$number_field])){
+			return $posted;
+		}
+		
+		$fields = array(
+			$number_field,
+			SMJP_RS_CALENDAR.'_custom_label_lock',
+			SMJP_RS_CALENDAR.'_custom_label_visible',
+			SMJP_RS_CALENDAR.'_custom_label_name',
+			SMJP_RS_CALENDAR.'_custom_label_type',
+			SMJP_RS_CALENDAR.'_custom_label_choices',
+			SMJP_RS_CALENDAR.'_custom_label_pair',
+		);
+		
+		foreach($fields as $field){
+			$posted[$field] = array();
+		}
+		
+		return $posted;
 	}
 	
 	function echo(){

@@ -10,24 +10,14 @@ if(!class_exists('sandmanjp\ReallySimpleCalendar\custom_label\field')):
 abstract class field {
 	
 	public $name;
-	public $locale;
 	public $type;
 	
 	public $has_choice = false;
-	/*
-	function add_field(){
-		return $this->type;
-	}
-	*/
 	function get_name(){
 		return $this->name;
 	}
 	function get_type(){
 		return $this->type;
-	}
-	
-	function get_locale_name(){
-		return $this->locale;
 	}
 	
 	function has_choice(){

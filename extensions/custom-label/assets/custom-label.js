@@ -35,6 +35,16 @@ jQuery(function($){
 		});
 	}
 	
+	// Ask before deleting a custom label that events use. Copied rows get a new key.
+	SMJP_RSC.confirmRemoveRow = function($tr){
+		let messages = SMJP_RSC.customLabelDeleteMessages || {};
+		let key = String($tr.attr('data-time') || '');
+		if(!Object.prototype.hasOwnProperty.call(messages, key)){
+			return true;
+		}
+		return window.confirm(messages[key]);
+	};
+	
 	//image uploader
 	var cl_uploader;
 	bindCustomLabelControls($('#event-settings'));
@@ -95,15 +105,6 @@ jQuery(function($){
 	// Filter replaces the event list HTML, so the new rows need the same controls.
 	$('#event-settings').on('rscFilteredEventList', function(e, $list){
 		bindCustomLabelControls($list && $list.length ? $list : $(this));
-	});
-	
-	// The first event row is cleared in place when it is deleted.
-	$(document).on('rscClearEventItem', 'tr[data-time]', function(){
-		let $select = $(this).find('.rsc-event-custom-label-select');
-		if($select.length && $select.val() !== 'simple'){
-			$select.val('simple');
-			loadLabelField.call($select.get(0));
-		}
 	});
 	
 	$('#event-settings').bind('rscAddEventItem', function(e, data){

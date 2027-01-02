@@ -222,41 +222,7 @@ jQuery(function($){
 	}
 	
 	function finishRemoveEventColumn($list, $tr){
-		if($tr.index()){
-			$tr.remove();
-		}else if($tr.find('[name^="smjp_rs_calendar_event_number["]').length){
-			$tr.find('input').each(function(){
-				let $input = $(this);
-				let type = String($input.attr('type') || '').toLowerCase();
-				let name = String($input.attr('name') || '');
-				if($input.closest('.rsc-lock-inputs').length || name.indexOf('smjp_rs_calendar_event_visible') === 0){
-					return;
-				}
-				if(type === 'checkbox' || type === 'radio'){
-					$input.prop('checked', false);
-				}else if(type === 'color'){
-					$input.val(name.indexOf('_event_bg_color') !== -1 ? '#999999' : '#ffffff');
-				}else{
-					$input.val('');
-				}
-			});
-			$tr.find('textarea').val('');
-			$tr.find('select[name^="smjp_rs_calendar_event_label["]').prop('selectedIndex', -1);
-			$tr.find('.rsc-event-label-error-inline').remove();
-			let $visible = $tr.find('[name^="smjp_rs_calendar_event_visible["]');
-			if($visible.val() === '0'){
-				$tr.find('.rsc-col-visible').trigger('click');
-			}
-			$tr.trigger('rscClearEventItem');
-			$tr.find('.rsc-event-exclude-value').remove();
-			syncEventRowRestrictions($tr);
-		}else{
-			$tr.find('input').each(function(i){
-				$(this).val('');
-			});
-			$tr.find('.rsc-event-exclude-value').remove();
-			syncEventRowRestrictions($tr);
-		}
+		$tr.remove();
 		
 		//番号振り直し
 		$list.find('tr').each(function(i){
@@ -276,7 +242,7 @@ jQuery(function($){
 		let $tr = 	$(this).parents('tr:first');
 		let isEventRow = $tr.find('input[name*="smjp_rs_calendar_event_number"]').length > 0;
 		
-		if(isEventRow && $tr.index()){
+		if(isEventRow){
 			if($tr.hasClass('rsc-row-deleting')){
 				return;
 			}
@@ -285,6 +251,10 @@ jQuery(function($){
 			$tr.animate({opacity: 0}, 300, function(){
 				finishRemoveEventColumn($list, $tr);
 			});
+			return;
+		}
+		
+		if(typeof SMJP_RSC.confirmRemoveRow === 'function' && !SMJP_RSC.confirmRemoveRow($tr)){
 			return;
 		}
 		
@@ -406,6 +376,35 @@ jQuery(function($){
 		setEventVisible($(this), !visible);
 	});
 	
+	/*
+	 * Values of the event list, used to notice unsaved edits, additions, and deletions.
+	 * Hidden rows may sit outside the table body, so the whole wrapper is read.
+	 */
+	function eventListSnapshot(){
+		let values = [];
+		$('#event-settings .rsc-table-list-wrapper').find('[name^="smjp_rs_calendar_event_"]').each(function(){
+			if((this.type === 'checkbox' || this.type === 'radio') && !this.checked){
+				return;
+			}
+			if($(this).closest('tr').hasClass('rsc-row-deleting')){
+				return;
+			}
+			values.push([this.name, $(this).val()]);
+		});
+		return JSON.stringify(values);
+	}
+	
+	let savedEventList = eventListSnapshot();
+	
+	// After returning to a submitted page, what is saved is unknown until the list is reloaded.
+	$(document).on('rscRestoredAfterSubmit', function(){
+		savedEventList = null;
+	});
+	
+	function hasUnsavedEventChanges(){
+		return eventListSnapshot() !== savedEventList;
+	}
+	
 	function filterEventList(e){
 		if(e){
 			e.preventDefault();
@@ -420,6 +419,12 @@ jQuery(function($){
 		if(!nonce){
 			return;
 		}
+		
+		// The filtered list is rebuilt from saved events.
+		if(hasUnsavedEventChanges() && !window.confirm(SMJP_RSC.EVENT_FILTER_UNSAVED)){
+			return;
+		}
+		let requestedEventList = eventListSnapshot();
 		
 		let postId = $('#post_ID').val() || '';
 		let action = (typeof SMJP_RSC != 'undefined' && SMJP_RSC.SMJP_RSC_FILTER_EVENTS)
@@ -442,6 +447,11 @@ jQuery(function($){
 			}
 		}).then(function(res){
 			if(res.success && res.data && typeof res.data.html != 'undefined'){
+				// Edits made while waiting need their own confirmation.
+				if(eventListSnapshot() !== requestedEventList && hasUnsavedEventChanges() && !window.confirm(SMJP_RSC.EVENT_FILTER_UNSAVED)){
+					$list.css('opacity', 1);
+					return;
+				}
 				$list.html(res.data.html);
 				SMJP_RSC.hiddenImageEvents = res.data.images || [];
 				SMJP_RSC.hiddenTimeEvents = res.data.times || [];
@@ -449,6 +459,7 @@ jQuery(function($){
 				$list.find('.rsc-lock-inputs input').off('change').change(SMJP_RSC.toggleReadonly);
 				syncEventListRestrictions($list);
 				$('#event-settings').trigger('rscFilteredEventList', [$list]);
+				savedEventList = eventListSnapshot();
 			}else{
 				window.alert((res && res.data) ? res.data : (SMJP_RSC.EVENT_FILTER_FAILED || 'Filter failed'));
 			}
@@ -487,6 +498,7 @@ jQuery(function($){
 				return;
 			}
 			
+			let wasClean = !hasUnsavedEventChanges();
 			let $wrapper = $('#event-settings .rsc-table-list-wrapper');
 			$wrapper.find('input[type="hidden"][name$="['+key+']"], input[type="hidden"][name$="['+key+'][]"]').filter(function(){
 				return !$(this).closest('td').length;
@@ -514,6 +526,9 @@ jQuery(function($){
 			SMJP_RSC.hiddenImageEvents = (SMJP_RSC.hiddenImageEvents || []).filter(function(k){ return k !== key; });
 			SMJP_RSC.hiddenTimeEvents = (SMJP_RSC.hiddenTimeEvents || []).filter(function(k){ return k !== key; });
 			$row.trigger('rscRevealEventItem');
+			if(wasClean){
+				savedEventList = eventListSnapshot();
+			}
 			deferred.resolve($row);
 		}, function(){
 			deferred.reject();

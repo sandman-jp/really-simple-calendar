@@ -3,7 +3,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly
 }
 
-//
 function SMJP_RSC(){
 	global $smjp_rsc;
 	
@@ -545,8 +544,29 @@ function smjp_rsc_read_preview_post_data(){
 	return null;
 }
 
-function smjp_rsc_is_event_field($key){
-	return sandmanjp\ReallySimpleCalendar\Persistence\Event\event_fields::is_field($key);
+/*
+ * Whether a form posted its list of rows, and remove the marker from the data.
+ * Deleting every row posts no number fields, so only a marked form means an empty list.
+ *
+ * @param array  $data         Sanitized form data.
+ * @param string $list         'event' or 'custom_label'.
+ * @param string $number_field Field that holds one entry per row.
+ * @return bool
+ */
+function smjp_rsc_take_list_submitted(&$data, $list, $number_field){
+	$marker = SMJP_RS_CALENDAR.'_list_submitted';
+	$marked = isset($data[$marker]) && $data[$marker] === $list;
+	unset($data[$marker]);
+	
+	return $marked || (isset($data[$number_field]) && is_array($data[$number_field]));
+}
+
+/*
+ * Drop event fields from form data that did not carry the event list,
+ * so saved events stay as they are.
+ */
+function smjp_rsc_without_event_fields($data){
+	return array_diff_key($data, array_flip(sandmanjp\ReallySimpleCalendar\Persistence\Event\event_fields::get_fields()));
 }
 
 /*
@@ -584,10 +604,6 @@ function smjp_rsc_get_option($key){
 }
 
 /*
- * Panel opened when the settings screen has no rsc query.
- * Until the first save, View Settings stays open. After that, the first panel.
- */
-/*
  * Choices for the "previous" start offset on View Settings.
  * Keys are the stored previous_from values (negative). Filterable.
  */
@@ -614,6 +630,10 @@ function smjp_rsc_get_previous_from_choices(){
 	return $normalized;
 }
 
+/*
+ * Panel opened when the settings screen has no rsc query.
+ * Until the first save, View Settings stays open. After that, the first panel.
+ */
 function smjp_rsc_default_setting_panel($post_id=0){
 	
 	$panels = SMJP_RSC()->get_panels();

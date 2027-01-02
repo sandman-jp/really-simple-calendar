@@ -11,8 +11,6 @@ if(!class_exists('sandmanjp\ReallySimpleCalendar\Calendar\setting')):
 
 class setting {
 	
-	private $_params = false;
-	
 	public $options;
 	
 	function get_option($key){

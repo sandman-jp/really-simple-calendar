@@ -18,9 +18,7 @@ function smjp_rsc_merge_params($params, $lock_fields=array()){
 				}else{
 					//check bulk lock
 					$locked = false;
-					// $lock_fields = $lock_fields;
 					$base = smjp_rsc_get_basename($k);
-					// var_dump($base);
 					foreach($lock_fields as $field){
 						if(strpos($field, $base) === 0){
 							$locked = get_option($field);
@@ -29,8 +27,6 @@ function smjp_rsc_merge_params($params, $lock_fields=array()){
 					
 					if(!$locked && $v != $meta){
 						$params[$k] = $meta;
-					}else{
-						// var_dump($k.' = '.$params[$k].';');
 					}
 				}
 			}

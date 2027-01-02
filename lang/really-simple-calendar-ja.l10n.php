@@ -173,5 +173,7 @@ return array (
     'Please enter a display name for the event.' => 'イベントの表示名を入力してください。',
     'Please select an image for the event display name.' => 'イベントの表示名に使う画像を選択してください。',
     'Please enter an end time that is not earlier than the start time.' => '終了時刻は開始時刻より前にしないでください。',
+    'You have unsaved changes to the event list. Filtering will discard them. Do you want to continue?' => 'イベント一覧に未保存の変更があります。絞り込むと変更は破棄されます。続けますか？',
+    'Events using this custom label: %s. If you delete it, those events may no longer display correctly. To keep the label and stop offering it for other events, hide it with the eye icon instead. Delete this custom label?' => 'このカスタムラベルを使っているイベント: %s 件。削除すると、それらのイベントが正しく表示されなくなることがあります。ラベルを残したまま新しく選べないようにするには、目のアイコンで非表示にしてください。このカスタムラベルを削除しますか？',
   ),
 );

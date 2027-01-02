@@ -25,10 +25,6 @@ class post_meta_settings_repository implements SettingsRepository {
 	public function update($key, $value){
 		return (bool)update_post_meta($this->_post_id, $key, $value);
 	}
-	
-	function get_post_id(){
-		return $this->_post_id;
-	}
 }
 
 endif;

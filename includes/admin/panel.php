@@ -64,7 +64,6 @@ abstract class panel{
 		
 		foreach($set_options as $key){
 			
-			// $post_data = SMJP_RSC_ADMIN()
 			if(isset($post_data[$key])){
 				$basename = smjp_rsc_get_basename($key);
 				
@@ -87,13 +86,10 @@ abstract class panel{
 							$update_data[$k] = $v;
 						}
 					}
-					if(!empty($update_data)){
-						$post_data[$key] = $update_data;
-						$this->updated[$key] = $this->update($key, $update_data);
-					}
-				}else{
-					// var_dump($key.'_lock');
-					
+					// Keep going when every posted row is locked, or when every row was deleted.
+					// event::update() puts locked rows back and drops the rest.
+					$post_data[$key] = $update_data;
+					$this->updated[$key] = $this->update($key, $update_data);
 				}
 			}
 			

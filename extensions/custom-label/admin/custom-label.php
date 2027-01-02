@@ -96,9 +96,26 @@ class custom_label extends event{
 			? $settings[SMJP_RS_CALENDAR.'_custom_label_pair']
 			: array();
 		
+		$delete_messages = array();
+		if(!empty($settings[SMJP_RS_CALENDAR.'_custom_label_number']) && is_array($num)){
+			$usage = $this->get_usage_counts();
+			foreach(array_keys($num) as $cl_id){
+				if(empty($usage[$cl_id])){
+					continue;
+				}
+				$delete_messages[(string)$cl_id] = sprintf(
+					/* translators: %s: number of events that use the custom label. */
+					__('Events using this custom label: %s. If you delete it, those events may no longer display correctly. To keep the label and stop offering it for other events, hide it with the eye icon instead. Delete this custom label?', 'really-simple-calendar'),
+					number_format_i18n($usage[$cl_id])
+				);
+			}
+		}
+		wp_add_inline_script('rsc-cl-admin', 'SMJP_RSC.customLabelDeleteMessages = '.wp_json_encode((object)$delete_messages).';', 'before');
+		
 		?>
 		
-		
+		<?php // Marks that this form carries the custom label list, so posting no rows means every row was deleted. ?>
+		<input type="hidden" name="<?php echo esc_attr(SMJP_RS_CALENDAR); ?>_list_submitted" value="custom_label">
 		<div class="rsc-table-list-wrapper">
 		<table class="form-table rsc-table rsc-table-list widefat striped">
 			<thead>
@@ -128,6 +145,34 @@ class custom_label extends event{
 		</div>
 		
 	<?php
+	}
+	
+	/*
+	 * Number of common and Multi Calendar events that use each custom label.
+	 *
+	 * @return array<string, int> custom label id => event count.
+	 */
+	function get_usage_counts(){
+		global $wpdb;
+		
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One grouped count on the settings screen avoids loading every event.
+		$rows = $wpdb->get_results($wpdb->prepare(
+			"SELECT m.meta_value AS cl_id, COUNT(DISTINCT p.ID) AS total
+			FROM {$wpdb->postmeta} m
+			INNER JOIN {$wpdb->posts} p ON p.ID = m.post_id
+			WHERE m.meta_key = %s AND p.post_type IN (%s, %s) AND p.post_status NOT IN ('trash', 'auto-draft')
+			GROUP BY m.meta_value",
+			SMJP_RS_CALENDAR.'_event_custom_label_selected',
+			SMJP_RSC_GLOBAL_EVENT,
+			SMJP_RSC_EVENT
+		));
+		
+		$counts = array();
+		foreach((array)$rows as $row){
+			$counts[(string)$row->cl_id] = (int)$row->total;
+		}
+		
+		return $counts;
 	}
 	
 	function admin_add_textfield($is_textarea){

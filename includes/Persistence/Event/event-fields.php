@@ -7,7 +7,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /*
- * Event data (reading side).
+ * Fields of an event and how to normalize their values.
  *
  * Every event is saved as one post and every field of the event is saved
  * in its own postmeta. Only values are saved (no serialized arrays).
@@ -21,11 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * (e.g. smjp_rs_calendar_event_label => array(event key => value)).
  * event_fields / event_store / event_post_types convert between the posts and those arrays.
  * Saving and deleting are in Persistence\Event\event_writer.
- */
-
-/*
- * Fields of an event and how to normalize their values.
- * Every field is saved in its own postmeta of the event post.
+ *
  * "repeat" and "exclude" have several values. They are saved as several
  * postmeta rows which have the same meta key.
  */

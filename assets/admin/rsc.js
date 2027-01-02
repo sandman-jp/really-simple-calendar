@@ -585,16 +585,50 @@ function toggleReadonly(e){
 	$('.rsc-lock-inputs input').change(toggleReadonly);
 	
 	//view settings
+	let submitting = false;
+	let disabledOnSubmit = [];
+	
+	function restoreSubmittedForm(){
+		submitting = false;
+		disabledOnSubmit.forEach(function(item){
+			item.el.disabled = false;
+			if(typeof item.value !== 'undefined'){
+				item.el.value = item.value;
+			}
+		});
+		disabledOnSubmit = [];
+		$('.rsc-calendar-form [name="smjp_rsc_event_payload"]').remove();
+	}
+	
+	// The back/forward cache brings the page back as it was after submitting.
+	$(window).on('pageshow', function(e){
+		if(e.originalEvent && e.originalEvent.persisted){
+			if(submitting){
+				$(document).trigger('rscRestoredAfterSubmit');
+			}
+			restoreSubmittedForm();
+		}
+	});
+	
 	$('.rsc-calendar-form').submit(function(e){
 		let $form = $(this);
 		
-		if($form.find('[name^="smjp_rs_calendar_event_number"]').length && !validateEventLabels($form.serializeArray(), false)){
+		// The first submit disabled the inputs, so a second one would post an empty list.
+		if(submitting){
+			e.preventDefault();
+			return false;
+		}
+		
+		let isEventPanel = $form.find('[name="smjp_rsc_setting"]').val() === 'event';
+		
+		if((isEventPanel || $form.find('[name^="smjp_rs_calendar_event_number"]').length) && !validateEventLabels($form.serializeArray(), false)){
 			e.preventDefault();
 			return false;
 		}
 		
 		// Keep large event lists under max_input_vars by posting one JSON field.
-		if($form.find('[name^="smjp_rs_calendar_event_number"]').length){
+		// An empty list still posts the payload so every event can be deleted.
+		if(isEventPanel || $form.find('[name^="smjp_rs_calendar_event_number"]').length){
 			try{
 				let payload = [];
 				$form.serializeArray().forEach(function(item){
@@ -604,17 +638,35 @@ function toggleReadonly(e){
 				});
 				$form.find('[name="smjp_rsc_event_payload"]').remove();
 				$('<input type="hidden" name="smjp_rsc_event_payload">').val(JSON.stringify(payload)).appendTo($form);
-				$form.find('[name^="smjp_rs_calendar_"]').prop('disabled', true);
+				$form.find('[name^="smjp_rs_calendar_"]').each(function(){
+					if(!this.disabled){
+						disabledOnSubmit.push({el: this});
+						this.disabled = true;
+					}
+				});
 			}catch(err){
+				restoreSubmittedForm();
 				e.preventDefault();
 				return false;
 			}
 		}
 		
 		$form.find('input:hidden').not('[type="hidden"]').not('.rsc-lock-inputs input').each(function(i){
-			$(this).val('');
-			$(this).prop('disabled', true);
+			// Inputs already disabled keep their values so they can be restored.
+			if(!this.disabled){
+				disabledOnSubmit.push({el: this, value: this.value});
+				$(this).val('');
+				$(this).prop('disabled', true);
+			}
 		});
+		
+		submitting = true;
+		// Another handler may still cancel this submit.
+		setTimeout(function(){
+			if(e.isDefaultPrevented() || (e.originalEvent && e.originalEvent.defaultPrevented)){
+				restoreSubmittedForm();
+			}
+		}, 0);
 	});
 	
 	//build settings
